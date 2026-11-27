@@ -1,0 +1,31 @@
+<?php
+/**
+ * Plugin Name:       Kintlora for WooCommerce
+ * Plugin URI:        https://kintlora.com
+ * Description:       Open-source self-service returns portal, order tracking, and AI support agent connector for WooCommerce.
+ * Version:           0.1.0
+ * Author:            Kintlora
+ * Author URI:        https://kintlora.com
+ * License:           GPL-2.0-or-later
+ * Text Domain:       kintlora-for-woocommerce
+ * Requires Plugins:  woocommerce
+ */
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+define( 'KINTLORA_VERSION', '0.1.0' );
+define( 'KINTLORA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+
+require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-installer.php';
+require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-cloud-bridge.php';
+require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-rest-api.php';
+require_once KINTLORA_PLUGIN_DIR . 'public/shortcode-portal.php';
+require_once KINTLORA_PLUGIN_DIR . 'admin/settings-page.php';
+
+register_activation_hook( __FILE__, array( 'Kintlora_Installer', 'activate' ) );
+
+add_action( 'plugins_loaded', function () {
+	if ( ! class_exists( 'WooCommerce' ) ) { return; }
+	Kintlora_REST_API::init();
+	Kintlora_Portal_Shortcode::init();
+	Kintlora_Admin_Settings::init();
+} );
