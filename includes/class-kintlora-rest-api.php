@@ -57,7 +57,8 @@ class Kintlora_REST_API {
 		}
 
 		$window_days = (int) get_option( 'kintlora_return_window_days', 30 );
-		$order_date  = $order->get_date_created();
+		// Calculate return window from completion/delivery date first to avoid penalizing shipping transit days.
+		$order_date  = $order->get_date_completed() ? $order->get_date_completed() : $order->get_date_created();
 		$days_since  = $order_date ? (int) floor( ( time() - $order_date->getTimestamp() ) / DAY_IN_SECONDS ) : 0;
 
 		if ( $days_since > $window_days ) {

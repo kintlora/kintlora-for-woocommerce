@@ -18,14 +18,25 @@ define( 'KINTLORA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-installer.php';
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-cloud-bridge.php';
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-rest-api.php';
+require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-eu-withdrawal.php';
 require_once KINTLORA_PLUGIN_DIR . 'public/shortcode-portal.php';
 require_once KINTLORA_PLUGIN_DIR . 'admin/settings-page.php';
+require_once KINTLORA_PLUGIN_DIR . 'admin/returns-dashboard.php';
 
 register_activation_hook( __FILE__, array( 'Kintlora_Installer', 'activate' ) );
+
+// Declare WooCommerce HPOS (High-Performance Order Storage) compatibility.
+add_action( 'before_woocommerce_init', function () {
+	if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+	}
+} );
 
 add_action( 'plugins_loaded', function () {
 	if ( ! class_exists( 'WooCommerce' ) ) { return; }
 	Kintlora_REST_API::init();
+	Kintlora_EU_Withdrawal::init();
 	Kintlora_Portal_Shortcode::init();
 	Kintlora_Admin_Settings::init();
+	Kintlora_Returns_Dashboard::init();
 } );
