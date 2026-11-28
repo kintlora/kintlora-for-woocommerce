@@ -57,6 +57,26 @@ class Kintlora_EU_Withdrawal {
 			);
 		}
 
+		global $wpdb;
+		$table = $wpdb->prefix . 'kintlora_returns';
+
+		// Prevent duplicate active withdrawal or return declarations for the same order.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$existing_id = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM %i WHERE order_id = %d AND status IN ('pending', 'approved', 'store_credit_issued') LIMIT 1",
+				$table,
+				$order_id
+			)
+		);
+		if ( $existing_id ) {
+			return new WP_Error(
+				'duplicate_request',
+				__( 'A withdrawal or return request for this order has already been submitted.', 'kintlora-for-woocommerce' ),
+				array( 'status' => 409 )
+			);
+		}
+
 		$declared_at = gmdate( 'Y-m-d H:i:s \U\T\C' );
 		$record_meta = array(
 			'directive'     => 'EU 2023/2673',
@@ -65,8 +85,7 @@ class Kintlora_EU_Withdrawal {
 			'days_since'    => $days_since,
 		);
 
-		global $wpdb;
-		$table = $wpdb->prefix . 'kintlora_returns';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->insert(
 			$table,
 			array(
@@ -102,7 +121,8 @@ class Kintlora_EU_Withdrawal {
 			$order_id
 		);
 		$body = sprintf(
-			"Hello %s,\n\nThis email confirms that we have received your electronic withdrawal declaration under EU Directive 2023/2673.\n\nReference ID: #%d\nOrder Number: #%d\nDate & Time Received: %s\n\nOur team will process your return and refund according to our return policy.\n\nBest regards,\n%s",
+			/* translators: 1: customer name, 2: reference ID, 3: order ID, 4: UTC timestamp, 5: site name */
+			__( "Hello %1\$s,\n\nThis email confirms that we have received your electronic withdrawal declaration under EU Directive 2023/2673.\n\nReference ID: #%2\$d\nOrder Number: #%3\$d\nDate & Time Received: %4\$s\n\nOur team will process your return and refund according to our return policy.\n\nBest regards,\n%5\$s", 'kintlora-for-woocommerce' ),
 			$customer_name,
 			$reference_id,
 			$order_id,
@@ -122,7 +142,14 @@ class Kintlora_EU_Withdrawal {
 	}
 
 	public static function render_shortcode() {
-		$rest_url = esc_url( rest_url( 'kintlora/v1/eu-withdrawal' ) );
+		wp_enqueue_script(
+			'kintlora-frontend',
+			KINTLORA_PLUGIN_URL . 'assets/js/kintlora-frontend.js',
+			array(),
+			KINTLORA_VERSION,
+			true
+		);
+
 		ob_start();
 		?>
 		<div class="kintlora-eu-withdrawal" style="max-width:520px;margin:24px auto;padding:24px;border:1px solid #d1d5db;border-radius:8px;">
@@ -135,7 +162,13 @@ class Kintlora_EU_Withdrawal {
 				</button>
 			</div>
 
-			<form id="kl-eu-step-2" style="display:none;margin-top:16px;">
+			<form
+				id="kl-eu-step-2"
+				style="display:none;margin-top:16px;"
+				data-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/eu-withdrawal' ) ); ?>"
+				data-submitting="<?php echo esc_attr__( 'Submitting withdrawal declaration...', 'kintlora-for-woocommerce' ); ?>"
+				data-error="<?php echo esc_attr__( 'Unable to submit right now. Please try again.', 'kintlora-for-woocommerce' ); ?>"
+			>
 				<p>
 					<label for="kl-eu-name"><?php echo esc_html__( 'Full Name', 'kintlora-for-woocommerce' ); ?></label><br>
 					<input id="kl-eu-name" name="customer_name" type="text" required style="width:100%;padding:8px;">
@@ -154,38 +187,6 @@ class Kintlora_EU_Withdrawal {
 				<p id="kl-eu-msg" style="margin-top:12px;font-size:14px;"></p>
 			</form>
 		</div>
-		<script>
-		(function(){
-			var startBtn = document.getElementById('kl-eu-start-btn');
-			var step1 = document.getElementById('kl-eu-step-1');
-			var form = document.getElementById('kl-eu-step-2');
-			var msg = document.getElementById('kl-eu-msg');
-			if (!startBtn || !form) return;
-
-			startBtn.addEventListener('click', function(){
-				step1.style.display = 'none';
-				form.style.display = 'block';
-			});
-
-			form.addEventListener('submit', function(e){
-				e.preventDefault();
-				msg.textContent = 'Submitting withdrawal declaration...';
-				fetch('<?php echo $rest_url; ?>', {
-					method: 'POST',
-					headers: {'Content-Type': 'application/json'},
-					body: JSON.stringify({
-						customer_name: form.customer_name.value,
-						order_id: form.order_id.value,
-						email: form.email.value,
-						confirmed: true
-					})
-				})
-				.then(function(r){ return r.json(); })
-				.then(function(d){ msg.textContent = d.message || 'Done.'; })
-				.catch(function(){ msg.textContent = 'Unable to submit right now. Please try again.'; });
-			});
-		})();
-		</script>
 		<?php
 		return ob_get_clean();
 	}

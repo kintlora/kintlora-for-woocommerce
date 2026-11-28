@@ -32,12 +32,13 @@ class Kintlora_Returns_Dashboard {
 		}
 
 		$return_id = isset( $_POST['return_id'] ) ? absint( $_POST['return_id'] ) : 0;
-		$action    = isset( $_POST['kl_action'] ) ? sanitize_key( $_POST['kl_action'] ) : '';
+		$action    = isset( $_POST['kl_action'] ) ? sanitize_key( wp_unslash( $_POST['kl_action'] ) ) : '';
 		check_admin_referer( 'kintlora_return_action_' . $return_id );
 
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $return_id ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $return_id ), ARRAY_A );
 
 		if ( ! $row ) {
 			wp_safe_redirect( admin_url( 'admin.php?page=kintlora-returns' ) );
@@ -60,6 +61,7 @@ class Kintlora_Returns_Dashboard {
 			$coupon->set_email_restrictions( array( $row['customer_email'] ) );
 			$coupon->save();
 
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update(
 				$table,
 				array(
@@ -73,6 +75,7 @@ class Kintlora_Returns_Dashboard {
 
 			$order->add_order_note(
 				sprintf(
+					/* translators: 1: coupon code, 2: currency code, 3: formatted credit total */
 					__( 'Kintlora issued store credit coupon %1$s (%2$s %3$s) to retain order revenue.', 'kintlora-for-woocommerce' ),
 					$coupon_code,
 					$order->get_currency(),
@@ -85,9 +88,14 @@ class Kintlora_Returns_Dashboard {
 
 			wp_mail(
 				$row['customer_email'],
-				sprintf( __( 'Your Instant Store Credit for Order #%d', 'kintlora-for-woocommerce' ), (int) $row['order_id'] ),
 				sprintf(
-					"Hello,\n\nThank you for choosing store credit! Use code %s at checkout for %s %s (includes your %d%% bonus).\n\nThis code is single-use and linked to your email address.",
+					/* translators: %d: WooCommerce order ID */
+					__( 'Your Instant Store Credit for Order #%d', 'kintlora-for-woocommerce' ),
+					(int) $row['order_id']
+				),
+				sprintf(
+					/* translators: 1: coupon code, 2: currency code, 3: formatted credit total, 4: bonus percentage */
+					__( "Hello,\n\nThank you for choosing store credit! Use code %1\$s at checkout for %2\$s %3\$s (includes your %4\$d%% bonus).\n\nThis code is single-use and linked to your email address.", 'kintlora-for-woocommerce' ),
 					$coupon_code,
 					$order->get_currency(),
 					number_format( $credit_total, 2 ),
@@ -95,13 +103,25 @@ class Kintlora_Returns_Dashboard {
 				)
 			);
 		} elseif ( 'approve' === $action ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update( $table, array( 'status' => 'approved' ), array( 'id' => $return_id ), array( '%s' ), array( '%d' ) );
 		} elseif ( 'reject' === $action ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update( $table, array( 'status' => 'rejected' ), array( 'id' => $return_id ), array( '%s' ), array( '%d' ) );
 		}
 
 		wp_safe_redirect( admin_url( 'admin.php?page=kintlora-returns&updated=1' ) );
 		exit;
+	}
+
+	private static function format_csv_row( array $fields ) {
+		$escaped = array();
+		foreach ( $fields as $value ) {
+			$str       = (string) $value;
+			$str       = str_replace( '"', '""', $str );
+			$escaped[] = '"' . $str . '"';
+		}
+		return implode( ',', $escaped ) . "\r\n";
 	}
 
 	public static function handle_export_csv() {
@@ -112,17 +132,21 @@ class Kintlora_Returns_Dashboard {
 
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
-		$rows  = $wpdb->get_results( "SELECT id, order_id, customer_email, reason, status, resolution_type, created_at FROM {$table} ORDER BY created_at DESC", ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows  = $wpdb->get_results(
+			$wpdb->prepare( 'SELECT id, order_id, customer_email, reason, status, resolution_type, created_at FROM %i ORDER BY created_at DESC', $table ),
+			ARRAY_A
+		);
 
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename=kintlora-returns-' . gmdate( 'Y-m-d' ) . '.csv' );
 
-		$out = fopen( 'php://output', 'w' );
-		fputcsv( $out, array( 'ID', 'Order ID', 'Customer Email', 'Reason', 'Status', 'Resolution Type', 'Created At' ) );
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo self::format_csv_row( array( 'ID', 'Order ID', 'Customer Email', 'Reason', 'Status', 'Resolution Type', 'Created At' ) );
 		foreach ( $rows as $r ) {
-			fputcsv( $out, $r );
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo self::format_csv_row( $r );
 		}
-		fclose( $out );
 		exit;
 	}
 
@@ -133,7 +157,11 @@ class Kintlora_Returns_Dashboard {
 
 		global $wpdb;
 		$table    = $wpdb->prefix . 'kintlora_returns';
-		$rows     = $wpdb->get_results( "SELECT * FROM {$table} ORDER BY created_at DESC LIMIT 100", ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows     = $wpdb->get_results(
+			$wpdb->prepare( 'SELECT * FROM %i ORDER BY created_at DESC LIMIT %d', $table, 100 ),
+			ARRAY_A
+		);
 		$retained = (float) get_option( 'kintlora_retained_revenue_total', 0 );
 		$csv_url  = wp_nonce_url( admin_url( 'admin-post.php?action=kintlora_export_csv' ), 'kintlora_export_csv' );
 		?>

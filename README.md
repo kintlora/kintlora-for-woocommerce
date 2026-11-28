@@ -4,7 +4,7 @@
 No $1/ticket "Success Tax". No auto-upgrade traps. 100% own your customer data.
 
 ## Included in v0.1.0
-- **Self-Service Returns Portal (`[kintlora_portal]`)**: Guest order/email lookup, configurable return window (calculated from completion date when available), and local `wp_kintlora_returns` storage.
+- **Self-Service Returns Portal (`[kintlora_portal]`)**: Guest order/email lookup, configurable return window (calculated from completion date when available), duplicate-request protection, and local `wp_kintlora_returns` storage.
 - **EU Directive 2023/2673 Withdrawal (`[kintlora_eu_withdrawal]`)**: No-login two-step electronic withdrawal flow enforcing the statutory 14-day period, logging an order note, and sending a durable-medium confirmation email.
 - **Store-Credit Retention Dashboard (`WooCommerce -> Kintlora Returns`)**: One-click **Issue 110% Credit** (`WC_Coupon` locked to the customer's email, single-use, with retained revenue tracking and email notification), Approve/Reject actions, and free CSV export.
 - **WooCommerce HPOS & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility and exposes `GET /wp-json/kintlora/v1/returns` for `manage_woocommerce` admins.
@@ -15,7 +15,6 @@ The following capabilities are **not yet implemented** in `0.1.0` and are planne
 - Customer-facing order status & shipment tracking lookup
 - Customer photo/file uploads for damaged item verification
 - Automatic WooCommerce payment-gateway refund execution when clicking **Approve** (currently updates the local return record status only)
-- Duplicate submission prevention per order ID
 - Admin UI fields for custom Cloud endpoint URL and store-credit bonus percentage
 
 ## Quick Start

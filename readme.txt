@@ -2,33 +2,61 @@
 Contributors: kintlora
 Tags: woocommerce, returns, rma, store credit, eu withdrawal
 Requires at least: 6.4
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 8.0
 WC requires at least: 8.0
+WC tested up to: 11.3
 Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Open-source self-service returns portal, EU 2023/2673 withdrawal compliance, 110% store-credit retention, and optional AI support connector for WooCommerce.
+Open-source self-service returns portal, EU 2023/2673 withdrawal button, and 110% store-credit retention for WooCommerce.
 
 == Description ==
 
-Kintlora for WooCommerce gives stores a lightweight, local-first returns workflow with zero per-ticket fees.
+Kintlora for WooCommerce gives independent stores a lightweight, local-first returns workflow with zero per-ticket fees.
 
 Included in v0.1.0:
-* Self-service `[kintlora_portal]` returns request form with order/email verification and configurable return window.
-* EU Directive 2023/2673 compliant no-login two-step withdrawal form (`[kintlora_eu_withdrawal]`) with 14-day window check, order note logging, and confirmation email.
-* Admin Returns & Retention dashboard (**WooCommerce -> Kintlora Returns**) with one-click 110% store credit `WC_Coupon` issuance, Approve/Reject actions, retained revenue tracking, and free CSV export.
-* Local database storage (`wp_kintlora_returns`), WooCommerce HPOS compatibility, authenticated REST API (`GET /wp-json/kintlora/v1/returns`), and optional HMAC-signed Kintlora Cloud evaluation bridge.
 
-Not yet implemented in v0.1.0 (planned for upcoming releases):
+* **Self-Service Returns Portal (`[kintlora_portal]`)**: Guest order number and billing email lookup, configurable return window counted from order completion date, duplicate-request protection, and local database storage (`wp_kintlora_returns`).
+* **EU Directive 2023/2673 Withdrawal (`[kintlora_eu_withdrawal]`)**: No-login two-step electronic withdrawal flow enforcing the 14-day statutory period, logging a WooCommerce order note with UTC timestamp, and emailing a durable-medium confirmation.
+* **Store-Credit Retention Dashboard (`WooCommerce -> Kintlora Returns`)**: One-click **Issue 110% Credit** generates a single-use `WC_Coupon` locked to the customer's email, tracks retained cash flow, supports Approve/Reject actions, and provides free CSV export.
+* **WooCommerce HPOS & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility and exposes `GET /wp-json/kintlora/v1/returns` for `manage_woocommerce` admins.
+* **Optional Kintlora Cloud Connector**: Works 100% locally by default. Optionally connect to Kintlora Cloud with HMAC-SHA256 signing and local auto-approve amount guardrails.
+
+Not yet implemented in v0.1.0 (on the public roadmap at https://kintlora.com/product):
+
 * Live order status and shipment tracking lookup
 * Customer photo / evidence uploads for damaged items
-* Automatic payment-gateway refunds on Approve (Approve currently updates the local request status only)
-* Duplicate return / withdrawal request prevention per order
+* Automatic payment-gateway refunds on Approve (Approve updates the local return status only)
+
+== Installation ==
+
+1. Upload the `kintlora-for-woocommerce` folder to `/wp-content/plugins/` or install the ZIP via **Plugins -> Add New -> Upload Plugin**.
+2. Activate the plugin (requires WooCommerce 8.0+).
+3. Configure your return window and limits under **WooCommerce -> Kintlora**.
+4. Add `[kintlora_portal]` to your Returns page and/or `[kintlora_eu_withdrawal]` to your EU Withdrawal page.
+5. Manage requests and issue 110% store credit under **WooCommerce -> Kintlora Returns**.
+
+== Frequently Asked Questions ==
+
+= Does this plugin require a Kintlora Cloud account? =
+
+No. By default, Kintlora runs 100% locally on your WordPress database with zero external network calls. Connecting Kintlora Cloud is completely optional.
+
+= Is it compatible with WooCommerce HPOS? =
+
+Yes. Kintlora declares compatibility with WooCommerce High-Performance Order Storage (`custom_order_tables`) and uses `wc_get_order()` throughout.
 
 == External services ==
 
-This plugin works locally by default. If you optionally connect Kintlora Cloud in WooCommerce -> Kintlora, sanitized return metadata is sent to `https://api.kintlora.com`.
-* Terms: https://kintlora.com/terms
-* Privacy: https://kintlora.com/privacy
+This plugin works locally by default and makes no external requests unless you enter both a Store ID and Secret under **WooCommerce -> Kintlora**. When connected, sanitized return metadata (order ID, order total, currency, days since order, return window, reason, and customer note) is sent via HTTPS with HMAC-SHA256 signing to `https://api.kintlora.com/v1/agent/evaluate-return` to evaluate return policy recommendations.
+
+* Service: Kintlora Cloud (https://kintlora.com)
+* Terms of Service: https://kintlora.com/terms
+* Privacy Policy: https://kintlora.com/privacy
+
+== Changelog ==
+
+= 0.1.0 =
+* Initial release: `[kintlora_portal]`, `[kintlora_eu_withdrawal]`, 110% store-credit retention dashboard, free CSV export, HPOS compatibility, duplicate-request protection, and optional Kintlora Cloud HMAC bridge.

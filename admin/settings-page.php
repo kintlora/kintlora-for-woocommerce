@@ -35,7 +35,7 @@ class Kintlora_Admin_Settings {
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html__( 'Kintlora for WooCommerce', 'kintlora-for-woocommerce' ); ?></h1>
-			<p><?php echo esc_html__( 'Place the [kintlora_portal] shortcode on any page to launch your self-service returns portal.', 'kintlora-for-woocommerce' ); ?></p>
+			<p><?php echo esc_html__( 'Place [kintlora_portal] on your returns page and/or [kintlora_eu_withdrawal] on your EU statutory withdrawal page.', 'kintlora-for-woocommerce' ); ?></p>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'kintlora_settings_group' ); ?>
 				<table class="form-table" role="presentation">

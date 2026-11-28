@@ -36,7 +36,11 @@ class Kintlora_REST_API {
 	public static function list_returns( WP_REST_Request $request ) {
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
-		$rows  = $wpdb->get_results( "SELECT * FROM {$table} ORDER BY created_at DESC LIMIT 200", ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows  = $wpdb->get_results(
+			$wpdb->prepare( 'SELECT * FROM %i ORDER BY created_at DESC LIMIT %d', $table, 200 ),
+			ARRAY_A
+		);
 
 		return rest_ensure_response( array( 'data' => $rows ) );
 	}
@@ -52,7 +56,7 @@ class Kintlora_REST_API {
 		}
 
 		$order = wc_get_order( $order_id );
-		if ( ! $order || strtolower( $order->get_billing_email() ) !== strtolower( $email ) ) {
+		if ( ! $order || strtolower( (string) $order->get_billing_email() ) !== strtolower( $email ) ) {
 			return new WP_Error( 'order_not_found', __( 'Order not found for this email address.', 'kintlora-for-woocommerce' ), array( 'status' => 404 ) );
 		}
 
@@ -63,6 +67,26 @@ class Kintlora_REST_API {
 
 		if ( $days_since > $window_days ) {
 			return new WP_Error( 'window_expired', __( 'This order is outside the return window.', 'kintlora-for-woocommerce' ), array( 'status' => 422 ) );
+		}
+
+		global $wpdb;
+		$table = $wpdb->prefix . 'kintlora_returns';
+
+		// Prevent duplicate active return requests for the same order.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$existing_id = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM %i WHERE order_id = %d AND status IN ('pending', 'approved', 'store_credit_issued') LIMIT 1",
+				$table,
+				$order_id
+			)
+		);
+		if ( $existing_id ) {
+			return new WP_Error(
+				'duplicate_request',
+				__( 'A return request for this order is already on file.', 'kintlora-for-woocommerce' ),
+				array( 'status' => 409 )
+			);
 		}
 
 		$eval = Kintlora_Cloud_Bridge::evaluate_return(
@@ -77,8 +101,7 @@ class Kintlora_REST_API {
 			)
 		);
 
-		global $wpdb;
-		$table = $wpdb->prefix . 'kintlora_returns';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->insert(
 			$table,
 			array(
