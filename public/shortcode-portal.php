@@ -14,7 +14,7 @@ class Kintlora_Portal_Shortcode {
 		ob_start();
 		?>
 		<div class="kintlora-portal" style="max-width:520px;margin:24px auto;padding:24px;border:1px solid #e5e7eb;border-radius:8px;">
-			<h3 style="margin-top:0;"><?php echo esc_html__( 'Track Order & Request a Return', 'kintlora-for-woocommerce' ); ?></h3>
+			<h3 style="margin-top:0;"><?php echo esc_html__( 'Request a Return', 'kintlora-for-woocommerce' ); ?></h3>
 			<form id="kintlora-return-form">
 				<p>
 					<label for="kl-order-id"><?php echo esc_html__( 'Order Number', 'kintlora-for-woocommerce' ); ?></label><br>
