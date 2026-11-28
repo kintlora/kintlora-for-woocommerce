@@ -56,6 +56,13 @@ This plugin works locally by default and makes no external requests unless you e
 * Terms of Service: https://kintlora.com/terms
 * Privacy Policy: https://kintlora.com/privacy
 
+== Screenshots ==
+
+1. WooCommerce Admin Returns & Retention dashboard with retained cash flow summary, one-click 110% Store Credit coupon issuance, Approve/Reject actions, and free CSV export.
+2. Guest self-service returns portal rendered with the [kintlora_portal] shortcode.
+3. EU Directive 2023/2673 no-login two-step electronic withdrawal form rendered with the [kintlora_eu_withdrawal] shortcode.
+4. WooCommerce Admin Kintlora settings page for return window, max auto-approve amount, and optional Kintlora Cloud credentials.
+
 == Changelog ==
 
 = 0.1.0 =

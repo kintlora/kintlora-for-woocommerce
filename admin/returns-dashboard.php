@@ -178,12 +178,12 @@ class Kintlora_Returns_Dashboard {
 			<table class="widefat fixed striped">
 				<thead>
 					<tr>
-						<th><?php echo esc_html__( 'ID', 'kintlora-for-woocommerce' ); ?></th>
-						<th><?php echo esc_html__( 'Order', 'kintlora-for-woocommerce' ); ?></th>
+						<th style="width:64px;"><?php echo esc_html__( 'ID', 'kintlora-for-woocommerce' ); ?></th>
+						<th style="width:84px;"><?php echo esc_html__( 'Order', 'kintlora-for-woocommerce' ); ?></th>
 						<th><?php echo esc_html__( 'Customer', 'kintlora-for-woocommerce' ); ?></th>
 						<th><?php echo esc_html__( 'Reason', 'kintlora-for-woocommerce' ); ?></th>
-						<th><?php echo esc_html__( 'Status', 'kintlora-for-woocommerce' ); ?></th>
-						<th><?php echo esc_html__( 'Actions', 'kintlora-for-woocommerce' ); ?></th>
+						<th style="width:150px;"><?php echo esc_html__( 'Status', 'kintlora-for-woocommerce' ); ?></th>
+						<th style="width:290px;"><?php echo esc_html__( 'Actions', 'kintlora-for-woocommerce' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -199,7 +199,7 @@ class Kintlora_Returns_Dashboard {
 								<td><strong><?php echo esc_html( $r['status'] ); ?></strong></td>
 								<td>
 									<?php if ( 'pending' === $r['status'] ) : ?>
-										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-flex;gap:6px;">
+										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-flex;flex-wrap:wrap;gap:6px;">
 											<?php wp_nonce_field( 'kintlora_return_action_' . (int) $r['id'] ); ?>
 											<input type="hidden" name="action" value="kintlora_return_action">
 											<input type="hidden" name="return_id" value="<?php echo esc_attr( $r['id'] ); ?>">
