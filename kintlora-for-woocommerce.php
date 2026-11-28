@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Kintlora for WooCommerce
- * Plugin URI:        https://kintlora.com
+ * Plugin URI:        https://kintlora.com/product
  * Description:       Open-source self-service returns portal, EU 2023/2673 withdrawal compliance, store-credit retention, and optional AI support connector for WooCommerce.
  * Version:           0.1.0
  * Author:            Kintlora
