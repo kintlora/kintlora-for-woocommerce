@@ -85,6 +85,8 @@ class Kintlora_EU_Withdrawal {
 			'days_since'    => $days_since,
 		);
 
+		$return_amount = round( (float) $order->get_total(), 2 );
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
 		$wpdb->insert(
 			$table,
@@ -93,14 +95,23 @@ class Kintlora_EU_Withdrawal {
 				'customer_email'    => $email,
 				'reason'            => 'eu_statutory_withdrawal',
 				'customer_note'     => sprintf( 'EU 2023/2673 withdrawal declared by %s at %s', $customer_name, $declared_at ),
+				'return_amount'     => $return_amount,
 				'status'            => 'pending',
 				'resolution_type'   => 'eu_withdrawal',
 				'ai_recommendation' => wp_json_encode( $record_meta ),
 			),
-			array( '%d', '%s', '%s', '%s', '%s', '%s', '%s' )
+			array( '%d', '%s', '%s', '%s', '%f', '%s', '%s', '%s' )
 		);
 
 		$reference_id = (int) $wpdb->insert_id;
+
+		Kintlora_Credit_Issuer::notify_merchant_new_return(
+			$order,
+			$reference_id,
+			'eu_statutory_withdrawal',
+			$return_amount,
+			__( 'Full order (EU 2023/2673 Withdrawal)', 'kintlora-for-woocommerce' )
+		);
 
 		$order->add_order_note(
 			sprintf(

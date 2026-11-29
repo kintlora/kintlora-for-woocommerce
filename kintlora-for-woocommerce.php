@@ -3,20 +3,23 @@
  * Plugin Name:       Kintlora for WooCommerce
  * Plugin URI:        https://kintlora.com/product
  * Description:       Open-source self-service returns portal, EU 2023/2673 withdrawal compliance, store-credit retention, and optional AI support connector for WooCommerce.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Author:            Kintlora
  * Author URI:        https://kintlora.com
  * License:           GPL-2.0-or-later
  * Text Domain:       kintlora-for-woocommerce
  * Requires Plugins:  woocommerce
  */
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-define( 'KINTLORA_VERSION', '0.1.0' );
+define( 'KINTLORA_VERSION', '0.2.0' );
 define( 'KINTLORA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KINTLORA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-installer.php';
+require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-credit-issuer.php';
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-cloud-bridge.php';
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-rest-api.php';
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-eu-withdrawal.php';
@@ -34,7 +37,10 @@ add_action( 'before_woocommerce_init', function () {
 } );
 
 add_action( 'plugins_loaded', function () {
-	if ( ! class_exists( 'WooCommerce' ) ) { return; }
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		return;
+	}
+	Kintlora_Installer::maybe_upgrade();
 	Kintlora_REST_API::init();
 	Kintlora_EU_Withdrawal::init();
 	Kintlora_Portal_Shortcode::init();

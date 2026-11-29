@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * WooCommerce Admin Returns & Store-Credit Retention Dashboard.
- * Includes free CSV export and one-click 110% store credit coupon generation.
+ * Includes free CSV export and one-click store credit coupon generation.
  */
 class Kintlora_Returns_Dashboard {
 
@@ -48,66 +48,18 @@ class Kintlora_Returns_Dashboard {
 		$order = wc_get_order( (int) $row['order_id'] );
 
 		if ( 'issue_credit' === $action && $order ) {
-			$bonus_pct    = (float) get_option( 'kintlora_credit_bonus_pct', 10 );
-			$credit_total = round( (float) $order->get_total() * ( 1 + $bonus_pct / 100 ), 2 );
-			$coupon_code  = 'KL-CREDIT-' . $row['order_id'] . '-' . strtoupper( wp_generate_password( 4, false, false ) );
-
-			$coupon = new WC_Coupon();
-			$coupon->set_code( $coupon_code );
-			$coupon->set_discount_type( 'fixed_cart' );
-			$coupon->set_amount( $credit_total );
-			$coupon->set_individual_use( true );
-			$coupon->set_usage_limit( 1 );
-			$coupon->set_email_restrictions( array( $row['customer_email'] ) );
-			$coupon->save();
-
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->update(
-				$table,
-				array(
-					'status'          => 'store_credit_issued',
-					'resolution_type' => 'offer_store_credit',
-				),
-				array( 'id' => $return_id ),
-				array( '%s', '%s' ),
-				array( '%d' )
-			);
-
-			$order->add_order_note(
-				sprintf(
-					/* translators: 1: coupon code, 2: currency code, 3: formatted credit total */
-					__( 'Kintlora issued store credit coupon %1$s (%2$s %3$s) to retain order revenue.', 'kintlora-for-woocommerce' ),
-					$coupon_code,
-					$order->get_currency(),
-					number_format( $credit_total, 2 )
-				)
-			);
-
-			$saved = (float) get_option( 'kintlora_retained_revenue_total', 0 );
-			update_option( 'kintlora_retained_revenue_total', $saved + (float) $order->get_total() );
-
-			wp_mail(
-				$row['customer_email'],
-				sprintf(
-					/* translators: %d: WooCommerce order ID */
-					__( 'Your Instant Store Credit for Order #%d', 'kintlora-for-woocommerce' ),
-					(int) $row['order_id']
-				),
-				sprintf(
-					/* translators: 1: coupon code, 2: currency code, 3: formatted credit total, 4: bonus percentage */
-					__( "Hello,\n\nThank you for choosing store credit! Use code %1\$s at checkout for %2\$s %3\$s (includes your %4\$d%% bonus).\n\nThis code is single-use and linked to your email address.", 'kintlora-for-woocommerce' ),
-					$coupon_code,
-					$order->get_currency(),
-					number_format( $credit_total, 2 ),
-					(int) $bonus_pct
-				)
-			);
+			delete_transient( 'kintlora_offer_' . $return_id );
+			Kintlora_Credit_Issuer::issue_coupon( $row, $order );
 		} elseif ( 'approve' === $action ) {
+			delete_transient( 'kintlora_offer_' . $return_id );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update( $table, array( 'status' => 'approved' ), array( 'id' => $return_id ), array( '%s' ), array( '%d' ) );
+			Kintlora_Credit_Issuer::notify_customer_status( $row, 'approved' );
 		} elseif ( 'reject' === $action ) {
+			delete_transient( 'kintlora_offer_' . $return_id );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->update( $table, array( 'status' => 'rejected' ), array( 'id' => $return_id ), array( '%s' ), array( '%d' ) );
+			Kintlora_Credit_Issuer::notify_customer_status( $row, 'rejected' );
 		}
 
 		wp_safe_redirect( admin_url( 'admin.php?page=kintlora-returns&updated=1' ) );
@@ -134,7 +86,7 @@ class Kintlora_Returns_Dashboard {
 		$table = $wpdb->prefix . 'kintlora_returns';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows  = $wpdb->get_results(
-			$wpdb->prepare( 'SELECT id, order_id, customer_email, reason, status, resolution_type, created_at FROM %i ORDER BY created_at DESC', $table ),
+			$wpdb->prepare( 'SELECT id, order_id, customer_email, return_amount, reason, status, resolution_type, created_at FROM %i ORDER BY created_at DESC', $table ),
 			ARRAY_A
 		);
 
@@ -142,12 +94,28 @@ class Kintlora_Returns_Dashboard {
 		header( 'Content-Disposition: attachment; filename=kintlora-returns-' . gmdate( 'Y-m-d' ) . '.csv' );
 
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo self::format_csv_row( array( 'ID', 'Order ID', 'Customer Email', 'Reason', 'Status', 'Resolution Type', 'Created At' ) );
+		echo self::format_csv_row( array( 'ID', 'Order ID', 'Customer Email', 'Return Amount', 'Reason', 'Status', 'Resolution Type', 'Created At' ) );
 		foreach ( $rows as $r ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo self::format_csv_row( $r );
 		}
 		exit;
+	}
+
+	private static function format_items_cell( array $row ) {
+		if ( ! empty( $row['items_json'] ) ) {
+			$items = json_decode( (string) $row['items_json'], true );
+			if ( is_array( $items ) && ! empty( $items ) ) {
+				$parts = array();
+				foreach ( $items as $item ) {
+					$name    = isset( $item['name'] ) ? (string) $item['name'] : '';
+					$qty     = isset( $item['qty'] ) ? (int) $item['qty'] : 1;
+					$parts[] = $name . ' × ' . $qty;
+				}
+				return implode( ', ', $parts );
+			}
+		}
+		return __( 'Full order', 'kintlora-for-woocommerce' );
 	}
 
 	public static function render_dashboard() {
@@ -156,14 +124,16 @@ class Kintlora_Returns_Dashboard {
 		}
 
 		global $wpdb;
-		$table    = $wpdb->prefix . 'kintlora_returns';
+		$table      = $wpdb->prefix . 'kintlora_returns';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$rows     = $wpdb->get_results(
+		$rows       = $wpdb->get_results(
 			$wpdb->prepare( 'SELECT * FROM %i ORDER BY created_at DESC LIMIT %d', $table, 100 ),
 			ARRAY_A
 		);
-		$retained = (float) get_option( 'kintlora_retained_revenue_total', 0 );
-		$csv_url  = wp_nonce_url( admin_url( 'admin-post.php?action=kintlora_export_csv' ), 'kintlora_export_csv' );
+		$retained   = (float) get_option( 'kintlora_retained_revenue_total', 0 );
+		$bonus_pct  = (int) get_option( 'kintlora_credit_bonus_pct', 10 );
+		$credit_pct = 100 + $bonus_pct;
+		$csv_url    = wp_nonce_url( admin_url( 'admin-post.php?action=kintlora_export_csv' ), 'kintlora_export_csv' );
 		?>
 		<div class="wrap">
 			<h1 class="wp-heading-inline"><?php echo esc_html__( 'Kintlora Returns & Retention', 'kintlora-for-woocommerce' ); ?></h1>
@@ -178,23 +148,30 @@ class Kintlora_Returns_Dashboard {
 			<table class="widefat fixed striped">
 				<thead>
 					<tr>
-						<th style="width:64px;"><?php echo esc_html__( 'ID', 'kintlora-for-woocommerce' ); ?></th>
-						<th style="width:84px;"><?php echo esc_html__( 'Order', 'kintlora-for-woocommerce' ); ?></th>
+						<th style="width:54px;"><?php echo esc_html__( 'ID', 'kintlora-for-woocommerce' ); ?></th>
+						<th style="width:74px;"><?php echo esc_html__( 'Order', 'kintlora-for-woocommerce' ); ?></th>
 						<th><?php echo esc_html__( 'Customer', 'kintlora-for-woocommerce' ); ?></th>
-						<th><?php echo esc_html__( 'Reason', 'kintlora-for-woocommerce' ); ?></th>
-						<th style="width:150px;"><?php echo esc_html__( 'Status', 'kintlora-for-woocommerce' ); ?></th>
-						<th style="width:290px;"><?php echo esc_html__( 'Actions', 'kintlora-for-woocommerce' ); ?></th>
+						<th><?php echo esc_html__( 'Items & Value', 'kintlora-for-woocommerce' ); ?></th>
+						<th style="width:140px;"><?php echo esc_html__( 'Reason', 'kintlora-for-woocommerce' ); ?></th>
+						<th style="width:130px;"><?php echo esc_html__( 'Status', 'kintlora-for-woocommerce' ); ?></th>
+						<th style="width:270px;"><?php echo esc_html__( 'Actions', 'kintlora-for-woocommerce' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if ( empty( $rows ) ) : ?>
-						<tr><td colspan="6"><?php echo esc_html__( 'No return or EU withdrawal requests yet.', 'kintlora-for-woocommerce' ); ?></td></tr>
+						<tr><td colspan="7"><?php echo esc_html__( 'No return or EU withdrawal requests yet.', 'kintlora-for-woocommerce' ); ?></td></tr>
 					<?php else : ?>
 						<?php foreach ( $rows as $r ) : ?>
 							<tr>
 								<td>#<?php echo esc_html( $r['id'] ); ?></td>
 								<td>#<?php echo esc_html( $r['order_id'] ); ?></td>
 								<td><?php echo esc_html( $r['customer_email'] ); ?></td>
+								<td>
+									<div><?php echo esc_html( self::format_items_cell( $r ) ); ?></div>
+									<?php if ( isset( $r['return_amount'] ) && (float) $r['return_amount'] > 0 ) : ?>
+										<small style="color:#4b5563;"><?php echo wp_kses_post( wc_price( (float) $r['return_amount'] ) ); ?></small>
+									<?php endif; ?>
+								</td>
 								<td><?php echo esc_html( $r['reason'] ); ?></td>
 								<td><strong><?php echo esc_html( $r['status'] ); ?></strong></td>
 								<td>
@@ -203,7 +180,17 @@ class Kintlora_Returns_Dashboard {
 											<?php wp_nonce_field( 'kintlora_return_action_' . (int) $r['id'] ); ?>
 											<input type="hidden" name="action" value="kintlora_return_action">
 											<input type="hidden" name="return_id" value="<?php echo esc_attr( $r['id'] ); ?>">
-											<button type="submit" name="kl_action" value="issue_credit" class="button button-primary"><?php echo esc_html__( 'Issue 110% Credit', 'kintlora-for-woocommerce' ); ?></button>
+											<button type="submit" name="kl_action" value="issue_credit" class="button button-primary">
+												<?php
+												echo esc_html(
+													sprintf(
+														/* translators: %d: total credit percentage such as 110 */
+														__( 'Issue %d%% Credit', 'kintlora-for-woocommerce' ),
+														$credit_pct
+													)
+												);
+												?>
+											</button>
 											<button type="submit" name="kl_action" value="approve" class="button"><?php echo esc_html__( 'Approve', 'kintlora-for-woocommerce' ); ?></button>
 											<button type="submit" name="kl_action" value="reject" class="button"><?php echo esc_html__( 'Reject', 'kintlora-for-woocommerce' ); ?></button>
 										</form>

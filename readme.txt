@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 8.0
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,6 +64,11 @@ This plugin works locally by default and makes no external requests unless you e
 4. WooCommerce Admin Kintlora settings page for return window, max auto-approve amount, and optional Kintlora Cloud credentials.
 
 == Changelog ==
+
+= 0.2.0 =
+* Added item-level partial return selection inside `[kintlora_portal]` with server-side pro-rated return value calculation.
+* Added optional buyer self-service instant Store Credit acceptance (issues single-use email-locked `WC_Coupon` immediately within the merchant's auto-approve cap).
+* Added Merchant Notification Email alerts for new returns/withdrawals, customer Approve/Reject status emails, customizable Store Credit Bonus %, Cloud Endpoint setting, and a one-click Test Cloud Connection button.
 
 = 0.1.0 =
 * Initial release: `[kintlora_portal]`, `[kintlora_eu_withdrawal]`, 110% store-credit retention dashboard, free CSV export, HPOS compatibility, duplicate-request protection, and optional Kintlora Cloud HMAC bridge.
