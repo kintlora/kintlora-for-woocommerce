@@ -1,6 +1,32 @@
 (function () {
 	'use strict';
 
+	function getHoneypotValue(formEl) {
+		if (!formEl) {
+			return '';
+		}
+		var hp = formEl.querySelector('input[name="kl_website"]');
+		return hp ? String(hp.value || '') : '';
+	}
+
+	function getTurnstileToken(formEl) {
+		if (!formEl) {
+			return '';
+		}
+		var input = formEl.querySelector('input[name="cf-turnstile-response"]');
+		return input ? String(input.value || '') : '';
+	}
+
+	function resetTurnstileIfAvailable() {
+		if (window.turnstile && typeof window.turnstile.reset === 'function') {
+			try {
+				window.turnstile.reset();
+			} catch (err) {
+				// Ignore widget reset errors.
+			}
+		}
+	}
+
 	function initPortalForm() {
 		var root = document.getElementById('kintlora-portal-root');
 		var lookupForm = document.getElementById('kl-lookup-form');
@@ -67,9 +93,28 @@
 				sum += unit * qty;
 				count += qty;
 			});
-			selectedTotalEl.textContent = count > 0
-				? 'Selected Return Value: ' + currentOrder.currency + ' ' + sum.toFixed(2)
-				: 'Please select at least one item.';
+			if (count <= 0) {
+				selectedTotalEl.textContent = 'Please select at least one item.';
+				return;
+			}
+
+			var text = 'Selected Return Value: ' + currentOrder.currency + ' ' + sum.toFixed(2);
+			var feeType = currentOrder.restocking_fee_type || 'none';
+			var feeVal = parseFloat(currentOrder.restocking_fee_value) || 0;
+			var fee = 0;
+			if (feeType === 'percent' && feeVal > 0) {
+				fee = Math.min(sum, +(sum * (Math.min(50, feeVal) / 100)).toFixed(2));
+			} else if (feeType === 'fixed' && feeVal > 0) {
+				fee = Math.min(sum, +feeVal.toFixed(2));
+			}
+			if (fee > 0) {
+				var netCash = Math.max(0, sum - fee);
+				var bonusPct = parseInt(currentOrder.credit_bonus_pct, 10) || 0;
+				var creditVal = +(sum * (1 + bonusPct / 100)).toFixed(2);
+				text += ' · Est. Cash Refund after fee: ' + currentOrder.currency + ' ' + netCash.toFixed(2)
+					+ ' (or ' + currentOrder.currency + ' ' + creditVal.toFixed(2) + ' in 0-fee Store Credit)';
+			}
+			selectedTotalEl.textContent = text;
 		}
 
 		function renderWismo(orderData) {
@@ -207,7 +252,9 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					order_id: lookupForm.order_id.value,
-					email: currentEmail
+					email: currentEmail,
+					kl_website: getHoneypotValue(lookupForm),
+					turnstile_token: getTurnstileToken(lookupForm)
 				})
 			})
 				.then(function (r) {
@@ -217,6 +264,7 @@
 				})
 				.then(function (res) {
 					if (!res.ok) {
+						resetTurnstileIfAvailable();
 						feedback.textContent = (res.data && res.data.message) || 'Order not found.';
 						return;
 					}
@@ -281,7 +329,8 @@
 					email: currentEmail,
 					reason: returnForm.reason.value,
 					note: returnForm.note.value,
-					items: selectedItems
+					items: selectedItems,
+					kl_website: getHoneypotValue(returnForm)
 				})
 			})
 				.then(function (r) {
@@ -492,7 +541,9 @@
 				body: JSON.stringify({
 					customer_name: currentCustomerName,
 					order_id: lookupForm.order_id.value,
-					email: currentEmail
+					email: currentEmail,
+					kl_website: getHoneypotValue(lookupForm),
+					turnstile_token: getTurnstileToken(lookupForm)
 				})
 			})
 				.then(function (r) {
@@ -502,6 +553,7 @@
 				})
 				.then(function (res) {
 					if (!res.ok) {
+						resetTurnstileIfAvailable();
 						if (msg) {
 							msg.textContent = (res.data && res.data.message) || 'Order could not be verified.';
 						}
@@ -562,7 +614,8 @@
 					order_id: currentOrder.order_id,
 					email: currentEmail,
 					items: selectedItems,
-					confirmed: true
+					confirmed: true,
+					kl_website: getHoneypotValue(confirmForm)
 				})
 			})
 				.then(function (r) {

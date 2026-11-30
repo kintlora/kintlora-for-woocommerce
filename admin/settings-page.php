@@ -31,6 +31,15 @@ class Kintlora_Admin_Settings {
 		return empty( $val ) ? 0 : 1;
 	}
 
+	public static function sanitize_restocking_type( $val ) {
+		$key = sanitize_key( (string) $val );
+		return in_array( $key, array( 'none', 'percent', 'fixed' ), true ) ? $key : 'none';
+	}
+
+	public static function sanitize_non_negative_float( $val ) {
+		return max( 0.0, round( (float) $val, 2 ) );
+	}
+
 	public static function register_settings() {
 		register_setting( 'kintlora_settings_group', 'kintlora_return_window_days', array( 'type' => 'integer', 'sanitize_callback' => 'absint' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_max_auto_amount', array( 'type' => 'number', 'sanitize_callback' => 'floatval' ) );
@@ -38,15 +47,20 @@ class Kintlora_Admin_Settings {
 		register_setting( 'kintlora_settings_group', 'kintlora_allow_instant_credit', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_refund_restock', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_refund_gateway', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_restocking_fee_type', array( 'type' => 'string', 'sanitize_callback' => array( __CLASS__, 'sanitize_restocking_type' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_restocking_fee_value', array( 'type' => 'number', 'sanitize_callback' => array( __CLASS__, 'sanitize_non_negative_float' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_eu_page_id', array( 'type' => 'integer', 'sanitize_callback' => 'absint' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_eu_show_footer_bar', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_eu_show_in_emails', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_eu_show_in_account', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_eu_refund_shipping', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_eu_label_start', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_eu_label_confirm', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_eu_exclude_virtual', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_eu_excluded_cats', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_notify_email', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_email' ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_turnstile_site_key', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_turnstile_secret_key', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_cloud_endpoint', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_cloud_store_id', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_cloud_secret', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
@@ -74,10 +88,25 @@ class Kintlora_Admin_Settings {
 		if ( is_array( $test_notice ) ) {
 			delete_transient( 'kintlora_conn_test_' . get_current_user_id() );
 		}
+
+		$wc_policy_url = Kintlora_Portal_Shortcode::get_wc_returns_policy_url();
+		$fee_type      = sanitize_key( (string) get_option( 'kintlora_restocking_fee_type', 'none' ) );
+		$fee_value     = (float) get_option( 'kintlora_restocking_fee_value', 0 );
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html__( 'Kintlora for WooCommerce', 'kintlora-for-woocommerce' ); ?></h1>
 			<p><?php echo esc_html__( 'Place [kintlora_portal] on your returns page and/or [kintlora_eu_withdrawal] on your EU statutory withdrawal page.', 'kintlora-for-woocommerce' ); ?></p>
+
+			<div style="margin:12px 0 18px;padding:12px 16px;background:#ffffff;border:1px solid #d1d5db;border-left:4px solid #2563eb;font-size:13px;">
+				<strong><?php echo esc_html__( 'WooCommerce 11.3 Returns Policy Page:', 'kintlora-for-woocommerce' ); ?></strong>
+				<?php if ( ! empty( $wc_policy_url ) ) : ?>
+					<?php echo esc_html__( 'Detected and linked automatically at the bottom of [kintlora_portal].', 'kintlora-for-woocommerce' ); ?>
+					<a href="<?php echo esc_url( $wc_policy_url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'View Policy Page', 'kintlora-for-woocommerce' ); ?></a>
+				<?php else : ?>
+					<?php echo esc_html__( 'Not configured yet.', 'kintlora-for-woocommerce' ); ?>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=advanced' ) ); ?>"><?php echo esc_html__( 'Configure under WooCommerce -> Settings -> Advanced -> Page setup', 'kintlora-for-woocommerce' ); ?></a>
+				<?php endif; ?>
+			</div>
 
 			<?php if ( is_array( $test_notice ) && ! empty( $test_notice['message'] ) ) : ?>
 				<div class="notice <?php echo ! empty( $test_notice['ok'] ) ? 'notice-success' : 'notice-error'; ?> is-dismissible">
@@ -127,6 +156,18 @@ class Kintlora_Admin_Settings {
 								<?php echo esc_html__( 'Attempt automatic payment-gateway refund via WooCommerce (Stripe, PayPal, etc.)', 'kintlora-for-woocommerce' ); ?>
 							</label>
 							<p class="description"><?php echo esc_html__( 'When unchecked (default), "Refund & Restock" creates a native WooCommerce refund record and restocks items without charging your payment gateway API. Gateways that do not support API refunds automatically fall back to manual WooCommerce refund records.', 'kintlora-for-woocommerce' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="kintlora_restocking_fee_type"><?php echo esc_html__( 'Restocking / Return Fee (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>
+						<td>
+							<select name="kintlora_restocking_fee_type" id="kintlora_restocking_fee_type">
+								<option value="none" <?php selected( $fee_type, 'none' ); ?>><?php echo esc_html__( 'No fee (0)', 'kintlora-for-woocommerce' ); ?></option>
+								<option value="percent" <?php selected( $fee_type, 'percent' ); ?>><?php echo esc_html__( 'Percentage of returned items (%)', 'kintlora-for-woocommerce' ); ?></option>
+								<option value="fixed" <?php selected( $fee_type, 'fixed' ); ?>><?php echo esc_html__( 'Flat amount (store currency)', 'kintlora-for-woocommerce' ); ?></option>
+							</select>
+							<input name="kintlora_restocking_fee_value" id="kintlora_restocking_fee_value" type="number" min="0" step="0.01" value="<?php echo esc_attr( $fee_value ); ?>" class="small-text" style="margin-left:6px;">
+							<p class="description"><?php echo esc_html__( 'Applies to standard cash refunds only (helps offset non-refundable Stripe/PayPal processing fees or return handling). Store Credit offers remain 0-fee, and statutory EU 2023/2673 withdrawals are ALWAYS exempt from fees.', 'kintlora-for-woocommerce' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -182,9 +223,13 @@ class Kintlora_Admin_Settings {
 								<input name="kintlora_eu_show_in_emails" id="kintlora_eu_show_in_emails" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_eu_show_in_emails', 1 ) ); ?>>
 								<?php echo esc_html__( 'Include direct electronic withdrawal link in customer WooCommerce order emails', 'kintlora-for-woocommerce' ); ?>
 							</label>
-							<label for="kintlora_eu_show_in_account" style="display:block;">
+							<label for="kintlora_eu_show_in_account" style="display:block;margin-bottom:8px;">
 								<input name="kintlora_eu_show_in_account" id="kintlora_eu_show_in_account" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_eu_show_in_account', 1 ) ); ?>>
 								<?php echo esc_html__( 'Show withdrawal button in My Account -> Orders and Thank-You order details (within 14 days)', 'kintlora-for-woocommerce' ); ?>
+							</label>
+							<label for="kintlora_eu_refund_shipping" style="display:block;">
+								<input name="kintlora_eu_refund_shipping" id="kintlora_eu_refund_shipping" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_eu_refund_shipping', 1 ) ); ?>>
+								<?php echo esc_html__( 'Include original outbound shipping when executing "Refund & Restock" on a full-order EU statutory withdrawal', 'kintlora-for-woocommerce' ); ?>
 							</label>
 						</td>
 					</tr>
@@ -215,8 +260,44 @@ class Kintlora_Admin_Settings {
 						</td>
 					</tr>
 				</table>
+
+				<hr style="margin:24px 0;">
+				<h2><?php echo esc_html__( 'Anti-Bot & Public Portal Protection', 'kintlora-for-woocommerce' ); ?></h2>
+				<p><?php echo esc_html__( 'Built-in IP rate limiting (15 lookups/min) and invisible honeypot traps are always active locally with zero external calls. Optionally enable Cloudflare Turnstile below for high-traffic stores.', 'kintlora-for-woocommerce' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="kintlora_turnstile_site_key"><?php echo esc_html__( 'Cloudflare Turnstile Site Key (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>
+						<td><input name="kintlora_turnstile_site_key" id="kintlora_turnstile_site_key" type="text" value="<?php echo esc_attr( get_option( 'kintlora_turnstile_site_key', '' ) ); ?>" class="regular-text"></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="kintlora_turnstile_secret_key"><?php echo esc_html__( 'Cloudflare Turnstile Secret Key (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>
+						<td>
+							<input name="kintlora_turnstile_secret_key" id="kintlora_turnstile_secret_key" type="password" value="<?php echo esc_attr( get_option( 'kintlora_turnstile_secret_key', '' ) ); ?>" class="regular-text">
+							<p class="description"><?php echo esc_html__( 'Leave both fields blank to keep public forms 100% local with no Cloudflare network requests.', 'kintlora-for-woocommerce' ); ?></p>
+						</td>
+					</tr>
+				</table>
 				<?php submit_button(); ?>
 			</form>
+
+			<hr style="margin:24px 0;">
+			<h2><?php echo esc_html__( 'WordPress Abilities API (WooCommerce 11.3+ MCP Standard)', 'kintlora-for-woocommerce' ); ?></h2>
+			<div style="padding:14px 18px;background:#ffffff;border:1px solid #d1d5db;border-radius:4px;max-width:760px;">
+				<p style="margin:0 0 8px;">
+					<strong><?php echo esc_html__( 'Runtime Status:', 'kintlora-for-woocommerce' ); ?></strong>
+					<?php if ( Kintlora_Abilities::is_supported() ) : ?>
+						<span style="color:#047857;font-weight:600;"><?php echo esc_html__( 'Active — Kintlora read-only abilities registered for WordPress MCP Adapter.', 'kintlora-for-woocommerce' ); ?></span>
+					<?php else : ?>
+						<span style="color:#4b5563;"><?php echo esc_html__( 'Waiting for WordPress 6.9+ Abilities API (plugin runs normally without it).', 'kintlora-for-woocommerce' ); ?></span>
+					<?php endif; ?>
+				</p>
+				<p style="margin:0 0 6px;font-size:13px;color:#4b5563;"><?php echo esc_html__( 'Registered least-privilege abilities (require manage_woocommerce; read-only with deterministic guardrails):', 'kintlora-for-woocommerce' ); ?></p>
+				<ul style="margin:0;padding-left:18px;font-size:13px;">
+					<?php foreach ( Kintlora_Abilities::get_ability_names() as $ability_name ) : ?>
+						<li><code><?php echo esc_html( $ability_name ); ?></code></li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
 
 			<hr style="margin:24px 0;">
 			<h2><?php echo esc_html__( 'Cloud Connection Check', 'kintlora-for-woocommerce' ); ?></h2>

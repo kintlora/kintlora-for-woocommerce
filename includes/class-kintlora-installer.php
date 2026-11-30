@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Kintlora_Installer {
 
-	const DB_VERSION = '0.2.2';
+	const DB_VERSION = '0.2.3';
 
 	public static function activate() {
 		self::create_or_update_table();
@@ -15,13 +15,20 @@ class Kintlora_Installer {
 		add_option( 'kintlora_allow_instant_credit', 1 );
 		add_option( 'kintlora_refund_restock', 1 );
 		add_option( 'kintlora_refund_gateway', 0 );
+		add_option( 'kintlora_restocking_fee_type', 'none' );
+		add_option( 'kintlora_restocking_fee_value', 0 );
 		add_option( 'kintlora_notify_email', get_option( 'admin_email', '' ) );
 		add_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' );
+
+		// Optional Cloudflare Turnstile protection for public forms (disabled by default — zero external requests).
+		add_option( 'kintlora_turnstile_site_key', '' );
+		add_option( 'kintlora_turnstile_secret_key', '' );
 
 		// EU Directive 2023/2673 (Article 11a) compliance defaults.
 		add_option( 'kintlora_eu_show_footer_bar', 1 );
 		add_option( 'kintlora_eu_show_in_emails', 1 );
 		add_option( 'kintlora_eu_show_in_account', 1 );
+		add_option( 'kintlora_eu_refund_shipping', 1 );
 		add_option( 'kintlora_eu_label_start', 'Withdraw from contract here' );
 		add_option( 'kintlora_eu_label_confirm', 'Confirm withdrawal' );
 		add_option( 'kintlora_eu_exclude_virtual', 0 );

@@ -89,8 +89,53 @@ class Kintlora_Credit_Issuer {
 	}
 
 	/**
-	 * Create a native WooCommerce refund via wc_create_refund() with proportional line-item restock
-	 * and optional payment-gateway refund.
+	 * Calculate optional restocking / return handling fee for standard returns.
+	 * Statutory EU 2023/2673 withdrawals are ALWAYS exempt from restocking fees.
+	 *
+	 * @param float  $base_amount     Gross refundable item total.
+	 * @param string $reason          Return reason key.
+	 * @param string $resolution_type Resolution type key.
+	 * @return array{fee:float,net_refund:float,type:string,value:float}
+	 */
+	public static function calculate_restocking_fee( $base_amount, $reason = '', $resolution_type = '' ) {
+		$gross = max( 0.0, round( (float) $base_amount, 2 ) );
+		if ( 'eu_statutory_withdrawal' === (string) $reason || 'eu_withdrawal' === (string) $resolution_type ) {
+			return array(
+				'fee'        => 0.0,
+				'net_refund' => $gross,
+				'type'       => 'none',
+				'value'      => 0.0,
+			);
+		}
+
+		$type  = sanitize_key( (string) get_option( 'kintlora_restocking_fee_type', 'none' ) );
+		$value = max( 0.0, (float) get_option( 'kintlora_restocking_fee_value', 0 ) );
+		$fee   = 0.0;
+
+		if ( 'percent' === $type && $value > 0 ) {
+			$pct = min( 50.0, $value );
+			$fee = round( $gross * ( $pct / 100 ), 2 );
+		} elseif ( 'fixed' === $type && $value > 0 ) {
+			$fee = round( min( $value, $gross ), 2 );
+		} else {
+			$type  = 'none';
+			$value = 0.0;
+		}
+
+		$fee = min( $fee, $gross );
+
+		return array(
+			'fee'        => $fee,
+			'net_refund' => max( 0.0, round( $gross - $fee, 2 ) ),
+			'type'       => $type,
+			'value'      => $value,
+		);
+	}
+
+	/**
+	 * Create a native WooCommerce refund via wc_create_refund() with proportional line-item restock,
+	 * WooCommerce 11.3 strict line-item pre-validation safety, EU whole-order outbound shipping support,
+	 * optional standard-return restocking fee deduction, and optional payment-gateway refund.
 	 *
 	 * @param array    $row   Return database row.
 	 * @param WC_Order $order WooCommerce order.
@@ -104,7 +149,8 @@ class Kintlora_Credit_Issuer {
 			);
 		}
 
-		$remaining = round( (float) $order->get_remaining_refund_amount(), 2 );
+		$decimals  = wc_get_price_decimals();
+		$remaining = round( (float) $order->get_remaining_refund_amount(), $decimals );
 		if ( $remaining <= 0 ) {
 			return array(
 				'ok'      => false,
@@ -112,19 +158,25 @@ class Kintlora_Credit_Issuer {
 			);
 		}
 
+		$row_reason       = (string) ( $row['reason'] ?? 'return' );
+		$row_resolution   = (string) ( $row['resolution_type'] ?? '' );
+		$is_eu_withdrawal = ( 'eu_statutory_withdrawal' === $row_reason || 'eu_withdrawal' === $row_resolution );
+
 		$target_amount = isset( $row['return_amount'] ) && (float) $row['return_amount'] > 0
-			? round( (float) $row['return_amount'], 2 )
+			? round( (float) $row['return_amount'], $decimals )
 			: $remaining;
-		$refund_amount = min( $target_amount, $remaining );
 
-		$restock_enabled = (bool) get_option( 'kintlora_refund_restock', 1 );
-		$gateway_opt_in  = (bool) get_option( 'kintlora_refund_gateway', 0 );
+		$restock_enabled     = (bool) get_option( 'kintlora_refund_restock', 1 );
+		$gateway_opt_in      = (bool) get_option( 'kintlora_refund_gateway', 0 );
+		$eu_refund_shipping  = (bool) get_option( 'kintlora_eu_refund_shipping', 1 );
 
-		// Build exact WooCommerce line_items array from stored partial items so inventory restocks accurately.
-		$line_items   = array();
-		$order_items  = $order->get_items( 'line_item' );
-		$stored_items = ! empty( $row['items_json'] ) ? json_decode( (string) $row['items_json'], true ) : array();
-		$computed_sum = 0.0;
+		// Build exact WooCommerce line_items array clamped to each line's remaining refundable totals (WC 11.3+ safe).
+		$line_items          = array();
+		$line_caps           = array();
+		$order_items         = $order->get_items( 'line_item' );
+		$stored_items        = ! empty( $row['items_json'] ) ? json_decode( (string) $row['items_json'], true ) : array();
+		$computed_sum        = 0.0;
+		$requested_qty_map   = array();
 
 		if ( is_array( $stored_items ) && ! empty( $stored_items ) ) {
 			foreach ( $stored_items as $sel ) {
@@ -144,15 +196,22 @@ class Kintlora_Credit_Issuer {
 					continue;
 				}
 
-				$ratio         = $refund_qty / $orig_qty;
-				$item_net      = round( (float) $wc_item->get_total() * $ratio, wc_get_price_decimals() );
+				$requested_qty_map[ $item_id ] = $refund_qty;
+
+				$ratio               = $refund_qty / $orig_qty;
+				$already_ref_net     = abs( (float) $order->get_total_refunded_for_item( $item_id ) );
+				$remaining_item_net  = max( 0.0, round( (float) $wc_item->get_total() - $already_ref_net, $decimals ) );
+				$item_net            = min( round( (float) $wc_item->get_total() * $ratio, $decimals ), $remaining_item_net );
+
 				$raw_taxes     = $wc_item->get_taxes();
 				$refund_taxes  = array();
 				$item_tax_sum  = 0.0;
 
 				if ( ! empty( $raw_taxes['total'] ) && is_array( $raw_taxes['total'] ) ) {
 					foreach ( $raw_taxes['total'] as $tax_rate_id => $tax_amount ) {
-						$t = round( (float) $tax_amount * $ratio, wc_get_price_decimals() );
+						$already_ref_tax = abs( (float) $order->get_tax_refunded_for_item( $item_id, $tax_rate_id ) );
+						$remaining_tax   = max( 0.0, round( (float) $tax_amount - $already_ref_tax, $decimals ) );
+						$t               = min( round( (float) $tax_amount * $ratio, $decimals ), $remaining_tax );
 						$refund_taxes[ $tax_rate_id ] = $t;
 						$item_tax_sum                += $t;
 					}
@@ -164,11 +223,113 @@ class Kintlora_Credit_Issuer {
 					'refund_total' => $item_net,
 					'refund_tax'   => $refund_taxes,
 				);
+				$line_caps[ $item_id ]   = $remaining_item_net;
 			}
 		}
 
-		if ( ! empty( $line_items ) && $computed_sum > 0 ) {
-			$refund_amount = min( round( $computed_sum, 2 ), $remaining );
+		// For full-order EU 2023/2673 withdrawals, optionally include remaining standard outbound shipping.
+		$shipping_refunded = 0.0;
+		if ( $is_eu_withdrawal && $eu_refund_shipping && ! empty( $line_items ) ) {
+			$is_full_remaining = true;
+			foreach ( $order_items as $oid => $wc_item ) {
+				$avail = max( 0, max( 1, (int) $wc_item->get_quantity() ) - abs( (int) $order->get_qty_refunded_for_item( $oid ) ) );
+				if ( $avail > 0 && ( ! isset( $requested_qty_map[ $oid ] ) || $requested_qty_map[ $oid ] < $avail ) ) {
+					$is_full_remaining = false;
+					break;
+				}
+			}
+
+			if ( $is_full_remaining ) {
+				foreach ( $order->get_items( 'shipping' ) as $ship_id => $ship_item ) {
+					$already_ship_net = abs( (float) $order->get_total_refunded_for_item( $ship_id, 'shipping' ) );
+					$ship_net         = max( 0.0, round( (float) $ship_item->get_total() - $already_ship_net, $decimals ) );
+					$ship_raw_taxes   = $ship_item->get_taxes();
+					$ship_taxes       = array();
+					$ship_tax_sum     = 0.0;
+
+					if ( ! empty( $ship_raw_taxes['total'] ) && is_array( $ship_raw_taxes['total'] ) ) {
+						foreach ( $ship_raw_taxes['total'] as $tax_rate_id => $tax_amount ) {
+							$already_ship_tax = abs( (float) $order->get_tax_refunded_for_item( $ship_id, $tax_rate_id, 'shipping' ) );
+							$st               = max( 0.0, round( (float) $tax_amount - $already_ship_tax, $decimals ) );
+							if ( $st > 0 ) {
+								$ship_taxes[ $tax_rate_id ] = $st;
+								$ship_tax_sum              += $st;
+							}
+						}
+					}
+
+					if ( $ship_net > 0 || $ship_tax_sum > 0 ) {
+						$line_items[ $ship_id ] = array(
+							'qty'          => 0,
+							'refund_total' => $ship_net,
+							'refund_tax'   => $ship_taxes,
+						);
+						$line_caps[ $ship_id ]  = $ship_net;
+						$shipping_refunded     += $ship_net + $ship_tax_sum;
+						$computed_sum          += $ship_net + $ship_tax_sum;
+					}
+				}
+			}
+		}
+
+		// Apply optional restocking fee on standard returns (never on statutory EU withdrawals).
+		$gross_target = ( ! empty( $line_items ) && $computed_sum > 0 ) ? round( $computed_sum, $decimals ) : $target_amount;
+		$fee_info     = self::calculate_restocking_fee( $gross_target, $row_reason, $row_resolution );
+		$fee_applied  = $fee_info['fee'];
+
+		$refund_amount = min( round( $fee_info['net_refund'], $decimals ), $remaining );
+		if ( $refund_amount <= 0 ) {
+			return array(
+				'ok'      => false,
+				'message' => __( 'Calculated refund amount after deductions is zero or negative. Please review your restocking fee or order balance.', 'kintlora-for-woocommerce' ),
+			);
+		}
+
+		// Guarantee WooCommerce 11.3 strict invariant: sum(line_items totals + taxes) never exceeds $refund_amount.
+		if ( ! empty( $line_items ) && $computed_sum > 0 && round( $computed_sum, $decimals ) > $refund_amount ) {
+			$scale      = $refund_amount / $computed_sum;
+			$scaled_sum = 0.0;
+
+			foreach ( $line_items as $lid => &$ldata ) {
+				$ldata['refund_total'] = round( (float) $ldata['refund_total'] * $scale, $decimals );
+				$scaled_sum           += $ldata['refund_total'];
+				if ( ! empty( $ldata['refund_tax'] ) && is_array( $ldata['refund_tax'] ) ) {
+					foreach ( $ldata['refund_tax'] as $tid => $tval ) {
+						$scaled_t                   = round( (float) $tval * $scale, $decimals );
+						$ldata['refund_tax'][ $tid ] = $scaled_t;
+						$scaled_sum                += $scaled_t;
+					}
+				}
+			}
+			unset( $ldata );
+
+			$diff = round( $refund_amount - $scaled_sum, $decimals );
+			if ( 0.0 !== $diff ) {
+				foreach ( $line_items as $lid => &$ldata ) {
+					$candidate = round( (float) $ldata['refund_total'] + $diff, $decimals );
+					$cap       = isset( $line_caps[ $lid ] ) ? (float) $line_caps[ $lid ] : $candidate;
+					if ( $candidate >= 0.0 && $candidate <= $cap ) {
+						$ldata['refund_total'] = $candidate;
+						$diff                  = 0.0;
+						break;
+					}
+				}
+				unset( $ldata );
+			}
+
+			// Final safety trim if rounding still leaves line sum slightly above $refund_amount.
+			if ( $diff < 0.0 ) {
+				$excess = abs( $diff );
+				foreach ( $line_items as $lid => &$ldata ) {
+					if ( $excess <= 0.0 ) {
+						break;
+					}
+					$take                   = min( (float) $ldata['refund_total'], $excess );
+					$ldata['refund_total']  = round( (float) $ldata['refund_total'] - $take, $decimals );
+					$excess                 = round( $excess - $take, $decimals );
+				}
+				unset( $ldata );
+			}
 		}
 
 		// Check if payment gateway supports API refunds when merchant opted into automatic gateway refund.
@@ -181,12 +342,31 @@ class Kintlora_Credit_Issuer {
 			}
 		}
 
-		$reason_text = sprintf(
-			/* translators: 1: Kintlora return ID, 2: return reason */
-			__( 'Kintlora Return #%1$d (%2$s)', 'kintlora-for-woocommerce' ),
-			(int) $row['id'],
-			sanitize_text_field( (string) ( $row['reason'] ?? 'return' ) )
+		$reason_parts = array(
+			sprintf(
+				/* translators: 1: Kintlora return ID, 2: return reason */
+				__( 'Kintlora Return #%1$d (%2$s)', 'kintlora-for-woocommerce' ),
+				(int) $row['id'],
+				sanitize_text_field( $row_reason )
+			),
 		);
+		if ( $fee_applied > 0 ) {
+			$reason_parts[] = sprintf(
+				/* translators: 1: currency code, 2: formatted fee amount */
+				__( 'Less restocking fee %1$s %2$s', 'kintlora-for-woocommerce' ),
+				$order->get_currency(),
+				number_format( $fee_applied, 2 )
+			);
+		}
+		if ( $shipping_refunded > 0 ) {
+			$reason_parts[] = sprintf(
+				/* translators: 1: currency code, 2: formatted shipping amount */
+				__( 'Includes EU outbound shipping %1$s %2$s', 'kintlora-for-woocommerce' ),
+				$order->get_currency(),
+				number_format( $shipping_refunded, 2 )
+			);
+		}
+		$reason_text = implode( ' · ', $reason_parts );
 
 		$refund_args = array(
 			'amount'         => $refund_amount,

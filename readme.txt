@@ -6,24 +6,26 @@ Tested up to: 7.1
 Requires PHP: 8.0
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.2.2
+Stable tag: 0.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Open-source returns portal, order & shipment tracking (WISMO), EU 2023/2673 withdrawal, 110% store credit, and native WooCommerce refund & restock.
+Open-source returns portal, WISMO tracking, EU 2023/2673 withdrawal & PDF audit receipts, 110% store credit, WC 11.3 refunds, and WP Abilities API.
 
 == Description ==
 
-Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees.
+Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees and zero plugin bloat (no Action Scheduler cron spam). Turn cash refunds into 110% store credit to keep both order revenue and non-refundable Stripe/PayPal processing fees.
 
-Included in v0.2.2:
+Included in v0.2.3:
 
 * **Order Status & Shipment Tracking Lookup (WISMO) inside `[kintlora_portal]`**: Buyers enter their order number and billing email to see live order status, destination, carrier tracking numbers with clickable tracking links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, custom meta, or Kintlora's built-in HPOS order tracking metabox), and any existing return/refund status.
-* **Item-Level Partial Returns Portal (`[kintlora_portal]`)**: Per-item and quantity selection with server-side pro-rated valuation, configurable return window counted from completion date, already-refunded quantity awareness, and duplicate-request protection.
+* **Item-Level Partial Returns Portal (`[kintlora_portal]`)**: Per-item and quantity selection with server-side pro-rated valuation, configurable return window counted from completion date, optional restocking/return fee on standard cash refunds (never applied to store credit or statutory EU withdrawals), automatic WooCommerce 11.3 Returns Policy page link, already-refunded quantity awareness, and duplicate-request protection.
 * **Instant Self-Service & Admin Store Credit (`WC_Coupon`)**: Eligible buyers (within your Max Auto-Approve Amount) can claim an instant single-use, email-locked bonus store credit coupon immediately, or merchants can issue it in one click from **WooCommerce -> Kintlora Returns**.
-* **Optional Native WooCommerce Refund & Restock (`wc_create_refund()`)**: Merchants can process full or partial native WooCommerce refunds directly from **WooCommerce -> Kintlora Returns**, automatically restocking exact returned item quantities and optionally triggering supported payment-gateway refunds (Stripe, PayPal, etc.), with confirmation emails and WooCommerce Refund ID tracking.
-* **Full EU Directive 2023/2673 (Article 11a) Withdrawal Button (`[kintlora_eu_withdrawal]`)**: Auto-creates a dedicated withdrawal page on activation, adds prominent entry points in the storefront footer bar, customer order emails, and My Account / Thank-You pages, supports guest no-login partial-item withdrawals, customizable statutory button labels (EN / DE / FR / IT / ES / NL), Article 16 exemptions, SHA-256 audit hashes, and durable-medium confirmation emails.
-* **WooCommerce HPOS, Free CSV Export & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility, exports full CSV reports for free, and exposes `GET /wp-json/kintlora/v1/returns`.
+* **Native WooCommerce Refund & Restock (`wc_create_refund()`) — WooCommerce 11.3 Hardened**: Process full or partial native WooCommerce refunds directly from **WooCommerce -> Kintlora Returns**, with strict per-line remaining refundable amount clamping for WooCommerce 11.3, automatic inventory restocking, optional full-order EU outbound shipping refund, optional payment-gateway refunds (Stripe, PayPal, etc.), confirmation emails, and WC Refund ID tracking.
+* **Full EU Directive 2023/2673 (Article 11a / § 356a BGB) Withdrawal Button (`[kintlora_eu_withdrawal]`)**: Auto-creates a dedicated withdrawal page on activation, adds prominent entry points in the storefront footer bar, customer order emails, and My Account / Thank-You pages, supports guest no-login partial-item withdrawals, customizable localized statutory button labels (EN / DE / FR / IT / ES / NL), Article 16 exemptions, SHA-256 audit hashes, durable-medium confirmation emails, and **one-click printable / Save-as-PDF Audit Receipts**.
+* **Built-In Anti-Bot Protection & Return Insights**: Always-on local IP rate limiting and hidden honeypot fields on all public endpoints, optional Cloudflare Turnstile verification, and lightweight dashboard analytics showing top return reasons and most-returned items.
+* **WordPress Abilities API (WooCommerce 11.3+ MCP Standard)**: Registers read-only, least-privilege (`manage_woocommerce`) schema-validated abilities (`kintlora/lookup-order-tracking`, `kintlora/list-returns`, `kintlora/check-return-eligibility`) compatible with the official WordPress MCP Adapter.
+* **WooCommerce HPOS, Free CSV Export & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility, isolates storefront/email hooks against runtime exceptions (WC 11.2.2+ safe), exports full CSV reports for free, and exposes `GET /wp-json/kintlora/v1/returns`.
 * **Optional Kintlora Cloud Connector**: Works 100% locally by default. Optionally connect to Kintlora Cloud with HMAC-SHA256 signing, one-click **Test Cloud Connection**, and local auto-approve amount guardrails.
 
 On the upcoming roadmap at https://kintlora.com/products/woocommerce-returns#roadmap:
@@ -55,20 +57,33 @@ Yes. Kintlora declares compatibility with WooCommerce High-Performance Order Sto
 
 == External services ==
 
-This plugin works locally by default and makes no external requests unless you enter both a Store ID and Secret under **WooCommerce -> Kintlora**. When connected, sanitized return metadata (order ID, order total, currency, days since order, return window, reason, and customer note) is sent via HTTPS with HMAC-SHA256 signing to `https://api.kintlora.com/v1/agent/evaluate-return` to evaluate return policy recommendations.
+This plugin works 100% locally by default and makes no external requests unless you explicitly opt in to one of the optional services below under **WooCommerce -> Kintlora**:
 
-* Service: Kintlora Cloud (https://kintlora.com)
-* Terms of Service: https://kintlora.com/terms
-* Privacy Policy: https://kintlora.com/privacy
+1. **Kintlora Cloud (Optional)**: Only used when you enter both a Store ID and Secret. Sanitized return metadata (order ID, order total, currency, days since order, return window, reason, and customer note) is sent via HTTPS with HMAC-SHA256 signing to `https://api.kintlora.com/v1/agent/evaluate-return` to evaluate return policy recommendations.
+   * Service: Kintlora Cloud (https://kintlora.com)
+   * Terms of Service: https://kintlora.com/terms
+   * Privacy Policy: https://kintlora.com/privacy
+
+2. **Cloudflare Turnstile (Optional)**: Only used when you enter both a Turnstile Site Key and Secret Key. Loads Cloudflare's Turnstile widget script (`https://challenges.cloudflare.com/turnstile/v0/api.js`) on public portal/withdrawal forms and sends the challenge response token and visitor IP to `https://challenges.cloudflare.com/turnstile/v0/siteverify` to verify human submissions.
+   * Service: Cloudflare Turnstile (https://www.cloudflare.com/products/turnstile/)
+   * Terms of Service: https://www.cloudflare.com/website-terms/
+   * Privacy Policy: https://www.cloudflare.com/privacypolicy/
 
 == Screenshots ==
 
-1. WooCommerce Admin Returns & Retention dashboard with retained cash flow summary, one-click 110% Store Credit coupon issuance, native Refund & Restock, Approve/Reject actions, and free CSV export.
+1. WooCommerce Admin Returns & Retention dashboard with retained cash flow summary, Return Insights (top reasons & most-returned items), one-click 110% Store Credit coupon issuance, native Refund & Restock, printable Audit PDF receipts, Approve/Reject actions, and free CSV export.
 2. Guest self-service Order Tracking (WISMO) and Returns Portal rendered with the [kintlora_portal] shortcode.
 3. EU Directive 2023/2673 no-login two-step electronic withdrawal form rendered with the [kintlora_eu_withdrawal] shortcode.
-4. WooCommerce Admin Kintlora settings page for return window, max auto-approve amount, native refund/restock options, and optional Kintlora Cloud credentials.
+4. WooCommerce Admin Kintlora settings page for return window, max auto-approve amount, optional restocking fee, native refund/restock, anti-bot Turnstile protection, WordPress Abilities API status, and optional Kintlora Cloud credentials.
 
 == Changelog ==
+
+= 0.2.3 =
+* Added built-in anti-bot protection across all public REST endpoints: local per-IP transient rate limiting, invisible honeypot fields on `[kintlora_portal]` and `[kintlora_eu_withdrawal]`, and optional Cloudflare Turnstile verification (disabled by default with zero external requests).
+* Hardened `wc_create_refund()` for WooCommerce 11.3 strict line-item refund validation (clamps per-line remaining net & tax amounts and proportionally scales line totals whenever prior refunds or fees reduce the remaining cap) and isolated all storefront/email/account hooks with `Throwable` guards (WooCommerce 11.2.2+ safe).
+* Added optional full-order EU outbound shipping refund for statutory EU 2023/2673 withdrawals, optional restocking/return fee deduction for standard cash refunds (strictly exempting store credit and statutory EU withdrawals), and automatic WooCommerce 11.3 native Refund & Returns Policy page linking.
+* Added lightweight Return Insights analytics (top return reasons and most-returned items) and one-click printable / Save-as-PDF durable-medium Audit Receipts (with SHA-256 verification hash and WISMO shipment evidence) in **WooCommerce -> Kintlora Returns**.
+* Added WordPress Abilities API support (WooCommerce 11.3+ MCP Adapter standard), registering read-only least-privilege abilities (`kintlora/lookup-order-tracking`, `kintlora/list-returns`, `kintlora/check-return-eligibility`).
 
 = 0.2.2 =
 * Upgraded EU Directive 2023/2673 (Article 11a) compliance: auto-creates a dedicated "Withdraw from Contract" page on activation and adds configurable prominent entry points in the storefront footer bar, customer order emails, and My Account / Thank-You order pages (with zero login required for guests).

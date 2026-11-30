@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Kintlora for WooCommerce
  * Plugin URI:        https://kintlora.com/products/woocommerce-returns
- * Description:       Open-source self-service returns portal, live order & shipment tracking (WISMO), EU 2023/2673 withdrawal compliance, 110% store-credit retention, and optional native WooCommerce refund & restock.
- * Version:           0.2.2
+ * Description:       Open-source self-service returns portal, live order & shipment tracking (WISMO), EU 2023/2673 withdrawal compliance, 110% store-credit retention, native WooCommerce refund & restock, and WordPress Abilities API (WC 11.3 MCP) support.
+ * Version:           0.2.3
  * Author:            Kintlora
  * Author URI:        https://kintlora.com
  * License:           GPL-2.0-or-later
@@ -14,16 +14,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KINTLORA_VERSION', '0.2.2' );
+define( 'KINTLORA_VERSION', '0.2.3' );
 define( 'KINTLORA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KINTLORA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-installer.php';
+require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-security.php';
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-tracking.php';
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-credit-issuer.php';
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-cloud-bridge.php';
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-rest-api.php';
 require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-eu-withdrawal.php';
+require_once KINTLORA_PLUGIN_DIR . 'includes/class-kintlora-abilities.php';
 require_once KINTLORA_PLUGIN_DIR . 'public/shortcode-portal.php';
 require_once KINTLORA_PLUGIN_DIR . 'admin/settings-page.php';
 require_once KINTLORA_PLUGIN_DIR . 'admin/returns-dashboard.php';
@@ -45,6 +47,7 @@ add_action( 'plugins_loaded', function () {
 	Kintlora_Tracking::init();
 	Kintlora_REST_API::init();
 	Kintlora_EU_Withdrawal::init();
+	Kintlora_Abilities::init();
 	Kintlora_Portal_Shortcode::init();
 	Kintlora_Admin_Settings::init();
 	Kintlora_Returns_Dashboard::init();

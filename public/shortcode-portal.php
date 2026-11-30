@@ -9,7 +9,31 @@ class Kintlora_Portal_Shortcode {
 		add_shortcode( 'kintlora_portal', array( __CLASS__, 'render' ) );
 	}
 
+	/**
+	 * Resolve WooCommerce 11.3+ native Refund & Returns Policy page URL if configured and published.
+	 *
+	 * @return string
+	 */
+	public static function get_wc_returns_policy_url() {
+		$page_id = 0;
+		if ( function_exists( 'wc_get_page_id' ) ) {
+			$wc_id = (int) wc_get_page_id( 'refund_returns' );
+			if ( $wc_id > 0 ) {
+				$page_id = $wc_id;
+			}
+		}
+		if ( ! $page_id ) {
+			$page_id = absint( get_option( 'woocommerce_refund_returns_page_id', 0 ) );
+		}
+		if ( $page_id > 0 && 'publish' === get_post_status( $page_id ) ) {
+			$url = get_permalink( $page_id );
+			return $url ? (string) $url : '';
+		}
+		return '';
+	}
+
 	public static function render() {
+		Kintlora_Security::enqueue_turnstile_if_enabled();
 		wp_enqueue_script(
 			'kintlora-frontend',
 			KINTLORA_PLUGIN_URL . 'assets/js/kintlora-frontend.js',
@@ -17,6 +41,8 @@ class Kintlora_Portal_Shortcode {
 			KINTLORA_VERSION,
 			true
 		);
+
+		$policy_url = self::get_wc_returns_policy_url();
 
 		ob_start();
 		?>
@@ -35,6 +61,7 @@ class Kintlora_Portal_Shortcode {
 			<h3 style="margin-top:0;"><?php echo esc_html__( 'Track Your Order or Request a Return', 'kintlora-for-woocommerce' ); ?></h3>
 
 			<form id="kl-lookup-form">
+				<?php Kintlora_Security::render_honeypot_field( 'kl-portal-lookup' ); ?>
 				<p>
 					<label for="kl-order-id"><?php echo esc_html__( 'Order Number', 'kintlora-for-woocommerce' ); ?></label><br>
 					<input id="kl-order-id" name="order_id" type="number" required style="width:100%;padding:8px;">
@@ -43,6 +70,7 @@ class Kintlora_Portal_Shortcode {
 					<label for="kl-email"><?php echo esc_html__( 'Billing Email', 'kintlora-for-woocommerce' ); ?></label><br>
 					<input id="kl-email" name="email" type="email" required style="width:100%;padding:8px;">
 				</p>
+				<?php Kintlora_Security::render_turnstile_widget(); ?>
 				<button type="submit" style="padding:10px 18px;background:#111827;color:#ffffff;border:none;border-radius:6px;cursor:pointer;">
 					<?php echo esc_html__( 'Track Order / Start Return', 'kintlora-for-woocommerce' ); ?>
 				</button>
@@ -73,6 +101,7 @@ class Kintlora_Portal_Shortcode {
 				</div>
 
 				<form id="kintlora-return-form" style="display:none;">
+					<?php Kintlora_Security::render_honeypot_field( 'kl-portal-return' ); ?>
 					<div style="margin:12px 0 16px;">
 						<strong style="display:block;margin-bottom:8px;"><?php echo esc_html__( 'Need to return an item? Select items below', 'kintlora-for-woocommerce' ); ?></strong>
 						<div id="kl-items-list" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -122,6 +151,14 @@ class Kintlora_Portal_Shortcode {
 			</div>
 
 			<p id="kl-feedback" style="margin-top:14px;font-size:14px;"></p>
+
+			<?php if ( ! empty( $policy_url ) ) : ?>
+				<p style="margin-top:14px;padding-top:12px;border-top:1px solid #f3f4f6;font-size:12px;color:#6b7280;">
+					<a href="<?php echo esc_url( $policy_url ); ?>" target="_blank" rel="noopener noreferrer" style="color:#374151;text-decoration:underline;">
+						<?php echo esc_html__( 'View our Refund & Returns Policy', 'kintlora-for-woocommerce' ); ?>
+					</a>
+				</p>
+			<?php endif; ?>
 		</div>
 		<?php
 		return ob_get_clean();

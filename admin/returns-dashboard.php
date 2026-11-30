@@ -15,6 +15,7 @@ class Kintlora_Returns_Dashboard {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_kintlora_return_action', array( __CLASS__, 'handle_return_action' ) );
 		add_action( 'admin_post_kintlora_export_csv', array( __CLASS__, 'handle_export_csv' ) );
+		add_action( 'admin_post_kintlora_audit_receipt', array( __CLASS__, 'handle_audit_receipt' ) );
 	}
 
 	public static function enqueue_admin_assets( $hook ) {
@@ -144,6 +145,232 @@ class Kintlora_Returns_Dashboard {
 		exit;
 	}
 
+	private static function format_reason_label( $reason ) {
+		$labels = array(
+			'wrong_size'              => __( 'Wrong size / fit', 'kintlora-for-woocommerce' ),
+			'damaged'                 => __( 'Arrived damaged', 'kintlora-for-woocommerce' ),
+			'not_as_expected'         => __( 'Not as expected', 'kintlora-for-woocommerce' ),
+			'late_delivery'           => __( 'Delayed / missing package', 'kintlora-for-woocommerce' ),
+			'eu_statutory_withdrawal' => __( 'EU 2023/2673 Withdrawal', 'kintlora-for-woocommerce' ),
+		);
+		$key = (string) $reason;
+		return isset( $labels[ $key ] ) ? $labels[ $key ] : ucfirst( str_replace( '_', ' ', $key ) );
+	}
+
+	/**
+	 * Render a clean printable / Save-as-PDF durable-medium audit receipt for EU 2023/2673 (§ 356a BGB)
+	 * withdrawals and standard return records (includes SHA-256 audit hash & WISMO shipment tracking).
+	 */
+	public static function handle_audit_receipt() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'Unauthorized.', 'kintlora-for-woocommerce' ) );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$return_id = isset( $_GET['return_id'] ) ? absint( wp_unslash( $_GET['return_id'] ) ) : 0;
+		check_admin_referer( 'kintlora_audit_receipt_' . $return_id );
+
+		global $wpdb;
+		$table = $wpdb->prefix . 'kintlora_returns';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d LIMIT 1', $table, $return_id ), ARRAY_A );
+		if ( ! $row ) {
+			wp_die( esc_html__( 'Return or withdrawal record not found.', 'kintlora-for-woocommerce' ) );
+		}
+
+		$order         = wc_get_order( (int) $row['order_id'] );
+		$site_name     = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		$site_url      = home_url( '/' );
+		$currency      = $order ? (string) $order->get_currency() : get_woocommerce_currency();
+		$items         = ! empty( $row['items_json'] ) ? json_decode( (string) $row['items_json'], true ) : array();
+		$meta          = ! empty( $row['ai_recommendation'] ) ? json_decode( (string) $row['ai_recommendation'], true ) : array();
+		$is_eu         = ( 'eu_statutory_withdrawal' === (string) $row['reason'] || 'eu_withdrawal' === (string) $row['resolution_type'] );
+		$customer_name = ( is_array( $meta ) && ! empty( $meta['customer_name'] ) )
+			? (string) $meta['customer_name']
+			: ( $order ? trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ) : '' );
+		$declared_at   = ( is_array( $meta ) && ! empty( $meta['declared_at'] ) )
+			? (string) $meta['declared_at']
+			: (string) $row['created_at'] . ' UTC';
+		$audit_hash    = ( is_array( $meta ) && ! empty( $meta['audit_hash'] ) )
+			? (string) $meta['audit_hash']
+			: hash(
+				'sha256',
+				implode(
+					'|',
+					array(
+						'KINTLORA',
+						(int) $row['id'],
+						(int) $row['order_id'],
+						strtolower( (string) $row['customer_email'] ),
+						(string) $row['created_at'],
+						(string) ( $row['items_json'] ?? '' ),
+					)
+				)
+			);
+		$tracking_list = $order ? Kintlora_Tracking::get_order_tracking( $order ) : array();
+		$generated_at  = gmdate( 'Y-m-d H:i:s \U\T\C' );
+
+		wp_register_script(
+			'kintlora-admin-print',
+			KINTLORA_PLUGIN_URL . 'assets/js/kintlora-admin.js',
+			array(),
+			KINTLORA_VERSION,
+			true
+		);
+
+		header( 'Content-Type: text/html; charset=utf-8' );
+		?>
+		<!DOCTYPE html>
+		<html <?php language_attributes(); ?>>
+		<head>
+			<meta charset="utf-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
+			<title><?php echo esc_html( sprintf( '%s — %s #%d', $site_name, $is_eu ? __( 'EU Withdrawal Audit Receipt', 'kintlora-for-woocommerce' ) : __( 'Return Audit Receipt', 'kintlora-for-woocommerce' ), (int) $row['id'] ) ); ?></title>
+			<style>
+				body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111827; background: #f3f4f6; margin: 0; padding: 24px; }
+				.sheet { max-width: 780px; margin: 0 auto; background: #ffffff; border: 1px solid #d1d5db; border-radius: 8px; padding: 32px; }
+				.toolbar { max-width: 780px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; }
+				.btn { padding: 8px 16px; border-radius: 6px; border: 1px solid #111827; background: #111827; color: #ffffff; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 13px; }
+				.btn-sec { background: #ffffff; color: #111827; border-color: #d1d5db; }
+				h1 { font-size: 20px; margin: 0 0 4px; }
+				.sub { font-size: 13px; color: #4b5563; margin: 0 0 20px; }
+				.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e0f2fe; color: #075985; }
+				.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin: 18px 0; font-size: 13px; }
+				.kv-label { color: #6b7280; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+				.kv-val { font-weight: 600; margin-top: 2px; word-break: break-word; }
+				table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+				th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
+				th { background: #f9fafb; font-size: 12px; color: #374151; }
+				.hash-box { margin-top: 18px; padding: 12px 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; }
+				.foot { margin-top: 20px; padding-top: 12px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; }
+				@media print {
+					body { background: #ffffff; padding: 0; }
+					.toolbar { display: none; }
+					.sheet { border: none; border-radius: 0; padding: 0; max-width: none; }
+				}
+			</style>
+		</head>
+		<body>
+			<div class="toolbar">
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=kintlora-returns' ) ); ?>" class="btn btn-sec">&larr; <?php echo esc_html__( 'Back to Returns', 'kintlora-for-woocommerce' ); ?></a>
+				<button type="button" class="btn" data-kintlora-print="1"><?php echo esc_html__( 'Print / Save as PDF', 'kintlora-for-woocommerce' ); ?></button>
+			</div>
+
+			<div class="sheet">
+				<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+					<div>
+						<h1><?php echo esc_html( $is_eu ? __( 'Statutory EU Contract Withdrawal Receipt', 'kintlora-for-woocommerce' ) : __( 'Return & Resolution Audit Receipt', 'kintlora-for-woocommerce' ) ); ?></h1>
+						<p class="sub"><?php echo esc_html( $site_name ); ?> &middot; <?php echo esc_html( $site_url ); ?></p>
+					</div>
+					<span class="badge"><?php echo esc_html( $is_eu ? 'EU Directive 2023/2673 · Art. 11a' : 'Kintlora Audit Record' ); ?></span>
+				</div>
+
+				<div class="grid">
+					<div>
+						<div class="kv-label"><?php echo esc_html__( 'Reference ID', 'kintlora-for-woocommerce' ); ?></div>
+						<div class="kv-val">#<?php echo esc_html( (string) $row['id'] ); ?></div>
+					</div>
+					<div>
+						<div class="kv-label"><?php echo esc_html__( 'WooCommerce Order', 'kintlora-for-woocommerce' ); ?></div>
+						<div class="kv-val">#<?php echo esc_html( (string) $row['order_id'] ); ?><?php echo $order && $order->get_date_created() ? ' (' . esc_html( $order->get_date_created()->date_i18n( 'Y-m-d' ) ) . ')' : ''; ?></div>
+					</div>
+					<div>
+						<div class="kv-label"><?php echo esc_html__( 'Customer', 'kintlora-for-woocommerce' ); ?></div>
+						<div class="kv-val"><?php echo esc_html( '' !== $customer_name ? $customer_name . ' · ' . $row['customer_email'] : (string) $row['customer_email'] ); ?></div>
+					</div>
+					<div>
+						<div class="kv-label"><?php echo esc_html__( 'Declared / Submitted At', 'kintlora-for-woocommerce' ); ?></div>
+						<div class="kv-val"><?php echo esc_html( $declared_at ); ?></div>
+					</div>
+					<div>
+						<div class="kv-label"><?php echo esc_html__( 'Reason / Classification', 'kintlora-for-woocommerce' ); ?></div>
+						<div class="kv-val"><?php echo esc_html( self::format_reason_label( $row['reason'] ) ); ?></div>
+					</div>
+					<div>
+						<div class="kv-label"><?php echo esc_html__( 'Current Status & Resolution', 'kintlora-for-woocommerce' ); ?></div>
+						<div class="kv-val">
+							<?php echo esc_html( (string) $row['status'] ); ?> (<?php echo esc_html( (string) $row['resolution_type'] ); ?>)
+							<?php if ( ! empty( $row['refund_id'] ) ) : ?>
+								&middot; WC Refund #<?php echo esc_html( (string) $row['refund_id'] ); ?>
+							<?php endif; ?>
+						</div>
+					</div>
+				</div>
+
+				<table>
+					<thead>
+						<tr>
+							<th><?php echo esc_html__( 'Item', 'kintlora-for-woocommerce' ); ?></th>
+							<th style="width:90px;"><?php echo esc_html__( 'Quantity', 'kintlora-for-woocommerce' ); ?></th>
+							<th style="width:140px;"><?php echo esc_html__( 'Estimated Value', 'kintlora-for-woocommerce' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php if ( is_array( $items ) && ! empty( $items ) ) : ?>
+							<?php foreach ( $items as $it ) : ?>
+								<tr>
+									<td><?php echo esc_html( (string) ( $it['name'] ?? __( 'Order Item', 'kintlora-for-woocommerce' ) ) ); ?></td>
+									<td><?php echo esc_html( (string) ( $it['qty'] ?? 1 ) ); ?></td>
+									<td><?php echo esc_html( $currency . ' ' . number_format( (float) ( $it['amount'] ?? 0 ), 2 ) ); ?></td>
+								</tr>
+							<?php endforeach; ?>
+						<?php else : ?>
+							<tr>
+								<td><?php echo esc_html__( 'Full order', 'kintlora-for-woocommerce' ); ?></td>
+								<td>&mdash;</td>
+								<td><?php echo esc_html( $currency . ' ' . number_format( (float) ( $row['return_amount'] ?? 0 ), 2 ) ); ?></td>
+							</tr>
+						<?php endif; ?>
+					</tbody>
+				</table>
+
+				<?php if ( ! empty( $tracking_list ) ) : ?>
+					<div style="margin-top:14px;">
+						<div class="kv-label" style="margin-bottom:6px;"><?php echo esc_html__( 'Shipment Tracking Evidence (WISMO)', 'kintlora-for-woocommerce' ); ?></div>
+						<?php foreach ( $tracking_list as $tr ) : ?>
+							<div style="font-size:13px;margin-bottom:4px;">
+								<strong><?php echo esc_html( $tr['provider'] ); ?>:</strong>
+								<code><?php echo esc_html( $tr['tracking_number'] ); ?></code>
+								<?php if ( ! empty( $tr['date_shipped'] ) ) : ?>
+									(<?php echo esc_html( $tr['date_shipped'] ); ?>)
+								<?php endif; ?>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $row['customer_note'] ) ) : ?>
+					<div style="margin-top:14px;font-size:13px;">
+						<div class="kv-label"><?php echo esc_html__( 'Declaration / Customer Note', 'kintlora-for-woocommerce' ); ?></div>
+						<div style="margin-top:4px;color:#374151;"><?php echo esc_html( (string) $row['customer_note'] ); ?></div>
+					</div>
+				<?php endif; ?>
+
+				<div class="hash-box">
+					<div style="font-family:inherit;font-weight:700;color:#334155;margin-bottom:4px;"><?php echo esc_html__( 'Tamper-Evident Verification Hash (SHA-256)', 'kintlora-for-woocommerce' ); ?></div>
+					<?php echo esc_html( $audit_hash ); ?>
+				</div>
+
+				<div class="foot">
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: 1: UTC timestamp, 2: Kintlora version */
+							__( 'Durable-medium audit record generated at %1$s by Kintlora for WooCommerce v%2$s.', 'kintlora-for-woocommerce' ),
+							$generated_at,
+							KINTLORA_VERSION
+						)
+					);
+					?>
+				</div>
+			</div>
+			<?php wp_print_scripts( 'kintlora-admin-print' ); ?>
+		</body>
+		</html>
+		<?php
+		exit;
+	}
+
 	private static function format_items_cell( array $row ) {
 		if ( ! empty( $row['items_json'] ) ) {
 			$items = json_decode( (string) $row['items_json'], true );
@@ -177,6 +404,62 @@ class Kintlora_Returns_Dashboard {
 			$wpdb->prepare( 'SELECT * FROM %i ORDER BY created_at DESC LIMIT %d', $table, 100 ),
 			ARRAY_A
 		);
+
+		// Lightweight return insights aggregation (zero extra tables or background cron tasks).
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$reason_stats = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT reason, COUNT(*) AS cnt, COALESCE(SUM(return_amount), 0) AS total_val FROM %i GROUP BY reason ORDER BY cnt DESC LIMIT %d',
+				$table,
+				6
+			),
+			ARRAY_A
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$recent_items_rows = $wpdb->get_results(
+			$wpdb->prepare( 'SELECT items_json FROM %i WHERE items_json IS NOT NULL ORDER BY id DESC LIMIT %d', $table, 250 ),
+			ARRAY_A
+		);
+
+		$total_requests = 0;
+		if ( is_array( $reason_stats ) ) {
+			foreach ( $reason_stats as $rs ) {
+				$total_requests += (int) $rs['cnt'];
+			}
+		}
+
+		$product_tally = array();
+		if ( is_array( $recent_items_rows ) ) {
+			foreach ( $recent_items_rows as $ir ) {
+				$decoded = json_decode( (string) ( $ir['items_json'] ?? '' ), true );
+				if ( ! is_array( $decoded ) ) {
+					continue;
+				}
+				foreach ( $decoded as $it ) {
+					$pname = isset( $it['name'] ) ? trim( (string) $it['name'] ) : '';
+					if ( '' === $pname ) {
+						continue;
+					}
+					if ( ! isset( $product_tally[ $pname ] ) ) {
+						$product_tally[ $pname ] = array(
+							'name'   => $pname,
+							'qty'    => 0,
+							'amount' => 0.0,
+						);
+					}
+					$product_tally[ $pname ]['qty']    += max( 1, (int) ( $it['qty'] ?? 1 ) );
+					$product_tally[ $pname ]['amount'] += (float) ( $it['amount'] ?? 0 );
+				}
+			}
+		}
+		uasort(
+			$product_tally,
+			function ( $a, $b ) {
+				return $b['qty'] <=> $a['qty'];
+			}
+		);
+		$top_products = array_slice( array_values( $product_tally ), 0, 5 );
+
 		$retained   = (float) get_option( 'kintlora_retained_revenue_total', 0 );
 		$bonus_pct  = (int) get_option( 'kintlora_credit_bonus_pct', 10 );
 		$credit_pct = 100 + $bonus_pct;
@@ -197,7 +480,40 @@ class Kintlora_Returns_Dashboard {
 			<div style="margin:16px 0;padding:16px 20px;background:#ffffff;border:1px solid #d1d5db;border-left:4px solid #0d9488;">
 				<strong><?php echo esc_html__( 'Cash Flow Retained via Store Credit:', 'kintlora-for-woocommerce' ); ?></strong>
 				<span style="font-size:18px;margin-left:8px;"><?php echo wp_kses_post( wc_price( $retained ) ); ?></span>
+				<span style="margin-left:12px;color:#4b5563;font-size:12px;"><?php echo esc_html__( '(Plus saved non-refundable Stripe/PayPal processing fees)', 'kintlora-for-woocommerce' ); ?></span>
 			</div>
+
+			<?php if ( $total_requests > 0 ) : ?>
+				<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:0 0 18px;">
+					<div style="padding:14px 18px;background:#ffffff;border:1px solid #d1d5db;border-radius:4px;">
+						<h3 style="margin:0 0 10px;font-size:14px;"><?php echo esc_html__( 'Return Insights — Top Reasons', 'kintlora-for-woocommerce' ); ?></h3>
+						<ul style="margin:0;padding:0;list-style:none;">
+							<?php foreach ( $reason_stats as $rs ) : ?>
+								<?php $pct = $total_requests > 0 ? round( ( (int) $rs['cnt'] / $total_requests ) * 100 ) : 0; ?>
+								<li style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #f3f4f6;font-size:13px;">
+									<span><?php echo esc_html( self::format_reason_label( $rs['reason'] ) ); ?></span>
+									<span><strong><?php echo esc_html( (string) (int) $rs['cnt'] ); ?></strong> (<?php echo esc_html( (string) $pct ); ?>%) &middot; <?php echo wp_kses_post( wc_price( (float) $rs['total_val'] ) ); ?></span>
+								</li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
+					<div style="padding:14px 18px;background:#ffffff;border:1px solid #d1d5db;border-radius:4px;">
+						<h3 style="margin:0 0 10px;font-size:14px;"><?php echo esc_html__( 'Return Insights — Most Returned Items', 'kintlora-for-woocommerce' ); ?></h3>
+						<?php if ( empty( $top_products ) ) : ?>
+							<p style="margin:0;font-size:13px;color:#6b7280;"><?php echo esc_html__( 'Item-level breakdown will appear once itemized returns are recorded.', 'kintlora-for-woocommerce' ); ?></p>
+						<?php else : ?>
+							<ul style="margin:0;padding:0;list-style:none;">
+								<?php foreach ( $top_products as $tp ) : ?>
+									<li style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #f3f4f6;font-size:13px;">
+										<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%;"><?php echo esc_html( $tp['name'] ); ?></span>
+										<span><strong>&times;<?php echo esc_html( (string) (int) $tp['qty'] ); ?></strong> &middot; <?php echo wp_kses_post( wc_price( (float) $tp['amount'] ) ); ?></span>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+					</div>
+				</div>
+			<?php endif; ?>
 
 			<table class="widefat fixed striped">
 				<thead>
@@ -222,16 +538,30 @@ class Kintlora_Returns_Dashboard {
 							$amount_val     = isset( $r['return_amount'] ) && (float) $r['return_amount'] > 0
 								? (float) $r['return_amount']
 								: ( $wc_order ? (float) $wc_order->get_total() : 0.0 );
+							$fee_preview    = Kintlora_Credit_Issuer::calculate_restocking_fee( $amount_val, (string) $r['reason'], (string) $r['resolution_type'] );
+							$net_refund_val = $fee_preview['net_refund'];
 							$currency_code  = $wc_order ? $wc_order->get_currency() : get_woocommerce_currency();
+							$fee_note       = $fee_preview['fee'] > 0
+								? sprintf(
+									/* translators: 1: currency, 2: fee amount */
+									__( ' (Includes %1$s %2$s restocking fee deduction.)', 'kintlora-for-woocommerce' ),
+									$currency_code,
+									number_format( $fee_preview['fee'], 2 )
+								)
+								: '';
 							$confirm_refund = sprintf(
 								/* translators: 1: order ID, 2: currency, 3: formatted amount, 4: restock detail */
 								__( 'Create a native WooCommerce refund for Order #%1$d (%2$s %3$s)? %4$s', 'kintlora-for-woocommerce' ),
 								(int) $r['order_id'],
 								$currency_code,
-								number_format( $amount_val, 2 ),
+								number_format( $net_refund_val, 2 ),
 								$restock_on
 									? __( 'Returned item quantities will also be restocked.', 'kintlora-for-woocommerce' )
 									: __( 'Stock levels will not be changed.', 'kintlora-for-woocommerce' )
+							) . $fee_note;
+							$receipt_url = wp_nonce_url(
+								admin_url( 'admin-post.php?action=kintlora_audit_receipt&return_id=' . (int) $r['id'] ),
+								'kintlora_audit_receipt_' . (int) $r['id']
 							);
 							?>
 							<tr>
@@ -250,7 +580,7 @@ class Kintlora_Returns_Dashboard {
 										<small style="color:#4b5563;"><?php echo wp_kses_post( wc_price( (float) $r['return_amount'] ) ); ?></small>
 									<?php endif; ?>
 								</td>
-								<td><?php echo esc_html( $r['reason'] ); ?></td>
+								<td><?php echo esc_html( self::format_reason_label( $r['reason'] ) ); ?></td>
 								<td>
 									<strong><?php echo esc_html( $r['status'] ); ?></strong>
 									<?php if ( ! empty( $r['refund_id'] ) ) : ?>
@@ -258,6 +588,7 @@ class Kintlora_Returns_Dashboard {
 									<?php endif; ?>
 								</td>
 								<td>
+									<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
 									<?php if ( 'pending' === $r['status'] || 'approved' === $r['status'] ) : ?>
 										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-flex;flex-wrap:wrap;gap:6px;">
 											<?php wp_nonce_field( 'kintlora_return_action_' . (int) $r['id'] ); ?>
@@ -291,6 +622,8 @@ class Kintlora_Returns_Dashboard {
 									<?php else : ?>
 										<span><?php echo esc_html( $r['resolution_type'] ); ?></span>
 									<?php endif; ?>
+										<a href="<?php echo esc_url( $receipt_url ); ?>" target="_blank" rel="noopener noreferrer" class="button button-small"><?php echo esc_html__( 'Audit PDF', 'kintlora-for-woocommerce' ); ?></a>
+									</div>
 								</td>
 							</tr>
 						<?php endforeach; ?>

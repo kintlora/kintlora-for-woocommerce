@@ -81,27 +81,31 @@ class Kintlora_EU_Withdrawal {
 	 * permanently and prominently accessible (required by EU 2023/2673 / German § 356a BGB).
 	 */
 	public static function render_footer_bar() {
-		if ( is_admin() || ! (bool) get_option( 'kintlora_eu_show_footer_bar', 1 ) ) {
-			return;
+		try {
+			if ( is_admin() || ! (bool) get_option( 'kintlora_eu_show_footer_bar', 1 ) ) {
+				return;
+			}
+			$url = self::get_withdrawal_page_url();
+			if ( empty( $url ) ) {
+				return;
+			}
+			$page_id = absint( get_option( 'kintlora_eu_page_id', 0 ) );
+			if ( $page_id > 0 && is_page( $page_id ) ) {
+				return;
+			}
+			?>
+			<div class="kintlora-eu-footer-bar" role="region" aria-label="<?php echo esc_attr__( 'Statutory EU Contract Withdrawal', 'kintlora-for-woocommerce' ); ?>" style="width:100%;padding:12px 20px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;font-size:14px;">
+				<a
+					href="<?php echo esc_url( $url ); ?>"
+					style="display:inline-block;padding:8px 18px;border:1px solid #111827;border-radius:6px;background:#ffffff;color:#111827;font-weight:600;text-decoration:none;"
+				>
+					<?php echo esc_html( self::get_start_label() ); ?>
+				</a>
+			</div>
+			<?php
+		} catch ( \Throwable $e ) {
+			Kintlora_Security::log_exception( 'eu_render_footer_bar', $e );
 		}
-		$url = self::get_withdrawal_page_url();
-		if ( empty( $url ) ) {
-			return;
-		}
-		$page_id = absint( get_option( 'kintlora_eu_page_id', 0 ) );
-		if ( $page_id > 0 && is_page( $page_id ) ) {
-			return;
-		}
-		?>
-		<div class="kintlora-eu-footer-bar" role="region" aria-label="<?php echo esc_attr__( 'Statutory EU Contract Withdrawal', 'kintlora-for-woocommerce' ); ?>" style="width:100%;padding:12px 20px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;font-size:14px;">
-			<a
-				href="<?php echo esc_url( $url ); ?>"
-				style="display:inline-block;padding:8px 18px;border:1px solid #111827;border-radius:6px;background:#ffffff;color:#111827;font-weight:600;text-decoration:none;"
-			>
-				<?php echo esc_html( self::get_start_label() ); ?>
-			</a>
-		</div>
-		<?php
 	}
 
 	/**
@@ -113,29 +117,33 @@ class Kintlora_EU_Withdrawal {
 	 * @param WC_Email $email         Email instance.
 	 */
 	public static function render_email_link( $order, $sent_to_admin, $plain_text, $email = null ) {
-		if ( $sent_to_admin || ! ( $order instanceof WC_Order ) || ! (bool) get_option( 'kintlora_eu_show_in_emails', 1 ) ) {
-			return;
-		}
-		$url = self::get_withdrawal_page_url( $order->get_id() );
-		if ( empty( $url ) ) {
-			return;
-		}
-		$label = self::get_start_label();
+		try {
+			if ( $sent_to_admin || ! ( $order instanceof WC_Order ) || ! (bool) get_option( 'kintlora_eu_show_in_emails', 1 ) ) {
+				return;
+			}
+			$url = self::get_withdrawal_page_url( $order->get_id() );
+			if ( empty( $url ) ) {
+				return;
+			}
+			$label = self::get_start_label();
 
-		if ( $plain_text ) {
-			echo "\n" . esc_html( $label ) . ': ' . esc_url_raw( $url ) . "\n";
-			return;
+			if ( $plain_text ) {
+				echo "\n" . esc_html( $label ) . ': ' . esc_url_raw( $url ) . "\n";
+				return;
+			}
+			?>
+			<div style="margin:20px 0;padding:14px 16px;border:1px solid #d1d5db;border-radius:6px;background:#f9fafb;">
+				<p style="margin:0 0 8px;font-size:13px;color:#374151;">
+					<?php echo esc_html__( 'EU Statutory Right of Withdrawal (14 days, no login required):', 'kintlora-for-woocommerce' ); ?>
+				</p>
+				<a href="<?php echo esc_url( $url ); ?>" style="display:inline-block;padding:8px 14px;background:#111827;color:#ffffff;text-decoration:none;border-radius:5px;font-weight:600;font-size:13px;">
+					<?php echo esc_html( $label ); ?>
+				</a>
+			</div>
+			<?php
+		} catch ( \Throwable $e ) {
+			Kintlora_Security::log_exception( 'eu_render_email_link', $e );
 		}
-		?>
-		<div style="margin:20px 0;padding:14px 16px;border:1px solid #d1d5db;border-radius:6px;background:#f9fafb;">
-			<p style="margin:0 0 8px;font-size:13px;color:#374151;">
-				<?php echo esc_html__( 'EU Statutory Right of Withdrawal (14 days, no login required):', 'kintlora-for-woocommerce' ); ?>
-			</p>
-			<a href="<?php echo esc_url( $url ); ?>" style="display:inline-block;padding:8px 14px;background:#111827;color:#ffffff;text-decoration:none;border-radius:5px;font-weight:600;font-size:13px;">
-				<?php echo esc_html( $label ); ?>
-			</a>
-		</div>
-		<?php
 	}
 
 	/**
@@ -146,18 +154,22 @@ class Kintlora_EU_Withdrawal {
 	 * @return array
 	 */
 	public static function add_my_account_order_action( $actions, $order ) {
-		if ( ! ( $order instanceof WC_Order ) || ! (bool) get_option( 'kintlora_eu_show_in_account', 1 ) ) {
-			return $actions;
-		}
-		$url = self::get_withdrawal_page_url( $order->get_id() );
-		if ( empty( $url ) ) {
-			return $actions;
-		}
-		if ( self::is_order_within_eu_window( $order ) ) {
-			$actions['kintlora_eu_withdraw'] = array(
-				'url'  => $url,
-				'name' => self::get_start_label(),
-			);
+		try {
+			if ( ! is_array( $actions ) || ! ( $order instanceof WC_Order ) || ! (bool) get_option( 'kintlora_eu_show_in_account', 1 ) ) {
+				return $actions;
+			}
+			$url = self::get_withdrawal_page_url( $order->get_id() );
+			if ( empty( $url ) ) {
+				return $actions;
+			}
+			if ( self::is_order_within_eu_window( $order ) ) {
+				$actions['kintlora_eu_withdraw'] = array(
+					'url'  => $url,
+					'name' => self::get_start_label(),
+				);
+			}
+		} catch ( \Throwable $e ) {
+			Kintlora_Security::log_exception( 'eu_my_account_action', $e );
 		}
 		return $actions;
 	}
@@ -168,20 +180,24 @@ class Kintlora_EU_Withdrawal {
 	 * @param WC_Order $order WooCommerce order.
 	 */
 	public static function render_order_details_button( $order ) {
-		if ( ! ( $order instanceof WC_Order ) || ! (bool) get_option( 'kintlora_eu_show_in_account', 1 ) ) {
-			return;
+		try {
+			if ( ! ( $order instanceof WC_Order ) || ! (bool) get_option( 'kintlora_eu_show_in_account', 1 ) ) {
+				return;
+			}
+			$url = self::get_withdrawal_page_url( $order->get_id() );
+			if ( empty( $url ) || ! self::is_order_within_eu_window( $order ) ) {
+				return;
+			}
+			?>
+			<p class="kintlora-eu-order-cta" style="margin:18px 0;">
+				<a href="<?php echo esc_url( $url ); ?>" class="button" style="display:inline-block;">
+					<?php echo esc_html( self::get_start_label() ); ?>
+				</a>
+			</p>
+			<?php
+		} catch ( \Throwable $e ) {
+			Kintlora_Security::log_exception( 'eu_order_details_button', $e );
 		}
-		$url = self::get_withdrawal_page_url( $order->get_id() );
-		if ( empty( $url ) || ! self::is_order_within_eu_window( $order ) ) {
-			return;
-		}
-		?>
-		<p class="kintlora-eu-order-cta" style="margin:18px 0;">
-			<a href="<?php echo esc_url( $url ); ?>" class="button" style="display:inline-block;">
-				<?php echo esc_html( self::get_start_label() ); ?>
-			</a>
-		</p>
-		<?php
 	}
 
 	/**
@@ -206,7 +222,7 @@ class Kintlora_EU_Withdrawal {
 	 * @param WC_Order $order WooCommerce order.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function inspect_order_items( WC_Order $order ) {
+	public static function inspect_order_items( WC_Order $order ) {
 		$exclude_virtual = (bool) get_option( 'kintlora_eu_exclude_virtual', 0 );
 		$raw_cats        = (string) get_option( 'kintlora_eu_excluded_cats', '' );
 		$excluded_slugs  = array_filter(
@@ -272,6 +288,11 @@ class Kintlora_EU_Withdrawal {
 	 * Step 2A: Verify order + email without login and return eligible items for full or partial EU withdrawal.
 	 */
 	public static function lookup_order_for_withdrawal( WP_REST_Request $request ) {
+		$guard = Kintlora_Security::guard_public_request( $request, 'eu_lookup', 15, 60, true );
+		if ( is_wp_error( $guard ) ) {
+			return $guard;
+		}
+
 		$order_id      = absint( $request->get_param( 'order_id' ) );
 		$email         = sanitize_email( (string) $request->get_param( 'email' ) );
 		$customer_name = sanitize_text_field( (string) $request->get_param( 'customer_name' ) );
@@ -347,6 +368,11 @@ class Kintlora_EU_Withdrawal {
 	 * Step 2B: Confirm electronic withdrawal (full or partial), log SHA-256 audit hash, and email durable receipt.
 	 */
 	public static function handle_withdrawal( WP_REST_Request $request ) {
+		$guard = Kintlora_Security::guard_public_request( $request, 'eu_submit', 10, 60, false );
+		if ( is_wp_error( $guard ) ) {
+			return $guard;
+		}
+
 		$order_id      = absint( $request->get_param( 'order_id' ) );
 		$email         = sanitize_email( (string) $request->get_param( 'email' ) );
 		$customer_name = sanitize_text_field( (string) $request->get_param( 'customer_name' ) );
@@ -550,6 +576,7 @@ class Kintlora_EU_Withdrawal {
 	}
 
 	public static function render_shortcode() {
+		Kintlora_Security::enqueue_turnstile_if_enabled();
 		wp_enqueue_script(
 			'kintlora-frontend',
 			KINTLORA_PLUGIN_URL . 'assets/js/kintlora-frontend.js',
@@ -596,6 +623,7 @@ class Kintlora_EU_Withdrawal {
 			</div>
 
 			<form id="kl-eu-lookup-form" style="display:none;margin-top:16px;">
+				<?php Kintlora_Security::render_honeypot_field( 'kl-eu-lookup' ); ?>
 				<p>
 					<label for="kl-eu-name"><?php echo esc_html__( 'Full Name', 'kintlora-for-woocommerce' ); ?></label><br>
 					<input id="kl-eu-name" name="customer_name" type="text" required value="<?php echo esc_attr( $prefill_name ); ?>" style="width:100%;padding:8px;">
@@ -608,12 +636,14 @@ class Kintlora_EU_Withdrawal {
 					<label for="kl-eu-email"><?php echo esc_html__( 'Billing Email', 'kintlora-for-woocommerce' ); ?></label><br>
 					<input id="kl-eu-email" name="email" type="email" required value="<?php echo esc_attr( $prefill_email ); ?>" style="width:100%;padding:8px;">
 				</p>
+				<?php Kintlora_Security::render_turnstile_widget(); ?>
 				<button type="submit" style="padding:10px 18px;background:#111827;color:#ffffff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">
 					<?php echo esc_html__( 'Continue to Withdrawal Summary', 'kintlora-for-woocommerce' ); ?>
 				</button>
 			</form>
 
 			<form id="kl-eu-confirm-form" style="display:none;margin-top:16px;">
+				<?php Kintlora_Security::render_honeypot_field( 'kl-eu-confirm' ); ?>
 				<p id="kl-eu-summary" style="font-size:14px;font-weight:600;color:#111827;margin:0 0 10px;"></p>
 				<div style="margin:10px 0 14px;">
 					<strong style="display:block;margin-bottom:8px;font-size:14px;"><?php echo esc_html__( 'Select items to withdraw (full or partial):', 'kintlora-for-woocommerce' ); ?></strong>

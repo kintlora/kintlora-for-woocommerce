@@ -70,6 +70,11 @@ class Kintlora_REST_API {
 	 * existing return status, and selectable line items for partial or full return.
 	 */
 	public static function lookup_order( WP_REST_Request $request ) {
+		$guard = Kintlora_Security::guard_public_request( $request, 'portal_lookup', 15, 60, true );
+		if ( is_wp_error( $guard ) ) {
+			return $guard;
+		}
+
 		$order_id = absint( $request->get_param( 'order_id' ) );
 		$email    = sanitize_email( (string) $request->get_param( 'email' ) );
 
@@ -189,6 +194,8 @@ class Kintlora_REST_API {
 				'credit_bonus_pct'         => (int) get_option( 'kintlora_credit_bonus_pct', 10 ),
 				'allow_instant_credit'     => (bool) get_option( 'kintlora_allow_instant_credit', 1 ),
 				'max_auto_amount'          => (float) get_option( 'kintlora_max_auto_amount', 50 ),
+				'restocking_fee_type'      => sanitize_key( (string) get_option( 'kintlora_restocking_fee_type', 'none' ) ),
+				'restocking_fee_value'     => max( 0.0, (float) get_option( 'kintlora_restocking_fee_value', 0 ) ),
 				'items'                    => $items,
 			)
 		);
@@ -198,6 +205,11 @@ class Kintlora_REST_API {
 	 * Step 2: Submit a full or item-level return request, run guardrails / cloud evaluation, and optionally offer instant credit.
 	 */
 	public static function submit_return( WP_REST_Request $request ) {
+		$guard = Kintlora_Security::guard_public_request( $request, 'portal_submit', 10, 60, false );
+		if ( is_wp_error( $guard ) ) {
+			return $guard;
+		}
+
 		$order_id      = absint( $request->get_param( 'order_id' ) );
 		$email         = sanitize_email( (string) $request->get_param( 'email' ) );
 		$reason        = sanitize_text_field( (string) $request->get_param( 'reason' ) );
@@ -387,6 +399,11 @@ class Kintlora_REST_API {
 	 * Step 3: Buyer clicks "Accept Store Credit" in the self-service portal to mint their instant coupon.
 	 */
 	public static function accept_instant_credit( WP_REST_Request $request ) {
+		$guard = Kintlora_Security::guard_public_request( $request, 'portal_credit', 10, 60, false );
+		if ( is_wp_error( $guard ) ) {
+			return $guard;
+		}
+
 		$return_id    = absint( $request->get_param( 'return_id' ) );
 		$email        = sanitize_email( (string) $request->get_param( 'email' ) );
 		$accept_token = sanitize_text_field( (string) $request->get_param( 'accept_token' ) );
