@@ -38,6 +38,14 @@ class Kintlora_Admin_Settings {
 		register_setting( 'kintlora_settings_group', 'kintlora_allow_instant_credit', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_refund_restock', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_refund_gateway', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_eu_page_id', array( 'type' => 'integer', 'sanitize_callback' => 'absint' ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_eu_show_footer_bar', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_eu_show_in_emails', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_eu_show_in_account', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_eu_label_start', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_eu_label_confirm', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_eu_exclude_virtual', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_eu_excluded_cats', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_notify_email', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_email' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_cloud_endpoint', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_cloud_store_id', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
@@ -139,6 +147,72 @@ class Kintlora_Admin_Settings {
 					<tr>
 						<th scope="row"><label for="kintlora_cloud_secret"><?php echo esc_html__( 'Kintlora Cloud Secret (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>
 						<td><input name="kintlora_cloud_secret" id="kintlora_cloud_secret" type="password" value="<?php echo esc_attr( get_option( 'kintlora_cloud_secret', '' ) ); ?>" class="regular-text"></td>
+					</tr>
+				</table>
+
+				<hr style="margin:24px 0;">
+				<h2><?php echo esc_html__( 'EU Directive 2023/2673 Withdrawal Button (Article 11a)', 'kintlora-for-woocommerce' ); ?></h2>
+				<p><?php echo esc_html__( 'Configure permanent visibility, localized statutory button labels, and Article 16 exemptions for EU consumers.', 'kintlora-for-woocommerce' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="kintlora_eu_page_id"><?php echo esc_html__( 'EU Withdrawal Page', 'kintlora-for-woocommerce' ); ?></label></th>
+						<td>
+							<?php
+							wp_dropdown_pages(
+								array(
+									'name'              => 'kintlora_eu_page_id',
+									'id'                => 'kintlora_eu_page_id',
+									'selected'          => absint( get_option( 'kintlora_eu_page_id', 0 ) ),
+									'show_option_none'  => esc_html__( '— Disabled (manual shortcode only) —', 'kintlora-for-woocommerce' ),
+									'option_none_value' => '0',
+								)
+							);
+							?>
+							<p class="description"><?php echo esc_html__( 'Select the published page containing [kintlora_eu_withdrawal]. Automatically created on activation.', 'kintlora-for-woocommerce' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php echo esc_html__( 'Prominent Entry Points', 'kintlora-for-woocommerce' ); ?></th>
+						<td>
+							<label for="kintlora_eu_show_footer_bar" style="display:block;margin-bottom:8px;">
+								<input name="kintlora_eu_show_footer_bar" id="kintlora_eu_show_footer_bar" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_eu_show_footer_bar', 1 ) ); ?>>
+								<?php echo esc_html__( 'Display prominent withdrawal bar in the storefront footer (recommended for EU / German § 356a BGB compliance)', 'kintlora-for-woocommerce' ); ?>
+							</label>
+							<label for="kintlora_eu_show_in_emails" style="display:block;margin-bottom:8px;">
+								<input name="kintlora_eu_show_in_emails" id="kintlora_eu_show_in_emails" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_eu_show_in_emails', 1 ) ); ?>>
+								<?php echo esc_html__( 'Include direct electronic withdrawal link in customer WooCommerce order emails', 'kintlora-for-woocommerce' ); ?>
+							</label>
+							<label for="kintlora_eu_show_in_account" style="display:block;">
+								<input name="kintlora_eu_show_in_account" id="kintlora_eu_show_in_account" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_eu_show_in_account', 1 ) ); ?>>
+								<?php echo esc_html__( 'Show withdrawal button in My Account -> Orders and Thank-You order details (within 14 days)', 'kintlora-for-woocommerce' ); ?>
+							</label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="kintlora_eu_label_start"><?php echo esc_html__( 'Step 1 Button Label', 'kintlora-for-woocommerce' ); ?></label></th>
+						<td>
+							<input name="kintlora_eu_label_start" id="kintlora_eu_label_start" type="text" value="<?php echo esc_attr( get_option( 'kintlora_eu_label_start', 'Withdraw from contract here' ) ); ?>" class="regular-text">
+							<p class="description"><?php echo esc_html__( 'Statutory examples — EN: "Withdraw from contract here" · DE: "Vertrag widerrufen" · FR: "Résilier le contrat" · IT: "Recedere dal contratto" · ES: "Desistir del contrato" · NL: "Overeenkomst herroepen"', 'kintlora-for-woocommerce' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="kintlora_eu_label_confirm"><?php echo esc_html__( 'Step 2 Confirmation Label', 'kintlora-for-woocommerce' ); ?></label></th>
+						<td>
+							<input name="kintlora_eu_label_confirm" id="kintlora_eu_label_confirm" type="text" value="<?php echo esc_attr( get_option( 'kintlora_eu_label_confirm', 'Confirm withdrawal' ) ); ?>" class="regular-text">
+							<p class="description"><?php echo esc_html__( 'Statutory examples — EN: "Confirm withdrawal" · DE: "Widerruf bestätigen" · FR: "Confirmer la résiliation" · IT: "Conferma il recesso" · ES: "Confirmar desistimiento"', 'kintlora-for-woocommerce' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php echo esc_html__( 'Article 16 Exemptions', 'kintlora-for-woocommerce' ); ?></th>
+						<td>
+							<label for="kintlora_eu_exclude_virtual" style="display:block;margin-bottom:8px;">
+								<input name="kintlora_eu_exclude_virtual" id="kintlora_eu_exclude_virtual" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_eu_exclude_virtual', 0 ) ); ?>>
+								<?php echo esc_html__( 'Exclude virtual & downloadable products (digital content waiver under Article 16(m))', 'kintlora-for-woocommerce' ); ?>
+							</label>
+							<label for="kintlora_eu_excluded_cats" style="display:block;margin-bottom:4px;font-weight:600;"><?php echo esc_html__( 'Excluded Product Category Slugs (comma-separated)', 'kintlora-for-woocommerce' ); ?></label>
+							<input name="kintlora_eu_excluded_cats" id="kintlora_eu_excluded_cats" type="text" value="<?php echo esc_attr( get_option( 'kintlora_eu_excluded_cats', '' ) ); ?>" placeholder="custom-made, perishable, hygiene" class="regular-text">
+							<p class="description"><?php echo esc_html__( 'Items in these categories will be shown as exempt under EU Directive Article 16 (e.g. bespoke, perishable, or sealed hygiene goods).', 'kintlora-for-woocommerce' ); ?></p>
+						</td>
 					</tr>
 				</table>
 				<?php submit_button(); ?>

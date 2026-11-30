@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Kintlora_Installer {
 
-	const DB_VERSION = '0.2.1';
+	const DB_VERSION = '0.2.2';
 
 	public static function activate() {
 		self::create_or_update_table();
@@ -17,12 +17,54 @@ class Kintlora_Installer {
 		add_option( 'kintlora_refund_gateway', 0 );
 		add_option( 'kintlora_notify_email', get_option( 'admin_email', '' ) );
 		add_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' );
+
+		// EU Directive 2023/2673 (Article 11a) compliance defaults.
+		add_option( 'kintlora_eu_show_footer_bar', 1 );
+		add_option( 'kintlora_eu_show_in_emails', 1 );
+		add_option( 'kintlora_eu_show_in_account', 1 );
+		add_option( 'kintlora_eu_label_start', 'Withdraw from contract here' );
+		add_option( 'kintlora_eu_label_confirm', 'Confirm withdrawal' );
+		add_option( 'kintlora_eu_exclude_virtual', 0 );
+		add_option( 'kintlora_eu_excluded_cats', '' );
+
+		self::maybe_create_eu_withdrawal_page();
 		update_option( 'kintlora_db_version', self::DB_VERSION );
 	}
 
 	public static function maybe_upgrade() {
 		if ( get_option( 'kintlora_db_version' ) !== self::DB_VERSION ) {
 			self::activate();
+		}
+	}
+
+	/**
+	 * Create a dedicated EU Withdrawal page containing [kintlora_eu_withdrawal] once if none is configured.
+	 */
+	private static function maybe_create_eu_withdrawal_page() {
+		if ( false !== get_option( 'kintlora_eu_page_id', false ) ) {
+			return;
+		}
+
+		$existing = get_page_by_path( 'withdraw-from-contract' );
+		if ( $existing instanceof WP_Post && 'trash' !== $existing->post_status ) {
+			update_option( 'kintlora_eu_page_id', (int) $existing->ID );
+			return;
+		}
+
+		$page_id = wp_insert_post(
+			array(
+				'post_title'   => __( 'Withdraw from Contract', 'kintlora-for-woocommerce' ),
+				'post_name'    => 'withdraw-from-contract',
+				'post_content' => '[kintlora_eu_withdrawal]',
+				'post_status'  => 'publish',
+				'post_type'    => 'page',
+			)
+		);
+
+		if ( ! is_wp_error( $page_id ) && $page_id > 0 ) {
+			update_option( 'kintlora_eu_page_id', (int) $page_id );
+		} else {
+			add_option( 'kintlora_eu_page_id', 0 );
 		}
 	}
 

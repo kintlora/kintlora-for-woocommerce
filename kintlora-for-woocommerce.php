@@ -3,7 +3,7 @@
  * Plugin Name:       Kintlora for WooCommerce
  * Plugin URI:        https://kintlora.com/products/woocommerce-returns
  * Description:       Open-source self-service returns portal, live order & shipment tracking (WISMO), EU 2023/2673 withdrawal compliance, 110% store-credit retention, and optional native WooCommerce refund & restock.
- * Version:           0.2.1
+ * Version:           0.2.2
  * Author:            Kintlora
  * Author URI:        https://kintlora.com
  * License:           GPL-2.0-or-later
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KINTLORA_VERSION', '0.2.1' );
+define( 'KINTLORA_VERSION', '0.2.2' );
 define( 'KINTLORA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KINTLORA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 

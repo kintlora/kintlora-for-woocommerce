@@ -360,48 +360,239 @@
 	}
 
 	function initEuWithdrawalForm() {
+		var root = document.getElementById('kintlora-eu-root');
 		var startBtn = document.getElementById('kl-eu-start-btn');
 		var step1 = document.getElementById('kl-eu-step-1');
-		var form = document.getElementById('kl-eu-step-2');
+		var lookupForm = document.getElementById('kl-eu-lookup-form');
+		var confirmForm = document.getElementById('kl-eu-confirm-form');
+		var itemsList = document.getElementById('kl-eu-items-list');
+		var summaryEl = document.getElementById('kl-eu-summary');
+		var selectedTotalEl = document.getElementById('kl-eu-selected-total');
+		var backBtn = document.getElementById('kl-eu-back-btn');
+		var receiptBox = document.getElementById('kl-eu-receipt-box');
 		var msg = document.getElementById('kl-eu-msg');
-		if (!startBtn || !form) {
+		if (!root || !startBtn || !lookupForm || !confirmForm) {
 			return;
 		}
-		var endpoint = form.getAttribute('data-endpoint');
+
+		var lookupUrl = root.getAttribute('data-lookup-endpoint');
+		var submitUrl = root.getAttribute('data-submit-endpoint');
+		var currentOrder = null;
+		var currentCustomerName = '';
+		var currentEmail = '';
+
+		function updateEuTotal() {
+			if (!currentOrder || !selectedTotalEl) {
+				return;
+			}
+			var checks = itemsList.querySelectorAll('input[type="checkbox"][data-eu-item-id]');
+			var sum = 0;
+			var count = 0;
+			checks.forEach(function (cb) {
+				if (!cb.checked || cb.disabled) {
+					return;
+				}
+				var itemId = cb.getAttribute('data-eu-item-id');
+				var unit = parseFloat(cb.getAttribute('data-unit-total')) || 0;
+				var qtyInput = itemsList.querySelector('input[type="number"][data-eu-qty-for="' + itemId + '"]');
+				var qty = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 1;
+				sum += unit * qty;
+				count += qty;
+			});
+			selectedTotalEl.textContent = count > 0
+				? 'Selected Withdrawal Value: ' + currentOrder.currency + ' ' + sum.toFixed(2)
+				: 'Please select at least one eligible item to withdraw.';
+		}
+
+		function renderEuItems(orderData) {
+			itemsList.innerHTML = '';
+			(orderData.items || []).forEach(function (item) {
+				var row = document.createElement('div');
+				row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:6px;background:' + (item.eligible ? '#f9fafb' : '#fef2f2') + ';';
+
+				var left = document.createElement('label');
+				left.style.cssText = 'display:flex;align-items:center;gap:8px;flex:1;' + (item.eligible ? 'cursor:pointer;' : 'opacity:0.75;');
+
+				var cb = document.createElement('input');
+				cb.type = 'checkbox';
+				cb.checked = Boolean(item.eligible);
+				cb.disabled = !item.eligible;
+				cb.setAttribute('data-eu-item-id', String(item.item_id));
+				cb.setAttribute('data-unit-total', String(item.unit_total));
+				cb.addEventListener('change', updateEuTotal);
+
+				var textWrap = document.createElement('span');
+				textWrap.textContent = item.name + ' (' + orderData.currency + ' ' + Number(item.unit_total).toFixed(2) + ' each)';
+				if (!item.eligible && item.exempt_reason) {
+					var note = document.createElement('div');
+					note.style.cssText = 'font-size:12px;color:#991b1b;margin-top:2px;';
+					note.textContent = item.exempt_reason;
+					textWrap.appendChild(note);
+				}
+
+				left.appendChild(cb);
+				left.appendChild(textWrap);
+				row.appendChild(left);
+
+				if (item.eligible) {
+					var qtyWrap = document.createElement('span');
+					qtyWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:13px;';
+					var qtyLabel = document.createElement('span');
+					qtyLabel.textContent = 'Qty:';
+					var qtyInput = document.createElement('input');
+					qtyInput.type = 'number';
+					qtyInput.min = '1';
+					qtyInput.max = String(item.quantity);
+					qtyInput.value = String(item.quantity);
+					qtyInput.setAttribute('data-eu-qty-for', String(item.item_id));
+					qtyInput.style.cssText = 'width:58px;padding:4px 6px;';
+					qtyInput.addEventListener('change', updateEuTotal);
+					qtyWrap.appendChild(qtyLabel);
+					qtyWrap.appendChild(qtyInput);
+					row.appendChild(qtyWrap);
+				}
+
+				itemsList.appendChild(row);
+			});
+			updateEuTotal();
+		}
 
 		startBtn.addEventListener('click', function () {
 			if (step1) {
 				step1.style.display = 'none';
 			}
-			form.style.display = 'block';
+			lookupForm.style.display = 'block';
 		});
 
-		form.addEventListener('submit', function (e) {
+		if (backBtn) {
+			backBtn.addEventListener('click', function () {
+				confirmForm.style.display = 'none';
+				lookupForm.style.display = 'block';
+				if (msg) {
+					msg.textContent = '';
+				}
+			});
+		}
+
+		lookupForm.addEventListener('submit', function (e) {
 			e.preventDefault();
 			if (msg) {
-				msg.textContent = form.getAttribute('data-submitting') || 'Submitting withdrawal declaration...';
+				msg.textContent = root.getAttribute('data-looking-up') || 'Checking order eligibility...';
 			}
-			fetch(endpoint, {
+			if (receiptBox) {
+				receiptBox.style.display = 'none';
+			}
+
+			currentCustomerName = lookupForm.customer_name.value;
+			currentEmail = lookupForm.email.value;
+
+			fetch(lookupUrl, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					customer_name: form.customer_name.value,
-					order_id: form.order_id.value,
-					email: form.email.value,
+					customer_name: currentCustomerName,
+					order_id: lookupForm.order_id.value,
+					email: currentEmail
+				})
+			})
+				.then(function (r) {
+					return r.json().then(function (d) {
+						return { ok: r.ok, data: d };
+					});
+				})
+				.then(function (res) {
+					if (!res.ok) {
+						if (msg) {
+							msg.textContent = (res.data && res.data.message) || 'Order could not be verified.';
+						}
+						return;
+					}
+					currentOrder = res.data;
+					if (msg) {
+						msg.textContent = '';
+					}
+					if (summaryEl) {
+						summaryEl.textContent = 'Order #' + currentOrder.order_id + ' · ' + currentOrder.currency + ' ' + Number(currentOrder.order_total).toFixed(2) + ' (' + currentOrder.days_since + ' day(s) since order)';
+					}
+					renderEuItems(currentOrder);
+					lookupForm.style.display = 'none';
+					confirmForm.style.display = 'block';
+				})
+				.catch(function () {
+					if (msg) {
+						msg.textContent = root.getAttribute('data-error') || 'Unable to submit right now. Please try again.';
+					}
+				});
+		});
+
+		confirmForm.addEventListener('submit', function (e) {
+			e.preventDefault();
+			if (!currentOrder) {
+				return;
+			}
+
+			var selectedItems = [];
+			var checks = itemsList.querySelectorAll('input[type="checkbox"][data-eu-item-id]');
+			checks.forEach(function (cb) {
+				if (!cb.checked || cb.disabled) {
+					return;
+				}
+				var itemId = parseInt(cb.getAttribute('data-eu-item-id'), 10);
+				var qtyInput = itemsList.querySelector('input[type="number"][data-eu-qty-for="' + itemId + '"]');
+				var qty = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 1;
+				selectedItems.push({ item_id: itemId, qty: qty });
+			});
+
+			if (selectedItems.length === 0) {
+				if (msg) {
+					msg.textContent = 'Please select at least one eligible item to withdraw.';
+				}
+				return;
+			}
+
+			if (msg) {
+				msg.textContent = root.getAttribute('data-submitting') || 'Confirming withdrawal declaration...';
+			}
+
+			fetch(submitUrl, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					customer_name: currentCustomerName,
+					order_id: currentOrder.order_id,
+					email: currentEmail,
+					items: selectedItems,
 					confirmed: true
 				})
 			})
 				.then(function (r) {
-					return r.json();
+					return r.json().then(function (d) {
+						return { ok: r.ok, data: d };
+					});
 				})
-				.then(function (d) {
+				.then(function (res) {
+					if (!res.ok) {
+						if (msg) {
+							msg.textContent = (res.data && res.data.message) || 'Unable to submit withdrawal.';
+						}
+						return;
+					}
+					confirmForm.style.display = 'none';
 					if (msg) {
-						msg.textContent = d.message || 'Done.';
+						msg.textContent = '';
+					}
+					if (receiptBox) {
+						var d = res.data;
+						receiptBox.textContent = (d.message || 'Withdrawal confirmed.')
+							+ ' Reference #' + d.reference_id
+							+ ' · Received: ' + d.declared_at
+							+ (d.audit_hash ? ' · SHA-256: ' + String(d.audit_hash).slice(0, 16) : '');
+						receiptBox.style.display = 'block';
 					}
 				})
 				.catch(function () {
 					if (msg) {
-						msg.textContent = form.getAttribute('data-error') || 'Unable to submit right now. Please try again.';
+						msg.textContent = root.getAttribute('data-error') || 'Unable to submit right now. Please try again.';
 					}
 				});
 		});

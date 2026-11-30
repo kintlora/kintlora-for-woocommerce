@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 8.0
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,13 +16,13 @@ Open-source returns portal, order & shipment tracking (WISMO), EU 2023/2673 with
 
 Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees.
 
-Included in v0.2.1:
+Included in v0.2.2:
 
 * **Order Status & Shipment Tracking Lookup (WISMO) inside `[kintlora_portal]`**: Buyers enter their order number and billing email to see live order status, destination, carrier tracking numbers with clickable tracking links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, custom meta, or Kintlora's built-in HPOS order tracking metabox), and any existing return/refund status.
 * **Item-Level Partial Returns Portal (`[kintlora_portal]`)**: Per-item and quantity selection with server-side pro-rated valuation, configurable return window counted from completion date, already-refunded quantity awareness, and duplicate-request protection.
 * **Instant Self-Service & Admin Store Credit (`WC_Coupon`)**: Eligible buyers (within your Max Auto-Approve Amount) can claim an instant single-use, email-locked bonus store credit coupon immediately, or merchants can issue it in one click from **WooCommerce -> Kintlora Returns**.
 * **Optional Native WooCommerce Refund & Restock (`wc_create_refund()`)**: Merchants can process full or partial native WooCommerce refunds directly from **WooCommerce -> Kintlora Returns**, automatically restocking exact returned item quantities and optionally triggering supported payment-gateway refunds (Stripe, PayPal, etc.), with confirmation emails and WooCommerce Refund ID tracking.
-* **EU Directive 2023/2673 Withdrawal (`[kintlora_eu_withdrawal]`)**: No-login two-step electronic withdrawal flow enforcing the 14-day statutory period, logging a WooCommerce order note with UTC timestamp, and emailing a durable-medium confirmation.
+* **Full EU Directive 2023/2673 (Article 11a) Withdrawal Button (`[kintlora_eu_withdrawal]`)**: Auto-creates a dedicated withdrawal page on activation, adds prominent entry points in the storefront footer bar, customer order emails, and My Account / Thank-You pages, supports guest no-login partial-item withdrawals, customizable statutory button labels (EN / DE / FR / IT / ES / NL), Article 16 exemptions, SHA-256 audit hashes, and durable-medium confirmation emails.
 * **WooCommerce HPOS, Free CSV Export & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility, exports full CSV reports for free, and exposes `GET /wp-json/kintlora/v1/returns`.
 * **Optional Kintlora Cloud Connector**: Works 100% locally by default. Optionally connect to Kintlora Cloud with HMAC-SHA256 signing, one-click **Test Cloud Connection**, and local auto-approve amount guardrails.
 
@@ -69,6 +69,10 @@ This plugin works locally by default and makes no external requests unless you e
 4. WooCommerce Admin Kintlora settings page for return window, max auto-approve amount, native refund/restock options, and optional Kintlora Cloud credentials.
 
 == Changelog ==
+
+= 0.2.2 =
+* Upgraded EU Directive 2023/2673 (Article 11a) compliance: auto-creates a dedicated "Withdraw from Contract" page on activation and adds configurable prominent entry points in the storefront footer bar, customer order emails, and My Account / Thank-You order pages (with zero login required for guests).
+* Added full & partial-item selection to `[kintlora_eu_withdrawal]`, customizable localized statutory button labels (EN / DE / FR / IT / ES / NL), Article 16 exemptions (virtual/downloadable products and excluded category slugs), and tamper-evident SHA-256 audit hashes in order notes and durable-medium confirmation emails.
 
 = 0.2.1 =
 * Added live Order Status & Shipment Tracking lookup (WISMO) inside `[kintlora_portal]`, automatically reading WooCommerce Shipment Tracking, Advanced Shipment Tracking (AST), AfterShip, custom tracking meta, and a new built-in HPOS-compatible Order Tracking metabox, plus existing return/refund status display.
