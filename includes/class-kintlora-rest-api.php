@@ -66,7 +66,8 @@ class Kintlora_REST_API {
 	}
 
 	/**
-	 * Step 1: Verify order + billing email and return selectable line items for partial or full return.
+	 * Step 1: Verify order + billing email and return WISMO order status, shipment tracking,
+	 * existing return status, and selectable line items for partial or full return.
 	 */
 	public static function lookup_order( WP_REST_Request $request ) {
 		$order_id = absint( $request->get_param( 'order_id' ) );
@@ -81,52 +82,114 @@ class Kintlora_REST_API {
 			return new WP_Error( 'order_not_found', __( 'Order not found for this email address.', 'kintlora-for-woocommerce' ), array( 'status' => 404 ) );
 		}
 
-		$window_days = (int) get_option( 'kintlora_return_window_days', 30 );
-		$order_date  = $order->get_date_completed() ? $order->get_date_completed() : $order->get_date_created();
-		$days_since  = $order_date ? (int) floor( ( time() - $order_date->getTimestamp() ) / DAY_IN_SECONDS ) : 0;
+		$window_days  = (int) get_option( 'kintlora_return_window_days', 30 );
+		$order_date   = $order->get_date_completed() ? $order->get_date_completed() : $order->get_date_created();
+		$days_since   = $order_date ? (int) floor( ( time() - $order_date->getTimestamp() ) / DAY_IN_SECONDS ) : 0;
+		$created_date = $order->get_date_created() ? $order->get_date_created()->date_i18n( 'Y-m-d' ) : '';
 
-		if ( $days_since > $window_days ) {
-			return new WP_Error( 'window_expired', __( 'This order is outside the return window.', 'kintlora-for-woocommerce' ), array( 'status' => 422 ) );
-		}
+		$order_status       = (string) $order->get_status();
+		$order_status_label = function_exists( 'wc_get_order_status_name' ) ? wc_get_order_status_name( $order_status ) : ucfirst( $order_status );
+
+		$ship_parts = array_filter(
+			array(
+				$order->get_shipping_city() ? $order->get_shipping_city() : $order->get_billing_city(),
+				$order->get_shipping_country() ? $order->get_shipping_country() : $order->get_billing_country(),
+			)
+		);
+		$shipping_destination = implode( ', ', $ship_parts );
+		$tracking_items       = Kintlora_Tracking::get_order_tracking( $order );
 
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$existing_id = $wpdb->get_var(
+		$existing_row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT id FROM %i WHERE order_id = %d AND status IN ('pending', 'approved', 'store_credit_issued') LIMIT 1",
+				'SELECT id, status, resolution_type, return_amount, refund_id, created_at FROM %i WHERE order_id = %d ORDER BY id DESC LIMIT 1',
 				$table,
 				$order_id
-			)
+			),
+			ARRAY_A
 		);
-		if ( $existing_id ) {
-			return new WP_Error( 'duplicate_request', __( 'A return request for this order is already on file.', 'kintlora-for-woocommerce' ), array( 'status' => 409 ) );
+
+		$existing_return = null;
+		$has_active_ret  = false;
+		if ( is_array( $existing_row ) && ! empty( $existing_row['id'] ) ) {
+			$existing_status = (string) $existing_row['status'];
+			$status_labels   = array(
+				'pending'             => __( 'Pending Review', 'kintlora-for-woocommerce' ),
+				'approved'            => __( 'Approved', 'kintlora-for-woocommerce' ),
+				'store_credit_issued' => __( 'Store Credit Issued', 'kintlora-for-woocommerce' ),
+				'refunded'            => __( 'Refunded', 'kintlora-for-woocommerce' ),
+				'rejected'            => __( 'Declined', 'kintlora-for-woocommerce' ),
+			);
+			$existing_return = array(
+				'id'              => (int) $existing_row['id'],
+				'status'          => $existing_status,
+				'status_label'    => $status_labels[ $existing_status ] ?? ucfirst( str_replace( '_', ' ', $existing_status ) ),
+				'resolution_type' => (string) $existing_row['resolution_type'],
+				'return_amount'   => null !== $existing_row['return_amount'] ? round( (float) $existing_row['return_amount'], 2 ) : null,
+				'refund_id'       => ! empty( $existing_row['refund_id'] ) ? (int) $existing_row['refund_id'] : null,
+				'created_at'      => (string) $existing_row['created_at'],
+			);
+			$has_active_ret  = in_array( $existing_status, array( 'pending', 'approved', 'store_credit_issued', 'refunded' ), true );
 		}
 
 		$items = array();
 		foreach ( $order->get_items( 'line_item' ) as $item_id => $item ) {
-			$qty = max( 1, (int) $item->get_quantity() );
-			$line_total = round( (float) $item->get_total() + (float) $item->get_total_tax(), 2 );
-			$items[] = array(
-				'item_id'    => (int) $item_id,
-				'name'       => $item->get_name(),
-				'quantity'   => $qty,
-				'line_total' => $line_total,
-				'unit_total' => round( $line_total / $qty, 2 ),
+			$orig_qty      = max( 1, (int) $item->get_quantity() );
+			$refunded_qty  = abs( (int) $order->get_qty_refunded_for_item( $item_id ) );
+			$available_qty = max( 0, $orig_qty - $refunded_qty );
+			$line_total    = round( (float) $item->get_total() + (float) $item->get_total_tax(), 2 );
+			$unit_total    = round( $line_total / $orig_qty, 2 );
+
+			if ( $available_qty > 0 ) {
+				$items[] = array(
+					'item_id'    => (int) $item_id,
+					'name'       => $item->get_name(),
+					'quantity'   => $available_qty,
+					'line_total' => round( $unit_total * $available_qty, 2 ),
+					'unit_total' => $unit_total,
+				);
+			}
+		}
+
+		$can_request_return       = true;
+		$return_ineligible_reason = '';
+
+		if ( $has_active_ret ) {
+			$can_request_return       = false;
+			$return_ineligible_reason = __( 'A return or refund request for this order is already on file above.', 'kintlora-for-woocommerce' );
+		} elseif ( in_array( $order_status, array( 'refunded', 'cancelled', 'failed' ), true ) || empty( $items ) ) {
+			$can_request_return       = false;
+			$return_ineligible_reason = __( 'This order has no remaining returnable items.', 'kintlora-for-woocommerce' );
+		} elseif ( $days_since > $window_days ) {
+			$can_request_return       = false;
+			$return_ineligible_reason = sprintf(
+				/* translators: %d: number of days in return window */
+				__( 'This order is outside the %d-day return window.', 'kintlora-for-woocommerce' ),
+				$window_days
 			);
 		}
 
 		return rest_ensure_response(
 			array(
-				'order_id'             => $order_id,
-				'currency'             => $order->get_currency(),
-				'order_total'          => round( (float) $order->get_total(), 2 ),
-				'days_since'           => $days_since,
-				'return_window_days'   => $window_days,
-				'credit_bonus_pct'     => (int) get_option( 'kintlora_credit_bonus_pct', 10 ),
-				'allow_instant_credit' => (bool) get_option( 'kintlora_allow_instant_credit', 1 ),
-				'max_auto_amount'      => (float) get_option( 'kintlora_max_auto_amount', 50 ),
-				'items'                => $items,
+				'order_id'                 => $order_id,
+				'order_status'             => $order_status,
+				'order_status_label'       => $order_status_label,
+				'order_date'               => $created_date,
+				'shipping_destination'     => $shipping_destination,
+				'tracking_items'           => $tracking_items,
+				'existing_return'          => $existing_return,
+				'can_request_return'       => $can_request_return,
+				'return_ineligible_reason' => $return_ineligible_reason,
+				'currency'                 => $order->get_currency(),
+				'order_total'              => round( (float) $order->get_total(), 2 ),
+				'days_since'               => $days_since,
+				'return_window_days'       => $window_days,
+				'credit_bonus_pct'         => (int) get_option( 'kintlora_credit_bonus_pct', 10 ),
+				'allow_instant_credit'     => (bool) get_option( 'kintlora_allow_instant_credit', 1 ),
+				'max_auto_amount'          => (float) get_option( 'kintlora_max_auto_amount', 50 ),
+				'items'                    => $items,
 			)
 		);
 	}
@@ -166,7 +229,7 @@ class Kintlora_REST_API {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$existing_id = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT id FROM %i WHERE order_id = %d AND status IN ('pending', 'approved', 'store_credit_issued') LIMIT 1",
+				"SELECT id FROM %i WHERE order_id = %d AND status IN ('pending', 'approved', 'store_credit_issued', 'refunded') LIMIT 1",
 				$table,
 				$order_id
 			)
@@ -194,9 +257,14 @@ class Kintlora_REST_API {
 				if ( ! $item_id || $req_qty <= 0 || ! isset( $order_items[ $item_id ] ) ) {
 					continue;
 				}
-				$wc_item     = $order_items[ $item_id ];
-				$max_qty     = max( 1, (int) $wc_item->get_quantity() );
-				$clamped_qty = min( $req_qty, $max_qty );
+				$wc_item       = $order_items[ $item_id ];
+				$max_qty       = max( 1, (int) $wc_item->get_quantity() );
+				$refunded_qty  = abs( (int) $order->get_qty_refunded_for_item( $item_id ) );
+				$available_qty = max( 0, $max_qty - $refunded_qty );
+				if ( $available_qty <= 0 ) {
+					continue;
+				}
+				$clamped_qty = min( $req_qty, $available_qty );
 				$line_total  = (float) $wc_item->get_total() + (float) $wc_item->get_total_tax();
 				$item_amount = round( ( $line_total / $max_qty ) * $clamped_qty, 2 );
 

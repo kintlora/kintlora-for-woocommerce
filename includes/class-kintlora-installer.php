@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Kintlora_Installer {
 
-	const DB_VERSION = '0.2.0';
+	const DB_VERSION = '0.2.1';
 
 	public static function activate() {
 		self::create_or_update_table();
@@ -13,6 +13,8 @@ class Kintlora_Installer {
 		add_option( 'kintlora_max_auto_amount', 50 );
 		add_option( 'kintlora_credit_bonus_pct', 10 );
 		add_option( 'kintlora_allow_instant_credit', 1 );
+		add_option( 'kintlora_refund_restock', 1 );
+		add_option( 'kintlora_refund_gateway', 0 );
 		add_option( 'kintlora_notify_email', get_option( 'admin_email', '' ) );
 		add_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' );
 		update_option( 'kintlora_db_version', self::DB_VERSION );
@@ -38,6 +40,7 @@ class Kintlora_Installer {
 			items_json LONGTEXT NULL,
 			status VARCHAR(40) NOT NULL DEFAULT 'pending',
 			resolution_type VARCHAR(40) NOT NULL DEFAULT 'manual_review',
+			refund_id BIGINT UNSIGNED NULL,
 			ai_recommendation LONGTEXT NULL,
 			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

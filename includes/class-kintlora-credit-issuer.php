@@ -4,7 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Shared helper for issuing store-credit coupons and sending merchant/customer notifications.
+ * Shared helper for issuing store-credit coupons, processing optional native WooCommerce refunds
+ * with automatic restock, and sending merchant/customer notifications.
  */
 class Kintlora_Credit_Issuer {
 
@@ -88,6 +89,184 @@ class Kintlora_Credit_Issuer {
 	}
 
 	/**
+	 * Create a native WooCommerce refund via wc_create_refund() with proportional line-item restock
+	 * and optional payment-gateway refund.
+	 *
+	 * @param array    $row   Return database row.
+	 * @param WC_Order $order WooCommerce order.
+	 * @return array{ok:bool,message:string,refund_id?:int,amount?:float,restocked?:bool,gateway_refunded?:bool}
+	 */
+	public static function process_refund( array $row, WC_Order $order ) {
+		if ( 'refunded' === (string) ( $row['status'] ?? '' ) || ! empty( $row['refund_id'] ) ) {
+			return array(
+				'ok'      => false,
+				'message' => __( 'This return request has already been refunded.', 'kintlora-for-woocommerce' ),
+			);
+		}
+
+		$remaining = round( (float) $order->get_remaining_refund_amount(), 2 );
+		if ( $remaining <= 0 ) {
+			return array(
+				'ok'      => false,
+				'message' => __( 'This WooCommerce order has no remaining refundable balance.', 'kintlora-for-woocommerce' ),
+			);
+		}
+
+		$target_amount = isset( $row['return_amount'] ) && (float) $row['return_amount'] > 0
+			? round( (float) $row['return_amount'], 2 )
+			: $remaining;
+		$refund_amount = min( $target_amount, $remaining );
+
+		$restock_enabled = (bool) get_option( 'kintlora_refund_restock', 1 );
+		$gateway_opt_in  = (bool) get_option( 'kintlora_refund_gateway', 0 );
+
+		// Build exact WooCommerce line_items array from stored partial items so inventory restocks accurately.
+		$line_items   = array();
+		$order_items  = $order->get_items( 'line_item' );
+		$stored_items = ! empty( $row['items_json'] ) ? json_decode( (string) $row['items_json'], true ) : array();
+		$computed_sum = 0.0;
+
+		if ( is_array( $stored_items ) && ! empty( $stored_items ) ) {
+			foreach ( $stored_items as $sel ) {
+				$item_id = isset( $sel['item_id'] ) ? absint( $sel['item_id'] ) : 0;
+				$req_qty = isset( $sel['qty'] ) ? absint( $sel['qty'] ) : 0;
+				if ( ! $item_id || $req_qty <= 0 || ! isset( $order_items[ $item_id ] ) ) {
+					continue;
+				}
+				/** @var WC_Order_Item_Product $wc_item */
+				$wc_item        = $order_items[ $item_id ];
+				$orig_qty       = max( 1, (int) $wc_item->get_quantity() );
+				$already_ref    = abs( (int) $order->get_qty_refunded_for_item( $item_id ) );
+				$available_qty  = max( 0, $orig_qty - $already_ref );
+				$refund_qty     = min( $req_qty, $available_qty );
+
+				if ( $refund_qty <= 0 ) {
+					continue;
+				}
+
+				$ratio         = $refund_qty / $orig_qty;
+				$item_net      = round( (float) $wc_item->get_total() * $ratio, wc_get_price_decimals() );
+				$raw_taxes     = $wc_item->get_taxes();
+				$refund_taxes  = array();
+				$item_tax_sum  = 0.0;
+
+				if ( ! empty( $raw_taxes['total'] ) && is_array( $raw_taxes['total'] ) ) {
+					foreach ( $raw_taxes['total'] as $tax_rate_id => $tax_amount ) {
+						$t = round( (float) $tax_amount * $ratio, wc_get_price_decimals() );
+						$refund_taxes[ $tax_rate_id ] = $t;
+						$item_tax_sum                += $t;
+					}
+				}
+
+				$computed_sum           += $item_net + $item_tax_sum;
+				$line_items[ $item_id ]  = array(
+					'qty'          => $refund_qty,
+					'refund_total' => $item_net,
+					'refund_tax'   => $refund_taxes,
+				);
+			}
+		}
+
+		if ( ! empty( $line_items ) && $computed_sum > 0 ) {
+			$refund_amount = min( round( $computed_sum, 2 ), $remaining );
+		}
+
+		// Check if payment gateway supports API refunds when merchant opted into automatic gateway refund.
+		$attempt_gateway_refund = false;
+		if ( $gateway_opt_in && function_exists( 'WC' ) && WC()->payment_gateways() ) {
+			$payment_method = $order->get_payment_method();
+			$gateways       = WC()->payment_gateways()->payment_gateways();
+			if ( ! empty( $payment_method ) && isset( $gateways[ $payment_method ] ) && $gateways[ $payment_method ]->supports( 'refunds' ) ) {
+				$attempt_gateway_refund = true;
+			}
+		}
+
+		$reason_text = sprintf(
+			/* translators: 1: Kintlora return ID, 2: return reason */
+			__( 'Kintlora Return #%1$d (%2$s)', 'kintlora-for-woocommerce' ),
+			(int) $row['id'],
+			sanitize_text_field( (string) ( $row['reason'] ?? 'return' ) )
+		);
+
+		$refund_args = array(
+			'amount'         => $refund_amount,
+			'reason'         => $reason_text,
+			'order_id'       => $order->get_id(),
+			'line_items'     => $line_items,
+			'refund_payment' => $attempt_gateway_refund,
+			'restock_items'  => $restock_enabled && ! empty( $line_items ),
+		);
+
+		$refund = wc_create_refund( $refund_args );
+		if ( is_wp_error( $refund ) ) {
+			return array(
+				'ok'      => false,
+				'message' => sprintf(
+					/* translators: %s: WooCommerce refund error message */
+					__( 'WooCommerce refund failed: %s', 'kintlora-for-woocommerce' ),
+					$refund->get_error_message()
+				),
+			);
+		}
+
+		$refund_id = (int) $refund->get_id();
+
+		global $wpdb;
+		$table = $wpdb->prefix . 'kintlora_returns';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update(
+			$table,
+			array(
+				'status'          => 'refunded',
+				'resolution_type' => $attempt_gateway_refund ? 'wc_gateway_refund' : 'wc_manual_refund',
+				'refund_id'       => $refund_id,
+			),
+			array( 'id' => (int) $row['id'] ),
+			array( '%s', '%s', '%d' ),
+			array( '%d' )
+		);
+
+		$order->add_order_note(
+			sprintf(
+				/* translators: 1: refund ID, 2: currency, 3: amount, 4: restock detail, 5: gateway detail */
+				__( 'Kintlora created WooCommerce Refund #%1$d (%2$s %3$s). %4$s %5$s', 'kintlora-for-woocommerce' ),
+				$refund_id,
+				$order->get_currency(),
+				number_format( $refund_amount, 2 ),
+				( $restock_enabled && ! empty( $line_items ) )
+					? __( 'Returned items restocked.', 'kintlora-for-woocommerce' )
+					: __( 'Stock unchanged.', 'kintlora-for-woocommerce' ),
+				$attempt_gateway_refund
+					? __( 'Gateway refund executed automatically.', 'kintlora-for-woocommerce' )
+					: __( 'Recorded as manual refund (payout via gateway if applicable).', 'kintlora-for-woocommerce' )
+			)
+		);
+
+		self::notify_customer_status( $row, 'refunded', $order->get_currency(), $refund_amount );
+
+		return array(
+			'ok'               => true,
+			'refund_id'        => $refund_id,
+			'amount'           => $refund_amount,
+			'restocked'        => $restock_enabled && ! empty( $line_items ),
+			'gateway_refunded' => $attempt_gateway_refund,
+			'message'          => sprintf(
+				/* translators: 1: refund ID, 2: currency, 3: amount, 4: restock note, 5: gateway note */
+				__( 'Created WooCommerce Refund #%1$d (%2$s %3$s). %4$s %5$s', 'kintlora-for-woocommerce' ),
+				$refund_id,
+				$order->get_currency(),
+				number_format( $refund_amount, 2 ),
+				( $restock_enabled && ! empty( $line_items ) )
+					? __( 'Items restocked.', 'kintlora-for-woocommerce' )
+					: '',
+				$attempt_gateway_refund
+					? __( 'Payment gateway refunded automatically.', 'kintlora-for-woocommerce' )
+					: __( 'Recorded as manual WooCommerce refund.', 'kintlora-for-woocommerce' )
+			),
+		);
+	}
+
+	/**
 	 * Send an email alert to the merchant when a new return or EU withdrawal is submitted.
 	 *
 	 * @param WC_Order $order         WooCommerce order.
@@ -130,12 +309,14 @@ class Kintlora_Credit_Issuer {
 	}
 
 	/**
-	 * Send a status update email to the customer when a merchant approves or rejects a return.
+	 * Send a status update email to the customer when a merchant approves, refunds, or rejects a return.
 	 *
-	 * @param array  $row    Return database row.
-	 * @param string $status New status ('approved' or 'rejected').
+	 * @param array  $row      Return database row.
+	 * @param string $status   New status ('approved', 'rejected', or 'refunded').
+	 * @param string $currency Optional currency code for refund notifications.
+	 * @param float  $amount   Optional refund amount for refund notifications.
 	 */
-	public static function notify_customer_status( array $row, $status ) {
+	public static function notify_customer_status( array $row, $status, $currency = '', $amount = 0.0 ) {
 		$email = sanitize_email( (string) ( $row['customer_email'] ?? '' ) );
 		if ( empty( $email ) ) {
 			return;
@@ -154,6 +335,21 @@ class Kintlora_Credit_Issuer {
 			$body = sprintf(
 				/* translators: 1: order ID, 2: site name */
 				__( "Hello,\n\nGood news! Your return request for Order #%1\$d has been approved by our team.\n\nWe will follow up shortly with return instructions and refund confirmation.\n\nBest regards,\n%2\$s", 'kintlora-for-woocommerce' ),
+				$order_id,
+				$site_name
+			);
+		} elseif ( 'refunded' === $status ) {
+			$subject = sprintf(
+				/* translators: 1: site name, 2: order ID */
+				__( '[%1$s] Your Refund for Order #%2$d Has Been Processed', 'kintlora-for-woocommerce' ),
+				$site_name,
+				$order_id
+			);
+			$body = sprintf(
+				/* translators: 1: currency code, 2: formatted refund amount, 3: order ID, 4: site name */
+				__( "Hello,\n\nYour refund of %1\$s %2\$s for Order #%3\$d has been processed in WooCommerce.\n\nDepending on your payment provider, funds typically appear on your original payment method within 3-10 business days.\n\nBest regards,\n%4\$s", 'kintlora-for-woocommerce' ),
+				$currency ? $currency : 'USD',
+				number_format( (float) $amount, 2 ),
 				$order_id,
 				$site_name
 			);

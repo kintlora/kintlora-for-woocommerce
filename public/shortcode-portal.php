@@ -23,16 +23,16 @@ class Kintlora_Portal_Shortcode {
 		<div
 			class="kintlora-portal"
 			id="kintlora-portal-root"
-			style="max-width:560px;margin:24px auto;padding:24px;border:1px solid #e5e7eb;border-radius:10px;background:#ffffff;"
+			style="max-width:580px;margin:24px auto;padding:24px;border:1px solid #e5e7eb;border-radius:10px;background:#ffffff;"
 			data-lookup-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/orders/lookup' ) ); ?>"
 			data-submit-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/returns/submit' ) ); ?>"
 			data-accept-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/returns/accept-credit' ) ); ?>"
-			data-looking-up="<?php echo esc_attr__( 'Looking up your order...', 'kintlora-for-woocommerce' ); ?>"
+			data-looking-up="<?php echo esc_attr__( 'Looking up your order & shipment status...', 'kintlora-for-woocommerce' ); ?>"
 			data-submitting="<?php echo esc_attr__( 'Submitting return request...', 'kintlora-for-woocommerce' ); ?>"
 			data-issuing="<?php echo esc_attr__( 'Issuing your instant store credit coupon...', 'kintlora-for-woocommerce' ); ?>"
 			data-error="<?php echo esc_attr__( 'Unable to process request right now. Please try again.', 'kintlora-for-woocommerce' ); ?>"
 		>
-			<h3 style="margin-top:0;"><?php echo esc_html__( 'Request a Return', 'kintlora-for-woocommerce' ); ?></h3>
+			<h3 style="margin-top:0;"><?php echo esc_html__( 'Track Your Order or Request a Return', 'kintlora-for-woocommerce' ); ?></h3>
 
 			<form id="kl-lookup-form">
 				<p>
@@ -44,39 +44,63 @@ class Kintlora_Portal_Shortcode {
 					<input id="kl-email" name="email" type="email" required style="width:100%;padding:8px;">
 				</p>
 				<button type="submit" style="padding:10px 18px;background:#111827;color:#ffffff;border:none;border-radius:6px;cursor:pointer;">
-					<?php echo esc_html__( 'Find My Order', 'kintlora-for-woocommerce' ); ?>
+					<?php echo esc_html__( 'Track Order / Start Return', 'kintlora-for-woocommerce' ); ?>
 				</button>
 			</form>
 
-			<form id="kintlora-return-form" style="display:none;">
-				<p id="kl-order-summary" style="font-size:14px;color:#4b5563;margin-top:0;"></p>
-				<div style="margin:12px 0 16px;">
-					<strong style="display:block;margin-bottom:8px;"><?php echo esc_html__( 'Select items to return', 'kintlora-for-woocommerce' ); ?></strong>
-					<div id="kl-items-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-					<div id="kl-selected-total" style="margin-top:10px;font-weight:600;font-size:14px;color:#065f46;"></div>
+			<div id="kl-order-panel" style="display:none;">
+				<div id="kl-wismo-card" style="padding:16px;border:1px solid #e5e7eb;border-radius:8px;background:#f8fafc;margin-bottom:16px;">
+					<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+						<strong id="kl-order-summary" style="font-size:15px;color:#111827;"></strong>
+						<span id="kl-order-status-badge" style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#d1fae5;color:#065f46;"></span>
+					</div>
+					<div id="kl-order-meta" style="font-size:13px;color:#4b5563;margin-bottom:10px;"></div>
+					<div id="kl-tracking-section">
+						<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#6b7280;margin-bottom:6px;">
+							<?php echo esc_html__( 'Shipment Tracking', 'kintlora-for-woocommerce' ); ?>
+						</div>
+						<div id="kl-tracking-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+					</div>
 				</div>
-				<p>
-					<label for="kl-reason"><?php echo esc_html__( 'Reason', 'kintlora-for-woocommerce' ); ?></label><br>
-					<select id="kl-reason" name="reason" required style="width:100%;padding:8px;">
-						<option value="wrong_size"><?php echo esc_html__( 'Wrong size / fit', 'kintlora-for-woocommerce' ); ?></option>
-						<option value="damaged"><?php echo esc_html__( 'Arrived damaged', 'kintlora-for-woocommerce' ); ?></option>
-						<option value="not_as_expected"><?php echo esc_html__( 'Not as expected', 'kintlora-for-woocommerce' ); ?></option>
-						<option value="late_delivery"><?php echo esc_html__( 'Delayed / missing package', 'kintlora-for-woocommerce' ); ?></option>
-					</select>
-				</p>
-				<p>
-					<label for="kl-note"><?php echo esc_html__( 'Details (optional)', 'kintlora-for-woocommerce' ); ?></label><br>
-					<textarea id="kl-note" name="note" rows="3" style="width:100%;padding:8px;"></textarea>
-				</p>
-				<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-					<button type="submit" style="padding:10px 18px;background:#111827;color:#ffffff;border:none;border-radius:6px;cursor:pointer;">
-						<?php echo esc_html__( 'Submit Return Request', 'kintlora-for-woocommerce' ); ?>
-					</button>
-					<button type="button" id="kl-back-btn" style="padding:10px 14px;background:#f3f4f6;color:#111827;border:1px solid #d1d5db;border-radius:6px;cursor:pointer;">
-						<?php echo esc_html__( 'Back', 'kintlora-for-woocommerce' ); ?>
+
+				<div id="kl-existing-return-box" style="display:none;padding:14px 16px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:14px;margin-bottom:16px;"></div>
+
+				<div id="kl-ineligible-box" style="display:none;padding:14px 16px;border-radius:8px;background:#f9fafb;border:1px solid #e5e7eb;color:#374151;font-size:14px;margin-bottom:14px;">
+					<p id="kl-ineligible-text" style="margin:0 0 12px;"></p>
+					<button type="button" id="kl-back-ineligible-btn" style="padding:8px 14px;background:#ffffff;color:#111827;border:1px solid #d1d5db;border-radius:6px;cursor:pointer;">
+						<?php echo esc_html__( 'Look Up Another Order', 'kintlora-for-woocommerce' ); ?>
 					</button>
 				</div>
-			</form>
+
+				<form id="kintlora-return-form" style="display:none;">
+					<div style="margin:12px 0 16px;">
+						<strong style="display:block;margin-bottom:8px;"><?php echo esc_html__( 'Need to return an item? Select items below', 'kintlora-for-woocommerce' ); ?></strong>
+						<div id="kl-items-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+						<div id="kl-selected-total" style="margin-top:10px;font-weight:600;font-size:14px;color:#065f46;"></div>
+					</div>
+					<p>
+						<label for="kl-reason"><?php echo esc_html__( 'Reason', 'kintlora-for-woocommerce' ); ?></label><br>
+						<select id="kl-reason" name="reason" required style="width:100%;padding:8px;">
+							<option value="wrong_size"><?php echo esc_html__( 'Wrong size / fit', 'kintlora-for-woocommerce' ); ?></option>
+							<option value="damaged"><?php echo esc_html__( 'Arrived damaged', 'kintlora-for-woocommerce' ); ?></option>
+							<option value="not_as_expected"><?php echo esc_html__( 'Not as expected', 'kintlora-for-woocommerce' ); ?></option>
+							<option value="late_delivery"><?php echo esc_html__( 'Delayed / missing package', 'kintlora-for-woocommerce' ); ?></option>
+						</select>
+					</p>
+					<p>
+						<label for="kl-note"><?php echo esc_html__( 'Details (optional)', 'kintlora-for-woocommerce' ); ?></label><br>
+						<textarea id="kl-note" name="note" rows="3" style="width:100%;padding:8px;"></textarea>
+					</p>
+					<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+						<button type="submit" style="padding:10px 18px;background:#111827;color:#ffffff;border:none;border-radius:6px;cursor:pointer;">
+							<?php echo esc_html__( 'Submit Return Request', 'kintlora-for-woocommerce' ); ?>
+						</button>
+						<button type="button" id="kl-back-btn" style="padding:10px 14px;background:#f3f4f6;color:#111827;border:1px solid #d1d5db;border-radius:6px;cursor:pointer;">
+							<?php echo esc_html__( 'Back', 'kintlora-for-woocommerce' ); ?>
+						</button>
+					</div>
+				</form>
+			</div>
 
 			<div id="kl-credit-offer-box" style="display:none;margin-top:16px;padding:18px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;">
 				<strong id="kl-offer-title" style="display:block;font-size:16px;color:#065f46;margin-bottom:6px;"></strong>

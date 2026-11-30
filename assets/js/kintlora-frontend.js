@@ -4,8 +4,9 @@
 	function initPortalForm() {
 		var root = document.getElementById('kintlora-portal-root');
 		var lookupForm = document.getElementById('kl-lookup-form');
+		var orderPanel = document.getElementById('kl-order-panel');
 		var returnForm = document.getElementById('kintlora-return-form');
-		if (!root || !lookupForm || !returnForm) {
+		if (!root || !lookupForm || !returnForm || !orderPanel) {
 			return;
 		}
 
@@ -16,7 +17,14 @@
 		var itemsList = document.getElementById('kl-items-list');
 		var selectedTotalEl = document.getElementById('kl-selected-total');
 		var orderSummaryEl = document.getElementById('kl-order-summary');
+		var statusBadgeEl = document.getElementById('kl-order-status-badge');
+		var orderMetaEl = document.getElementById('kl-order-meta');
+		var trackingListEl = document.getElementById('kl-tracking-list');
+		var existingReturnBox = document.getElementById('kl-existing-return-box');
+		var ineligibleBox = document.getElementById('kl-ineligible-box');
+		var ineligibleText = document.getElementById('kl-ineligible-text');
 		var backBtn = document.getElementById('kl-back-btn');
+		var backIneligibleBtn = document.getElementById('kl-back-ineligible-btn');
 		var offerBox = document.getElementById('kl-credit-offer-box');
 		var offerTitle = document.getElementById('kl-offer-title');
 		var offerDesc = document.getElementById('kl-offer-desc');
@@ -29,6 +37,17 @@
 		var currentOrder = null;
 		var currentEmail = '';
 		var activeOffer = null;
+
+		function resetToLookup() {
+			orderPanel.style.display = 'none';
+			returnForm.style.display = 'none';
+			ineligibleBox.style.display = 'none';
+			existingReturnBox.style.display = 'none';
+			offerBox.style.display = 'none';
+			couponBox.style.display = 'none';
+			lookupForm.style.display = 'block';
+			feedback.textContent = '';
+		}
 
 		function updateSelectedTotal() {
 			if (!currentOrder || !selectedTotalEl) {
@@ -51,6 +70,84 @@
 			selectedTotalEl.textContent = count > 0
 				? 'Selected Return Value: ' + currentOrder.currency + ' ' + sum.toFixed(2)
 				: 'Please select at least one item.';
+		}
+
+		function renderWismo(orderData) {
+			orderSummaryEl.textContent = 'Order #' + orderData.order_id + ' · ' + orderData.currency + ' ' + Number(orderData.order_total).toFixed(2);
+			if (statusBadgeEl) {
+				statusBadgeEl.textContent = orderData.order_status_label || orderData.order_status || 'Active';
+			}
+
+			var metaParts = [];
+			if (orderData.order_date) {
+				metaParts.push('Placed: ' + orderData.order_date);
+			}
+			if (orderData.shipping_destination) {
+				metaParts.push('Destination: ' + orderData.shipping_destination);
+			}
+			if (orderMetaEl) {
+				orderMetaEl.textContent = metaParts.join(' · ');
+			}
+
+			if (trackingListEl) {
+				trackingListEl.innerHTML = '';
+				var tracks = orderData.tracking_items || [];
+				if (tracks.length === 0) {
+					var emptyNote = document.createElement('div');
+					emptyNote.style.cssText = 'font-size:13px;color:#4b5563;';
+					emptyNote.textContent = (orderData.order_status === 'processing' || orderData.order_status === 'on-hold')
+						? 'Your order is currently being prepared for shipment. Tracking details will appear here once dispatched.'
+						: 'No carrier tracking number is attached to this order yet.';
+					trackingListEl.appendChild(emptyNote);
+				} else {
+					tracks.forEach(function (t) {
+						var line = document.createElement('div');
+						line.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 10px;border-radius:6px;background:#ffffff;border:1px solid #e5e7eb;font-size:13px;';
+
+						var left = document.createElement('span');
+						var prov = document.createElement('strong');
+						prov.textContent = (t.provider || 'Carrier') + ': ';
+						var code = document.createElement('code');
+						code.textContent = t.tracking_number;
+						left.appendChild(prov);
+						left.appendChild(code);
+						if (t.date_shipped) {
+							var dt = document.createElement('span');
+							dt.style.cssText = 'color:#6b7280;margin-left:6px;font-size:12px;';
+							dt.textContent = '(Shipped ' + t.date_shipped + ')';
+							left.appendChild(dt);
+						}
+						line.appendChild(left);
+
+						if (t.tracking_url) {
+							var link = document.createElement('a');
+							link.href = t.tracking_url;
+							link.target = '_blank';
+							link.rel = 'noopener noreferrer';
+							link.textContent = 'Track Package ↗';
+							link.style.cssText = 'color:#047857;font-weight:600;text-decoration:underline;';
+							line.appendChild(link);
+						}
+
+						trackingListEl.appendChild(line);
+					});
+				}
+			}
+
+			if (orderData.existing_return && existingReturnBox) {
+				var er = orderData.existing_return;
+				var summary = 'Return Request #' + er.id + ' — Status: ' + (er.status_label || er.status);
+				if (er.return_amount) {
+					summary += ' (' + orderData.currency + ' ' + Number(er.return_amount).toFixed(2) + ')';
+				}
+				if (er.refund_id) {
+					summary += ' · WooCommerce Refund #' + er.refund_id;
+				}
+				existingReturnBox.textContent = summary;
+				existingReturnBox.style.display = 'block';
+			} else if (existingReturnBox) {
+				existingReturnBox.style.display = 'none';
+			}
 		}
 
 		function renderItems(orderData) {
@@ -125,10 +222,19 @@
 					}
 					currentOrder = res.data;
 					feedback.textContent = '';
-					orderSummaryEl.textContent = 'Order #' + currentOrder.order_id + ' · ' + currentOrder.currency + ' ' + Number(currentOrder.order_total).toFixed(2);
-					renderItems(currentOrder);
+					renderWismo(currentOrder);
 					lookupForm.style.display = 'none';
-					returnForm.style.display = 'block';
+					orderPanel.style.display = 'block';
+
+					if (currentOrder.can_request_return && (currentOrder.items || []).length > 0) {
+						ineligibleBox.style.display = 'none';
+						renderItems(currentOrder);
+						returnForm.style.display = 'block';
+					} else {
+						returnForm.style.display = 'none';
+						ineligibleText.textContent = currentOrder.return_ineligible_reason || 'This order is not currently eligible for a new return request.';
+						ineligibleBox.style.display = 'block';
+					}
 				})
 				.catch(function () {
 					feedback.textContent = root.getAttribute('data-error') || 'Unable to process request right now.';
@@ -136,11 +242,10 @@
 		});
 
 		if (backBtn) {
-			backBtn.addEventListener('click', function () {
-				returnForm.style.display = 'none';
-				lookupForm.style.display = 'block';
-				feedback.textContent = '';
-			});
+			backBtn.addEventListener('click', resetToLookup);
+		}
+		if (backIneligibleBtn) {
+			backIneligibleBtn.addEventListener('click', resetToLookup);
 		}
 
 		returnForm.addEventListener('submit', function (e) {

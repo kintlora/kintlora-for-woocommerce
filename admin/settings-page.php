@@ -36,6 +36,8 @@ class Kintlora_Admin_Settings {
 		register_setting( 'kintlora_settings_group', 'kintlora_max_auto_amount', array( 'type' => 'number', 'sanitize_callback' => 'floatval' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_credit_bonus_pct', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_bonus_pct' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_allow_instant_credit', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_refund_restock', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_refund_gateway', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_notify_email', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_email' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_cloud_endpoint', array( 'type' => 'string', 'sanitize_callback' => 'esc_url_raw' ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_cloud_store_id', array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ) );
@@ -103,6 +105,20 @@ class Kintlora_Admin_Settings {
 								<input name="kintlora_allow_instant_credit" id="kintlora_allow_instant_credit" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_allow_instant_credit', 1 ) ); ?>>
 								<?php echo esc_html__( 'Allow eligible buyers (within Max Auto-Approve Amount) to accept an instant store credit coupon directly in [kintlora_portal]', 'kintlora-for-woocommerce' ); ?>
 							</label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php echo esc_html__( 'Native Refund & Restock', 'kintlora-for-woocommerce' ); ?></th>
+						<td>
+							<label for="kintlora_refund_restock" style="display:block;margin-bottom:8px;">
+								<input name="kintlora_refund_restock" id="kintlora_refund_restock" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_refund_restock', 1 ) ); ?>>
+								<?php echo esc_html__( 'Automatically restock returned item quantities when clicking "Refund & Restock"', 'kintlora-for-woocommerce' ); ?>
+							</label>
+							<label for="kintlora_refund_gateway" style="display:block;">
+								<input name="kintlora_refund_gateway" id="kintlora_refund_gateway" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_refund_gateway', 0 ) ); ?>>
+								<?php echo esc_html__( 'Attempt automatic payment-gateway refund via WooCommerce (Stripe, PayPal, etc.)', 'kintlora-for-woocommerce' ); ?>
+							</label>
+							<p class="description"><?php echo esc_html__( 'When unchecked (default), "Refund & Restock" creates a native WooCommerce refund record and restocks items without charging your payment gateway API. Gateways that do not support API refunds automatically fall back to manual WooCommerce refund records.', 'kintlora-for-woocommerce' ); ?></p>
 						</td>
 					</tr>
 					<tr>
