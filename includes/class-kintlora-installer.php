@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Kintlora_Installer {
 
-	const DB_VERSION = '0.2.3';
+	const DB_VERSION = '0.2.4';
 
 	public static function activate() {
 		self::create_or_update_table();
@@ -93,7 +93,7 @@ class Kintlora_Installer {
 			ai_recommendation LONGTEXT NULL,
 			created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 			updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-			PRIMARY KEY (id),
+			PRIMARY KEY  (id),
 			KEY order_id (order_id),
 			KEY status (status)
 		) {$charset};";

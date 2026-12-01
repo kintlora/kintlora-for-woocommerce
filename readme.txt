@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 8.0
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.2.3
+Stable tag: 0.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,9 +16,9 @@ Open-source returns portal, WISMO tracking, EU 2023/2673 withdrawal & PDF audit 
 
 Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees and zero plugin bloat (no Action Scheduler cron spam). Turn cash refunds into 110% store credit to keep both order revenue and non-refundable Stripe/PayPal processing fees.
 
-Included in v0.2.3:
+Included in v0.2.4:
 
-* **Order Status & Shipment Tracking Lookup (WISMO) inside `[kintlora_portal]`**: Buyers enter their order number and billing email to see live order status, destination, carrier tracking numbers with clickable tracking links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, custom meta, or Kintlora's built-in HPOS order tracking metabox), and any existing return/refund status.
+* **Order Status & Shipment Tracking Lookup (WISMO) inside `[kintlora_portal]`**: Buyers verify ownership via their logged-in account, verified order link, or a one-time 6-digit email code to see live order status, destination, carrier tracking numbers with clickable tracking links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, custom meta, or Kintlora's built-in HPOS order tracking metabox), and any existing return/refund status.
 * **Item-Level Partial Returns Portal (`[kintlora_portal]`)**: Per-item and quantity selection with server-side pro-rated valuation, configurable return window counted from completion date, optional restocking/return fee on standard cash refunds (never applied to store credit or statutory EU withdrawals), automatic WooCommerce 11.3 Returns Policy page link, already-refunded quantity awareness, and duplicate-request protection.
 * **Instant Self-Service & Admin Store Credit (`WC_Coupon`)**: Eligible buyers (within your Max Auto-Approve Amount) can claim an instant single-use, email-locked bonus store credit coupon immediately, or merchants can issue it in one click from **WooCommerce -> Kintlora Returns**.
 * **Native WooCommerce Refund & Restock (`wc_create_refund()`) — WooCommerce 11.3 Hardened**: Process full or partial native WooCommerce refunds directly from **WooCommerce -> Kintlora Returns**, with strict per-line remaining refundable amount clamping for WooCommerce 11.3, automatic inventory restocking, optional full-order EU outbound shipping refund, optional payment-gateway refunds (Stripe, PayPal, etc.), confirmation emails, and WC Refund ID tracking.
@@ -59,7 +59,7 @@ Yes. Kintlora declares compatibility with WooCommerce High-Performance Order Sto
 
 This plugin works 100% locally by default and makes no external requests unless you explicitly opt in to one of the optional services below under **WooCommerce -> Kintlora**:
 
-1. **Kintlora Cloud (Optional)**: Only used when you enter both a Store ID and Secret. Sanitized return metadata (order ID, order total, currency, days since order, return window, reason, and customer note) is sent via HTTPS with HMAC-SHA256 signing to `https://api.kintlora.com/v1/agent/evaluate-return` to evaluate return policy recommendations.
+1. **Kintlora Cloud (Optional)**: Only used when you enter both a Store ID and Secret. Sanitized return metadata (order ID, order total, currency, days since order, return window, reason, and customer note) is sent via HTTPS with HMAC-SHA256 signing to `https://api.kintlora.com/v1/agent/evaluate-return` to evaluate return policy recommendations, and clicking **Test Cloud Connection** sends a signed ping request to `https://api.kintlora.com/v1/agent/ping` to verify credentials.
    * Service: Kintlora Cloud (https://kintlora.com)
    * Terms of Service: https://kintlora.com/terms
    * Privacy Policy: https://kintlora.com/privacy
@@ -77,6 +77,11 @@ This plugin works 100% locally by default and makes no external requests unless 
 4. WooCommerce Admin Kintlora settings page for return window, max auto-approve amount, optional restocking fee, native refund/restock, anti-bot Turnstile protection, WordPress Abilities API status, and optional Kintlora Cloud credentials.
 
 == Changelog ==
+
+= 0.2.4 =
+* Security hardening: replaced `__return_true` on all order-access, return-submission, instant-credit, and EU withdrawal REST API endpoints with cryptographic ownership verification in `permission_callback` (authenticated order owner / `manage_woocommerce`, WooCommerce secret `order_key`, single-use 6-digit email OTP exchanged for a short-lived scope-bound `access_token`, and single-use `accept_token`).
+* Added `POST /kintlora/v1/verification/send` with uniform non-enumerating responses, per-IP rate limiting, per-order cooldowns, and hourly caps for guest email verification (keeping `[kintlora_portal]` and `[kintlora_eu_withdrawal]` 100% accessible without requiring account creation or login).
+* Hardened rate-limit IP resolution in `Kintlora_Security::get_client_ip()` to default strictly to `REMOTE_ADDR`, switched outbound HTTP calls to `wp_safe_remote_post()` with URL validation, added CSV formula-injection escaping, moved audit receipt styles to an enqueued stylesheet, standardized all transients/parameters to the `kintlora_` prefix, eliminated dynamic SQL string interpolation in Abilities queries, and stripped `kintlora_key` from the browser URL bar after load.
 
 = 0.2.3 =
 * Added built-in anti-bot protection across all public REST endpoints: local per-IP transient rate limiting, invisible honeypot fields on `[kintlora_portal]` and `[kintlora_eu_withdrawal]`, and optional Cloudflare Turnstile verification (disabled by default with zero external requests).

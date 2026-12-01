@@ -10,7 +10,7 @@ class Kintlora_Cloud_Bridge {
 		$secret   = trim( (string) get_option( 'kintlora_cloud_secret', '' ) );
 		$endpoint = rtrim( (string) get_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' ), '/' );
 
-		if ( empty( $store_id ) || empty( $secret ) ) {
+		if ( empty( $store_id ) || empty( $secret ) || ! wp_http_validate_url( $endpoint ) ) {
 			return array(
 				'mode'            => 'local',
 				'resolution_type' => 'manual_review',
@@ -22,7 +22,7 @@ class Kintlora_Cloud_Bridge {
 		$ts   = (string) time();
 		$sig  = hash_hmac( 'sha256', $ts . '.' . $body, $secret );
 
-		$res = wp_remote_post(
+		$res = wp_safe_remote_post(
 			$endpoint . '/v1/agent/evaluate-return',
 			array(
 				'timeout' => 15,
@@ -78,11 +78,18 @@ class Kintlora_Cloud_Bridge {
 			);
 		}
 
+		if ( ! wp_http_validate_url( $endpoint ) ) {
+			return array(
+				'ok'      => false,
+				'message' => __( 'Please enter a valid HTTPS Cloud Endpoint URL.', 'kintlora-for-woocommerce' ),
+			);
+		}
+
 		$body = wp_json_encode( array( 'ping' => true ) );
 		$ts   = (string) time();
 		$sig  = hash_hmac( 'sha256', $ts . '.' . $body, $secret );
 
-		$res = wp_remote_post(
+		$res = wp_safe_remote_post(
 			$endpoint . '/v1/agent/ping',
 			array(
 				'timeout' => 15,

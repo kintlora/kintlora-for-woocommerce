@@ -44,35 +44,80 @@ class Kintlora_Portal_Shortcode {
 
 		$policy_url = self::get_wc_returns_policy_url();
 
+		// Convenience prefill for logged-in customers or verified ?kintlora_order=123&kintlora_key=... links.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$prefill_order = isset( $_GET['kintlora_order'] ) ? absint( wp_unslash( $_GET['kintlora_order'] ) ) : 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$prefill_key   = isset( $_GET['kintlora_key'] ) ? sanitize_text_field( wp_unslash( $_GET['kintlora_key'] ) ) : '';
+		$prefill_email = '';
+		$logged_in     = is_user_logged_in();
+		$wp_nonce      = '';
+		if ( $logged_in ) {
+			$u             = wp_get_current_user();
+			$prefill_email = sanitize_email( (string) $u->user_email );
+			$wp_nonce      = wp_create_nonce( 'wp_rest' );
+		}
+
+		$direct_auth  = $logged_in || '' !== $prefill_key;
+		$label_send   = __( 'Send Verification Code', 'kintlora-for-woocommerce' );
+		$label_verify = __( 'Verify Code & Continue', 'kintlora-for-woocommerce' );
+		$label_lookup = __( 'Track Order / Start Return', 'kintlora-for-woocommerce' );
+
 		ob_start();
 		?>
 		<div
 			class="kintlora-portal"
 			id="kintlora-portal-root"
 			style="max-width:580px;margin:24px auto;padding:24px;border:1px solid #e5e7eb;border-radius:10px;background:#ffffff;"
+			data-verify-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/verification/send' ) ); ?>"
 			data-lookup-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/orders/lookup' ) ); ?>"
 			data-submit-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/returns/submit' ) ); ?>"
 			data-accept-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/returns/accept-credit' ) ); ?>"
+			data-wp-nonce="<?php echo esc_attr( $wp_nonce ); ?>"
+			data-logged-in="<?php echo esc_attr( $logged_in ? '1' : '0' ); ?>"
+			data-order-key="<?php echo esc_attr( $prefill_key ); ?>"
+			data-sending-code="<?php echo esc_attr__( 'Sending 6-digit verification code to your billing email...', 'kintlora-for-woocommerce' ); ?>"
 			data-looking-up="<?php echo esc_attr__( 'Looking up your order & shipment status...', 'kintlora-for-woocommerce' ); ?>"
 			data-submitting="<?php echo esc_attr__( 'Submitting return request...', 'kintlora-for-woocommerce' ); ?>"
 			data-issuing="<?php echo esc_attr__( 'Issuing your instant store credit coupon...', 'kintlora-for-woocommerce' ); ?>"
+			data-label-send="<?php echo esc_attr( $label_send ); ?>"
+			data-label-verify="<?php echo esc_attr( $label_verify ); ?>"
+			data-label-lookup="<?php echo esc_attr( $label_lookup ); ?>"
 			data-error="<?php echo esc_attr__( 'Unable to process request right now. Please try again.', 'kintlora-for-woocommerce' ); ?>"
 		>
 			<h3 style="margin-top:0;"><?php echo esc_html__( 'Track Your Order or Request a Return', 'kintlora-for-woocommerce' ); ?></h3>
+			<p style="font-size:14px;color:#4b5563;margin-top:0;">
+				<?php echo esc_html__( 'Logged-in customers can look up their own orders directly. Guest orders are verified with a one-time 6-digit code sent to your billing email.', 'kintlora-for-woocommerce' ); ?>
+			</p>
 
 			<form id="kl-lookup-form">
 				<?php Kintlora_Security::render_honeypot_field( 'kl-portal-lookup' ); ?>
+				<?php if ( '' !== $prefill_key ) : ?>
+					<p id="kl-portal-key-hint" style="margin:0 0 12px;padding:8px 12px;border-radius:6px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:13px;">
+						<?php echo esc_html__( 'Verified order link detected — enter your billing email to continue.', 'kintlora-for-woocommerce' ); ?>
+					</p>
+				<?php endif; ?>
 				<p>
 					<label for="kl-order-id"><?php echo esc_html__( 'Order Number', 'kintlora-for-woocommerce' ); ?></label><br>
-					<input id="kl-order-id" name="order_id" type="number" required style="width:100%;padding:8px;">
+					<input id="kl-order-id" name="order_id" type="number" required value="<?php echo esc_attr( $prefill_order > 0 ? (string) $prefill_order : '' ); ?>" style="width:100%;padding:8px;">
 				</p>
 				<p>
 					<label for="kl-email"><?php echo esc_html__( 'Billing Email', 'kintlora-for-woocommerce' ); ?></label><br>
-					<input id="kl-email" name="email" type="email" required style="width:100%;padding:8px;">
+					<input id="kl-email" name="email" type="email" required value="<?php echo esc_attr( $prefill_email ); ?>" style="width:100%;padding:8px;">
 				</p>
+				<div id="kl-portal-otp-wrap" style="display:none;margin:12px 0;padding:12px;border-radius:6px;background:#f8fafc;border:1px solid #cbd5e1;">
+					<label for="kl-portal-code" style="display:block;font-weight:600;margin-bottom:6px;"><?php echo esc_html__( '6-Digit Email Verification Code', 'kintlora-for-woocommerce' ); ?></label>
+					<input id="kl-portal-code" name="verification_code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" style="width:100%;padding:8px;letter-spacing:0.2em;font-family:monospace;font-size:16px;">
+					<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+						<span style="font-size:12px;color:#4b5563;"><?php echo esc_html__( 'Check your billing email inbox for the 6-digit code (valid 15 min).', 'kintlora-for-woocommerce' ); ?></span>
+						<button type="button" id="kl-portal-resend-btn" style="padding:4px 10px;background:#ffffff;color:#111827;border:1px solid #d1d5db;border-radius:4px;font-size:12px;cursor:pointer;">
+							<?php echo esc_html__( 'Resend Code', 'kintlora-for-woocommerce' ); ?>
+						</button>
+					</div>
+				</div>
 				<?php Kintlora_Security::render_turnstile_widget(); ?>
-				<button type="submit" style="padding:10px 18px;background:#111827;color:#ffffff;border:none;border-radius:6px;cursor:pointer;">
-					<?php echo esc_html__( 'Track Order / Start Return', 'kintlora-for-woocommerce' ); ?>
+				<button type="submit" id="kl-lookup-submit" style="padding:10px 18px;background:#111827;color:#ffffff;border:none;border-radius:6px;cursor:pointer;">
+					<?php echo esc_html( $direct_auth ? $label_lookup : $label_send ); ?>
 				</button>
 			</form>
 

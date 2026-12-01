@@ -58,9 +58,10 @@ class Kintlora_Returns_Dashboard {
 			wp_die( esc_html__( 'Unauthorized.', 'kintlora-for-woocommerce' ) );
 		}
 
-		$return_id = isset( $_POST['return_id'] ) ? absint( $_POST['return_id'] ) : 0;
-		$action    = isset( $_POST['kl_action'] ) ? sanitize_key( wp_unslash( $_POST['kl_action'] ) ) : '';
-		check_admin_referer( 'kintlora_return_action_' . $return_id );
+		check_admin_referer( 'kintlora_return_action' );
+
+		$return_id = isset( $_POST['return_id'] ) ? absint( wp_unslash( $_POST['return_id'] ) ) : 0;
+		$action    = isset( $_POST['kintlora_action'] ) ? sanitize_key( wp_unslash( $_POST['kintlora_action'] ) ) : '';
 
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
@@ -112,7 +113,10 @@ class Kintlora_Returns_Dashboard {
 	private static function format_csv_row( array $fields ) {
 		$escaped = array();
 		foreach ( $fields as $value ) {
-			$str       = (string) $value;
+			$str = (string) $value;
+			if ( preg_match( '/^[=+\-@\t\r]/', $str ) ) {
+				$str = "'" . $str;
+			}
 			$str       = str_replace( '"', '""', $str );
 			$escaped[] = '"' . $str . '"';
 		}
@@ -166,9 +170,9 @@ class Kintlora_Returns_Dashboard {
 			wp_die( esc_html__( 'Unauthorized.', 'kintlora-for-woocommerce' ) );
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		check_admin_referer( 'kintlora_audit_receipt' );
+
 		$return_id = isset( $_GET['return_id'] ) ? absint( wp_unslash( $_GET['return_id'] ) ) : 0;
-		check_admin_referer( 'kintlora_audit_receipt_' . $return_id );
 
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
@@ -210,6 +214,12 @@ class Kintlora_Returns_Dashboard {
 		$tracking_list = $order ? Kintlora_Tracking::get_order_tracking( $order ) : array();
 		$generated_at  = gmdate( 'Y-m-d H:i:s \U\T\C' );
 
+		wp_register_style(
+			'kintlora-audit-print',
+			KINTLORA_PLUGIN_URL . 'assets/css/kintlora-audit-print.css',
+			array(),
+			KINTLORA_VERSION
+		);
 		wp_register_script(
 			'kintlora-admin-print',
 			KINTLORA_PLUGIN_URL . 'assets/js/kintlora-admin.js',
@@ -226,29 +236,7 @@ class Kintlora_Returns_Dashboard {
 			<meta charset="utf-8">
 			<meta name="viewport" content="width=device-width, initial-scale=1">
 			<title><?php echo esc_html( sprintf( '%s — %s #%d', $site_name, $is_eu ? __( 'EU Withdrawal Audit Receipt', 'kintlora-for-woocommerce' ) : __( 'Return Audit Receipt', 'kintlora-for-woocommerce' ), (int) $row['id'] ) ); ?></title>
-			<style>
-				body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111827; background: #f3f4f6; margin: 0; padding: 24px; }
-				.sheet { max-width: 780px; margin: 0 auto; background: #ffffff; border: 1px solid #d1d5db; border-radius: 8px; padding: 32px; }
-				.toolbar { max-width: 780px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; }
-				.btn { padding: 8px 16px; border-radius: 6px; border: 1px solid #111827; background: #111827; color: #ffffff; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 13px; }
-				.btn-sec { background: #ffffff; color: #111827; border-color: #d1d5db; }
-				h1 { font-size: 20px; margin: 0 0 4px; }
-				.sub { font-size: 13px; color: #4b5563; margin: 0 0 20px; }
-				.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e0f2fe; color: #075985; }
-				.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin: 18px 0; font-size: 13px; }
-				.kv-label { color: #6b7280; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-				.kv-val { font-weight: 600; margin-top: 2px; word-break: break-word; }
-				table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
-				th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
-				th { background: #f9fafb; font-size: 12px; color: #374151; }
-				.hash-box { margin-top: 18px; padding: 12px 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; }
-				.foot { margin-top: 20px; padding-top: 12px; border-top: 1px solid #e5e7eb; font-size: 11px; color: #6b7280; }
-				@media print {
-					body { background: #ffffff; padding: 0; }
-					.toolbar { display: none; }
-					.sheet { border: none; border-radius: 0; padding: 0; max-width: none; }
-				}
-			</style>
+			<?php wp_print_styles( 'kintlora-audit-print' ); ?>
 		</head>
 		<body>
 			<div class="toolbar">
@@ -272,7 +260,7 @@ class Kintlora_Returns_Dashboard {
 					</div>
 					<div>
 						<div class="kv-label"><?php echo esc_html__( 'WooCommerce Order', 'kintlora-for-woocommerce' ); ?></div>
-						<div class="kv-val">#<?php echo esc_html( (string) $row['order_id'] ); ?><?php echo $order && $order->get_date_created() ? ' (' . esc_html( $order->get_date_created()->date_i18n( 'Y-m-d' ) ) . ')' : ''; ?></div>
+						<div class="kv-val">#<?php echo esc_html( (string) $row['order_id'] ); ?><?php if ( $order && $order->get_date_created() ) : ?> (<?php echo esc_html( $order->get_date_created()->date_i18n( 'Y-m-d' ) ); ?>)<?php endif; ?></div>
 					</div>
 					<div>
 						<div class="kv-label"><?php echo esc_html__( 'Customer', 'kintlora-for-woocommerce' ); ?></div>
@@ -472,7 +460,7 @@ class Kintlora_Returns_Dashboard {
 			<hr class="wp-header-end">
 
 			<?php if ( is_array( $notice ) && ! empty( $notice['message'] ) ) : ?>
-				<div class="notice <?php echo ! empty( $notice['ok'] ) ? 'notice-success' : 'notice-error'; ?> is-dismissible">
+				<div class="notice <?php echo esc_attr( ! empty( $notice['ok'] ) ? 'notice-success' : 'notice-error' ); ?> is-dismissible">
 					<p><?php echo esc_html( $notice['message'] ); ?></p>
 				</div>
 			<?php endif; ?>
@@ -561,7 +549,7 @@ class Kintlora_Returns_Dashboard {
 							) . $fee_note;
 							$receipt_url = wp_nonce_url(
 								admin_url( 'admin-post.php?action=kintlora_audit_receipt&return_id=' . (int) $r['id'] ),
-								'kintlora_audit_receipt_' . (int) $r['id']
+								'kintlora_audit_receipt'
 							);
 							?>
 							<tr>
@@ -591,10 +579,10 @@ class Kintlora_Returns_Dashboard {
 									<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
 									<?php if ( 'pending' === $r['status'] || 'approved' === $r['status'] ) : ?>
 										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-flex;flex-wrap:wrap;gap:6px;">
-											<?php wp_nonce_field( 'kintlora_return_action_' . (int) $r['id'] ); ?>
+											<?php wp_nonce_field( 'kintlora_return_action' ); ?>
 											<input type="hidden" name="action" value="kintlora_return_action">
 											<input type="hidden" name="return_id" value="<?php echo esc_attr( $r['id'] ); ?>">
-											<button type="submit" name="kl_action" value="issue_credit" class="button button-primary">
+											<button type="submit" name="kintlora_action" value="issue_credit" class="button button-primary">
 												<?php
 												echo esc_html(
 													sprintf(
@@ -607,7 +595,7 @@ class Kintlora_Returns_Dashboard {
 											</button>
 											<button
 												type="submit"
-												name="kl_action"
+												name="kintlora_action"
 												value="refund_restock"
 												class="button"
 												data-kintlora-confirm="<?php echo esc_attr( $confirm_refund ); ?>"
@@ -615,8 +603,8 @@ class Kintlora_Returns_Dashboard {
 												<?php echo esc_html( $restock_on ? __( 'Refund & Restock', 'kintlora-for-woocommerce' ) : __( 'Refund Order', 'kintlora-for-woocommerce' ) ); ?>
 											</button>
 											<?php if ( 'pending' === $r['status'] ) : ?>
-												<button type="submit" name="kl_action" value="approve" class="button"><?php echo esc_html__( 'Approve', 'kintlora-for-woocommerce' ); ?></button>
-												<button type="submit" name="kl_action" value="reject" class="button"><?php echo esc_html__( 'Reject', 'kintlora-for-woocommerce' ); ?></button>
+												<button type="submit" name="kintlora_action" value="approve" class="button"><?php echo esc_html__( 'Approve', 'kintlora-for-woocommerce' ); ?></button>
+												<button type="submit" name="kintlora_action" value="reject" class="button"><?php echo esc_html__( 'Reject', 'kintlora-for-woocommerce' ); ?></button>
 											<?php endif; ?>
 										</form>
 									<?php else : ?>

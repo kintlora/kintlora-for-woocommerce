@@ -62,22 +62,25 @@ class Kintlora_Credit_Issuer {
 		$saved = (float) get_option( 'kintlora_retained_revenue_total', 0 );
 		update_option( 'kintlora_retained_revenue_total', round( $saved + $base_amount, 2 ) );
 
-		wp_mail(
-			$row['customer_email'],
-			sprintf(
-				/* translators: %d: WooCommerce order ID */
-				__( 'Your Instant Store Credit for Order #%d', 'kintlora-for-woocommerce' ),
-				(int) $row['order_id']
-			),
-			sprintf(
-				/* translators: 1: coupon code, 2: currency code, 3: formatted credit total, 4: bonus percentage */
-				__( "Hello,\n\nThank you for choosing store credit! Use code %1\$s at checkout for %2\$s %3\$s (includes your %4\$d%% bonus).\n\nThis code is single-use and linked to your email address.", 'kintlora-for-woocommerce' ),
-				$coupon_code,
-				$order->get_currency(),
-				number_format( $credit_total, 2 ),
-				(int) round( $bonus_pct )
-			)
-		);
+		$recipient = sanitize_email( (string) ( $row['customer_email'] ?? '' ) );
+		if ( ! empty( $recipient ) ) {
+			wp_mail(
+				$recipient,
+				sprintf(
+					/* translators: %d: WooCommerce order ID */
+					__( 'Your Instant Store Credit for Order #%d', 'kintlora-for-woocommerce' ),
+					(int) $row['order_id']
+				),
+				sprintf(
+					/* translators: 1: coupon code, 2: currency code, 3: formatted credit total, 4: bonus percentage */
+					__( "Hello,\n\nThank you for choosing store credit! Use code %1\$s at checkout for %2\$s %3\$s (includes your %4\$d%% bonus).\n\nThis code is single-use and linked to your email address.", 'kintlora-for-woocommerce' ),
+					$coupon_code,
+					$order->get_currency(),
+					number_format( $credit_total, 2 ),
+					(int) round( $bonus_pct )
+				)
+			);
+		}
 
 		return array(
 			'coupon_code'  => $coupon_code,

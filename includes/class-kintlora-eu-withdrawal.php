@@ -30,7 +30,7 @@ class Kintlora_EU_Withdrawal {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( __CLASS__, 'lookup_order_for_withdrawal' ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( 'Kintlora_Security', 'permission_check_eu_lookup' ),
 			)
 		);
 
@@ -40,7 +40,7 @@ class Kintlora_EU_Withdrawal {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( __CLASS__, 'handle_withdrawal' ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( 'Kintlora_Security', 'permission_check_eu_submit' ),
 			)
 		);
 	}
@@ -48,10 +48,11 @@ class Kintlora_EU_Withdrawal {
 	/**
 	 * Get configured EU withdrawal page URL, or empty string if disabled.
 	 *
-	 * @param int $order_id Optional order ID to append for prefill convenience.
+	 * @param int    $order_id  Optional order ID to append for prefill convenience.
+	 * @param string $order_key Optional WooCommerce secret order key for verified direct links (emails / order details).
 	 * @return string
 	 */
-	public static function get_withdrawal_page_url( $order_id = 0 ) {
+	public static function get_withdrawal_page_url( $order_id = 0, $order_key = '' ) {
 		$page_id = absint( get_option( 'kintlora_eu_page_id', 0 ) );
 		if ( ! $page_id || 'publish' !== get_post_status( $page_id ) ) {
 			return '';
@@ -61,7 +62,11 @@ class Kintlora_EU_Withdrawal {
 			return '';
 		}
 		if ( $order_id > 0 ) {
-			$url = add_query_arg( 'kl_order', (int) $order_id, $url );
+			$args = array( 'kintlora_order' => (int) $order_id );
+			if ( '' !== trim( (string) $order_key ) ) {
+				$args['kintlora_key'] = sanitize_text_field( (string) $order_key );
+			}
+			$url = add_query_arg( $args, $url );
 		}
 		return $url;
 	}
@@ -121,13 +126,14 @@ class Kintlora_EU_Withdrawal {
 			if ( $sent_to_admin || ! ( $order instanceof WC_Order ) || ! (bool) get_option( 'kintlora_eu_show_in_emails', 1 ) ) {
 				return;
 			}
-			$url = self::get_withdrawal_page_url( $order->get_id() );
+			$url = self::get_withdrawal_page_url( $order->get_id(), (string) $order->get_order_key() );
 			if ( empty( $url ) ) {
 				return;
 			}
 			$label = self::get_start_label();
 
 			if ( $plain_text ) {
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain-text email URL; esc_url() encodes ampersands as HTML entities.
 				echo "\n" . esc_html( $label ) . ': ' . esc_url_raw( $url ) . "\n";
 				return;
 			}
@@ -184,7 +190,7 @@ class Kintlora_EU_Withdrawal {
 			if ( ! ( $order instanceof WC_Order ) || ! (bool) get_option( 'kintlora_eu_show_in_account', 1 ) ) {
 				return;
 			}
-			$url = self::get_withdrawal_page_url( $order->get_id() );
+			$url = self::get_withdrawal_page_url( $order->get_id(), (string) $order->get_order_key() );
 			if ( empty( $url ) || ! self::is_order_within_eu_window( $order ) ) {
 				return;
 			}
@@ -285,14 +291,10 @@ class Kintlora_EU_Withdrawal {
 	}
 
 	/**
-	 * Step 2A: Verify order + email without login and return eligible items for full or partial EU withdrawal.
+	 * Step 2A: Return eligible items for full or partial EU withdrawal after cryptographic ownership
+	 * verification in permission_check_eu_lookup().
 	 */
 	public static function lookup_order_for_withdrawal( WP_REST_Request $request ) {
-		$guard = Kintlora_Security::guard_public_request( $request, 'eu_lookup', 15, 60, true );
-		if ( is_wp_error( $guard ) ) {
-			return $guard;
-		}
-
 		$order_id      = absint( $request->get_param( 'order_id' ) );
 		$email         = sanitize_email( (string) $request->get_param( 'email' ) );
 		$customer_name = sanitize_text_field( (string) $request->get_param( 'customer_name' ) );
@@ -304,6 +306,14 @@ class Kintlora_EU_Withdrawal {
 		$order = wc_get_order( $order_id );
 		if ( ! $order || strtolower( (string) $order->get_billing_email() ) !== strtolower( $email ) ) {
 			return new WP_Error( 'order_not_found', __( 'No matching order found for this email address.', 'kintlora-for-woocommerce' ), array( 'status' => 404 ) );
+		}
+
+		if ( in_array( (string) $order->get_status(), array( 'cancelled', 'refunded', 'failed' ), true ) ) {
+			return new WP_Error(
+				'eu_order_ineligible',
+				__( 'This order is already cancelled, failed, or refunded and cannot be withdrawn.', 'kintlora-for-woocommerce' ),
+				array( 'status' => 422 )
+			);
 		}
 
 		$ref_date   = $order->get_date_completed() ? $order->get_date_completed() : $order->get_date_created();
@@ -355,24 +365,21 @@ class Kintlora_EU_Withdrawal {
 
 		return rest_ensure_response(
 			array(
-				'order_id'    => $order_id,
-				'currency'    => $order->get_currency(),
-				'order_total' => round( (float) $order->get_total(), 2 ),
-				'days_since'  => $days_since,
-				'items'       => $items,
+				'order_id'     => $order_id,
+				'currency'     => $order->get_currency(),
+				'order_total'  => round( (float) $order->get_total(), 2 ),
+				'days_since'   => $days_since,
+				'items'        => $items,
+				'access_token' => Kintlora_Security::get_issued_session_token( $request ),
 			)
 		);
 	}
 
 	/**
 	 * Step 2B: Confirm electronic withdrawal (full or partial), log SHA-256 audit hash, and email durable receipt.
+	 * Cryptographic order ownership is enforced in permission_check_eu_submit().
 	 */
 	public static function handle_withdrawal( WP_REST_Request $request ) {
-		$guard = Kintlora_Security::guard_public_request( $request, 'eu_submit', 10, 60, false );
-		if ( is_wp_error( $guard ) ) {
-			return $guard;
-		}
-
 		$order_id      = absint( $request->get_param( 'order_id' ) );
 		$email         = sanitize_email( (string) $request->get_param( 'email' ) );
 		$customer_name = sanitize_text_field( (string) $request->get_param( 'customer_name' ) );
@@ -390,6 +397,14 @@ class Kintlora_EU_Withdrawal {
 		$order = wc_get_order( $order_id );
 		if ( ! $order || strtolower( (string) $order->get_billing_email() ) !== strtolower( $email ) ) {
 			return new WP_Error( 'order_not_found', __( 'No matching order found for this email address.', 'kintlora-for-woocommerce' ), array( 'status' => 404 ) );
+		}
+
+		if ( in_array( (string) $order->get_status(), array( 'cancelled', 'refunded', 'failed' ), true ) ) {
+			return new WP_Error(
+				'eu_order_ineligible',
+				__( 'This order is already cancelled, failed, or refunded and cannot be withdrawn.', 'kintlora-for-woocommerce' ),
+				array( 'status' => 422 )
+			);
 		}
 
 		$ref_date   = $order->get_date_completed() ? $order->get_date_completed() : $order->get_date_created();
@@ -513,6 +528,9 @@ class Kintlora_EU_Withdrawal {
 
 		$reference_id = (int) $wpdb->insert_id;
 
+		// Revoke one-time session token once withdrawal declaration is recorded.
+		Kintlora_Security::revoke_request_session_token( $request );
+
 		$summary_parts = array();
 		foreach ( $selected_items as $si ) {
 			$summary_parts[] = $si['name'] . ' x' . $si['qty'];
@@ -585,19 +603,28 @@ class Kintlora_EU_Withdrawal {
 			true
 		);
 
-		// Convenience prefill for logged-in users or ?kl_order=123 links (still 100% guest-accessible without login).
+		// Convenience prefill for logged-in users or ?kintlora_order=123&kintlora_key=... links (100% guest-accessible without login).
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$prefill_order = isset( $_GET['kl_order'] ) ? absint( wp_unslash( $_GET['kl_order'] ) ) : 0;
+		$prefill_order = isset( $_GET['kintlora_order'] ) ? absint( wp_unslash( $_GET['kintlora_order'] ) ) : 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$prefill_key   = isset( $_GET['kintlora_key'] ) ? sanitize_text_field( wp_unslash( $_GET['kintlora_key'] ) ) : '';
 		$prefill_name  = '';
 		$prefill_email = '';
-		if ( is_user_logged_in() ) {
+		$logged_in     = is_user_logged_in();
+		$wp_nonce      = '';
+		if ( $logged_in ) {
 			$u             = wp_get_current_user();
 			$prefill_name  = trim( (string) $u->display_name );
 			$prefill_email = sanitize_email( (string) $u->user_email );
+			$wp_nonce      = wp_create_nonce( 'wp_rest' );
 		}
 
+		$direct_auth   = $logged_in || '' !== $prefill_key;
 		$start_label   = self::get_start_label();
 		$confirm_label = self::get_confirm_label();
+		$label_send    = __( 'Send Verification Code', 'kintlora-for-woocommerce' );
+		$label_verify  = __( 'Verify Code & Continue', 'kintlora-for-woocommerce' );
+		$label_cont    = __( 'Continue to Withdrawal Summary', 'kintlora-for-woocommerce' );
 
 		ob_start();
 		?>
@@ -605,15 +632,23 @@ class Kintlora_EU_Withdrawal {
 			class="kintlora-eu-withdrawal"
 			id="kintlora-eu-root"
 			style="max-width:560px;margin:24px auto;padding:24px;border:1px solid #d1d5db;border-radius:10px;background:#ffffff;"
+			data-verify-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/verification/send' ) ); ?>"
 			data-lookup-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/eu-withdrawal/lookup' ) ); ?>"
 			data-submit-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/eu-withdrawal' ) ); ?>"
-			data-looking-up="<?php echo esc_attr__( 'Checking order eligibility...', 'kintlora-for-woocommerce' ); ?>"
+			data-wp-nonce="<?php echo esc_attr( $wp_nonce ); ?>"
+			data-logged-in="<?php echo esc_attr( $logged_in ? '1' : '0' ); ?>"
+			data-order-key="<?php echo esc_attr( $prefill_key ); ?>"
+			data-sending-code="<?php echo esc_attr__( 'Sending 6-digit verification code to your billing email...', 'kintlora-for-woocommerce' ); ?>"
+			data-looking-up="<?php echo esc_attr__( 'Verifying order eligibility...', 'kintlora-for-woocommerce' ); ?>"
 			data-submitting="<?php echo esc_attr__( 'Confirming withdrawal declaration...', 'kintlora-for-woocommerce' ); ?>"
+			data-label-send="<?php echo esc_attr( $label_send ); ?>"
+			data-label-verify="<?php echo esc_attr( $label_verify ); ?>"
+			data-label-continue="<?php echo esc_attr( $label_cont ); ?>"
 			data-error="<?php echo esc_attr__( 'Unable to submit right now. Please try again.', 'kintlora-for-woocommerce' ); ?>"
 		>
 			<h3 style="margin-top:0;"><?php echo esc_html__( 'Withdraw from Contract (EU Statutory Right)', 'kintlora-for-woocommerce' ); ?></h3>
 			<p style="font-size:14px;color:#4b5563;">
-				<?php echo esc_html__( 'No account login required. You may declare a full or partial withdrawal within 14 days of receiving your order under EU Directive 2023/2673.', 'kintlora-for-woocommerce' ); ?>
+				<?php echo esc_html__( 'No account login required. You may declare a full or partial withdrawal within 14 days of receiving your order under EU Directive 2023/2673. Guest requests are protected with a one-time email verification code or verified order link.', 'kintlora-for-woocommerce' ); ?>
 			</p>
 
 			<div id="kl-eu-step-1">
@@ -624,21 +659,36 @@ class Kintlora_EU_Withdrawal {
 
 			<form id="kl-eu-lookup-form" style="display:none;margin-top:16px;">
 				<?php Kintlora_Security::render_honeypot_field( 'kl-eu-lookup' ); ?>
+				<?php if ( '' !== $prefill_key ) : ?>
+					<p id="kl-eu-key-hint" style="margin:0 0 12px;padding:8px 12px;border-radius:6px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:13px;">
+						<?php echo esc_html__( 'Verified order link detected — enter your full name and billing email to continue.', 'kintlora-for-woocommerce' ); ?>
+					</p>
+				<?php endif; ?>
 				<p>
 					<label for="kl-eu-name"><?php echo esc_html__( 'Full Name', 'kintlora-for-woocommerce' ); ?></label><br>
 					<input id="kl-eu-name" name="customer_name" type="text" required value="<?php echo esc_attr( $prefill_name ); ?>" style="width:100%;padding:8px;">
 				</p>
 				<p>
 					<label for="kl-eu-order"><?php echo esc_html__( 'Order Number', 'kintlora-for-woocommerce' ); ?></label><br>
-					<input id="kl-eu-order" name="order_id" type="number" required value="<?php echo $prefill_order > 0 ? esc_attr( (string) $prefill_order ) : ''; ?>" style="width:100%;padding:8px;">
+					<input id="kl-eu-order" name="order_id" type="number" required value="<?php echo esc_attr( $prefill_order > 0 ? (string) $prefill_order : '' ); ?>" style="width:100%;padding:8px;">
 				</p>
 				<p>
 					<label for="kl-eu-email"><?php echo esc_html__( 'Billing Email', 'kintlora-for-woocommerce' ); ?></label><br>
 					<input id="kl-eu-email" name="email" type="email" required value="<?php echo esc_attr( $prefill_email ); ?>" style="width:100%;padding:8px;">
 				</p>
+				<div id="kl-eu-otp-wrap" style="display:none;margin:12px 0;padding:12px;border-radius:6px;background:#f8fafc;border:1px solid #cbd5e1;">
+					<label for="kl-eu-code" style="display:block;font-weight:600;margin-bottom:6px;"><?php echo esc_html__( '6-Digit Email Verification Code', 'kintlora-for-woocommerce' ); ?></label>
+					<input id="kl-eu-code" name="verification_code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" style="width:100%;padding:8px;letter-spacing:0.2em;font-family:monospace;font-size:16px;">
+					<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+						<span style="font-size:12px;color:#4b5563;"><?php echo esc_html__( 'Check your billing email inbox for the 6-digit code (valid 15 min).', 'kintlora-for-woocommerce' ); ?></span>
+						<button type="button" id="kl-eu-resend-btn" style="padding:4px 10px;background:#ffffff;color:#111827;border:1px solid #d1d5db;border-radius:4px;font-size:12px;cursor:pointer;">
+							<?php echo esc_html__( 'Resend Code', 'kintlora-for-woocommerce' ); ?>
+						</button>
+					</div>
+				</div>
 				<?php Kintlora_Security::render_turnstile_widget(); ?>
-				<button type="submit" style="padding:10px 18px;background:#111827;color:#ffffff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">
-					<?php echo esc_html__( 'Continue to Withdrawal Summary', 'kintlora-for-woocommerce' ); ?>
+				<button type="submit" id="kl-eu-lookup-submit" style="padding:10px 18px;background:#111827;color:#ffffff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">
+					<?php echo esc_html( $direct_auth ? $label_cont : $label_send ); ?>
 				</button>
 			</form>
 

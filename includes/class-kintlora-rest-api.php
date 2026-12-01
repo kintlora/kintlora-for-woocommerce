@@ -22,13 +22,26 @@ class Kintlora_REST_API {
 			)
 		);
 
+		// Intentionally public endpoint: initiates one-time email verification for guest shoppers,
+		// discloses zero order data (returns a uniform generic response), mutates zero store records,
+		// and enforces honeypot, optional Turnstile, per-IP rate limiting, and per-order email cooldowns.
+		register_rest_route(
+			'kintlora/v1',
+			'/verification/send',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'send_verification_code' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+
 		register_rest_route(
 			'kintlora/v1',
 			'/orders/lookup',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( __CLASS__, 'lookup_order' ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( 'Kintlora_Security', 'permission_check_portal_lookup' ),
 			)
 		);
 
@@ -38,7 +51,7 @@ class Kintlora_REST_API {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( __CLASS__, 'submit_return' ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( 'Kintlora_Security', 'permission_check_portal_submit' ),
 			)
 		);
 
@@ -48,7 +61,42 @@ class Kintlora_REST_API {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( __CLASS__, 'accept_instant_credit' ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( 'Kintlora_Security', 'permission_check_credit_offer' ),
+			)
+		);
+	}
+
+	/**
+	 * Send a one-time 6-digit verification code to the order's actual billing email if matched.
+	 * Always returns a uniform response so callers cannot enumerate valid order IDs or emails.
+	 */
+	public static function send_verification_code( WP_REST_Request $request ) {
+		$guard = Kintlora_Security::guard_public_request( $request, 'verify_send', 8, 300, true );
+		if ( is_wp_error( $guard ) ) {
+			return $guard;
+		}
+
+		$order_id = absint( $request->get_param( 'order_id' ) );
+		$email    = sanitize_email( (string) $request->get_param( 'email' ) );
+		$scope    = Kintlora_Security::normalize_scope( (string) $request->get_param( 'scope' ) );
+
+		if ( ! $order_id || empty( $email ) ) {
+			return new WP_Error(
+				'invalid_input',
+				__( 'Order number and billing email are required.', 'kintlora-for-woocommerce' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$order = wc_get_order( $order_id );
+		if ( $order instanceof WC_Order && strtolower( (string) $order->get_billing_email() ) === strtolower( $email ) ) {
+			Kintlora_Security::send_order_verification_code( $order, $scope );
+		}
+
+		return rest_ensure_response(
+			array(
+				'sent'    => true,
+				'message' => __( 'If a matching order was found for that email address, a 6-digit verification code has been sent to your billing email. Please enter it below to continue.', 'kintlora-for-woocommerce' ),
 			)
 		);
 	}
@@ -66,15 +114,10 @@ class Kintlora_REST_API {
 	}
 
 	/**
-	 * Step 1: Verify order + billing email and return WISMO order status, shipment tracking,
-	 * existing return status, and selectable line items for partial or full return.
+	 * Step 1: Return WISMO order status, shipment tracking, existing return status,
+	 * and selectable line items after cryptographic ownership verification in permission_callback.
 	 */
 	public static function lookup_order( WP_REST_Request $request ) {
-		$guard = Kintlora_Security::guard_public_request( $request, 'portal_lookup', 15, 60, true );
-		if ( is_wp_error( $guard ) ) {
-			return $guard;
-		}
-
 		$order_id = absint( $request->get_param( 'order_id' ) );
 		$email    = sanitize_email( (string) $request->get_param( 'email' ) );
 
@@ -197,6 +240,7 @@ class Kintlora_REST_API {
 				'restocking_fee_type'      => sanitize_key( (string) get_option( 'kintlora_restocking_fee_type', 'none' ) ),
 				'restocking_fee_value'     => max( 0.0, (float) get_option( 'kintlora_restocking_fee_value', 0 ) ),
 				'items'                    => $items,
+				'access_token'             => Kintlora_Security::get_issued_session_token( $request ),
 			)
 		);
 	}
@@ -205,11 +249,6 @@ class Kintlora_REST_API {
 	 * Step 2: Submit a full or item-level return request, run guardrails / cloud evaluation, and optionally offer instant credit.
 	 */
 	public static function submit_return( WP_REST_Request $request ) {
-		$guard = Kintlora_Security::guard_public_request( $request, 'portal_submit', 10, 60, false );
-		if ( is_wp_error( $guard ) ) {
-			return $guard;
-		}
-
 		$order_id      = absint( $request->get_param( 'order_id' ) );
 		$email         = sanitize_email( (string) $request->get_param( 'email' ) );
 		$reason        = sanitize_text_field( (string) $request->get_param( 'reason' ) );
@@ -223,6 +262,10 @@ class Kintlora_REST_API {
 		$order = wc_get_order( $order_id );
 		if ( ! $order || strtolower( (string) $order->get_billing_email() ) !== strtolower( $email ) ) {
 			return new WP_Error( 'order_not_found', __( 'Order not found for this email address.', 'kintlora-for-woocommerce' ), array( 'status' => 404 ) );
+		}
+
+		if ( in_array( (string) $order->get_status(), array( 'refunded', 'cancelled', 'failed' ), true ) ) {
+			return new WP_Error( 'order_ineligible', __( 'This order is not eligible for a new return request.', 'kintlora-for-woocommerce' ), array( 'status' => 422 ) );
 		}
 
 		$window_days = (int) get_option( 'kintlora_return_window_days', 30 );
@@ -294,15 +337,28 @@ class Kintlora_REST_API {
 			}
 			$return_amount = round( $return_amount, 2 );
 		} else {
-			$return_amount = round( (float) $order->get_total(), 2 );
 			foreach ( $order_items as $item_id => $wc_item ) {
-				$selected_items[] = array(
+				$max_qty       = max( 1, (int) $wc_item->get_quantity() );
+				$refunded_qty  = abs( (int) $order->get_qty_refunded_for_item( $item_id ) );
+				$available_qty = max( 0, $max_qty - $refunded_qty );
+				if ( $available_qty <= 0 ) {
+					continue;
+				}
+				$line_total  = (float) $wc_item->get_total() + (float) $wc_item->get_total_tax();
+				$item_amount = round( ( $line_total / $max_qty ) * $available_qty, 2 );
+
+				$return_amount    += $item_amount;
+				$selected_items[]  = array(
 					'item_id' => (int) $item_id,
 					'name'    => $wc_item->get_name(),
-					'qty'     => max( 1, (int) $wc_item->get_quantity() ),
-					'amount'  => round( (float) $wc_item->get_total() + (float) $wc_item->get_total_tax(), 2 ),
+					'qty'     => $available_qty,
+					'amount'  => $item_amount,
 				);
 			}
+			if ( empty( $selected_items ) ) {
+				return new WP_Error( 'no_items_selected', __( 'This order has no remaining returnable items.', 'kintlora-for-woocommerce' ), array( 'status' => 422 ) );
+			}
+			$return_amount = round( $return_amount, 2 );
 		}
 
 		$eval = Kintlora_Cloud_Bridge::evaluate_return(
@@ -338,6 +394,9 @@ class Kintlora_REST_API {
 
 		$return_id = (int) $wpdb->insert_id;
 
+		// Revoke one-time session token once return request is recorded.
+		Kintlora_Security::revoke_request_session_token( $request );
+
 		$summary_parts = array();
 		foreach ( $selected_items as $si ) {
 			$summary_parts[] = $si['name'] . ' x' . $si['qty'];
@@ -359,11 +418,13 @@ class Kintlora_REST_API {
 
 			// Cap instant credit strictly at local bonus ceiling for safety.
 			$max_allowed_credit = round( $return_amount * ( 1 + $bonus_pct / 100 ), 2 );
-			if ( 'local' === $eval_mode ) {
-				$credit_amount = $max_allowed_credit;
-			}
+			$credit_amount      = ( 'local' === $eval_mode ) ? $max_allowed_credit : min( $credit_amount, $max_allowed_credit );
 
-			$accept_token = wp_generate_password( 32, false, false );
+			try {
+				$accept_token = bin2hex( random_bytes( 32 ) );
+			} catch ( \Throwable $e ) {
+				$accept_token = wp_generate_password( 48, false, false );
+			}
 			set_transient(
 				'kintlora_offer_' . $return_id,
 				array(
@@ -397,13 +458,9 @@ class Kintlora_REST_API {
 
 	/**
 	 * Step 3: Buyer clicks "Accept Store Credit" in the self-service portal to mint their instant coupon.
+	 * Cryptographic accept_token verification is enforced in permission_check_credit_offer().
 	 */
 	public static function accept_instant_credit( WP_REST_Request $request ) {
-		$guard = Kintlora_Security::guard_public_request( $request, 'portal_credit', 10, 60, false );
-		if ( is_wp_error( $guard ) ) {
-			return $guard;
-		}
-
 		$return_id    = absint( $request->get_param( 'return_id' ) );
 		$email        = sanitize_email( (string) $request->get_param( 'email' ) );
 		$accept_token = sanitize_text_field( (string) $request->get_param( 'accept_token' ) );
@@ -414,12 +471,14 @@ class Kintlora_REST_API {
 
 		$transient_key = 'kintlora_offer_' . $return_id;
 		$offer         = get_transient( $transient_key );
-		if ( ! is_array( $offer ) || empty( $offer['token_hash'] ) || empty( $offer['email'] ) ) {
-			return new WP_Error( 'offer_expired', __( 'This instant store credit offer has expired or was already used.', 'kintlora-for-woocommerce' ), array( 'status' => 410 ) );
-		}
-
-		if ( strtolower( $email ) !== (string) $offer['email'] || ! hash_equals( (string) $offer['token_hash'], hash( 'sha256', $accept_token ) ) ) {
-			return new WP_Error( 'invalid_token', __( 'Unauthorized store credit request.', 'kintlora-for-woocommerce' ), array( 'status' => 403 ) );
+		if (
+			! is_array( $offer )
+			|| empty( $offer['token_hash'] )
+			|| empty( $offer['email'] )
+			|| strtolower( $email ) !== (string) $offer['email']
+			|| ! hash_equals( (string) $offer['token_hash'], hash( 'sha256', $accept_token ) )
+		) {
+			return new WP_Error( 'invalid_token', __( 'This instant store credit offer is invalid, expired, or was already used.', 'kintlora-for-woocommerce' ), array( 'status' => 403 ) );
 		}
 
 		// Delete transient immediately to guarantee single-use.

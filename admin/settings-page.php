@@ -109,7 +109,7 @@ class Kintlora_Admin_Settings {
 			</div>
 
 			<?php if ( is_array( $test_notice ) && ! empty( $test_notice['message'] ) ) : ?>
-				<div class="notice <?php echo ! empty( $test_notice['ok'] ) ? 'notice-success' : 'notice-error'; ?> is-dismissible">
+				<div class="notice <?php echo esc_attr( ! empty( $test_notice['ok'] ) ? 'notice-success' : 'notice-error' ); ?> is-dismissible">
 					<p><?php echo esc_html( $test_notice['message'] ); ?></p>
 				</div>
 			<?php endif; ?>
@@ -262,8 +262,8 @@ class Kintlora_Admin_Settings {
 				</table>
 
 				<hr style="margin:24px 0;">
-				<h2><?php echo esc_html__( 'Anti-Bot & Public Portal Protection', 'kintlora-for-woocommerce' ); ?></h2>
-				<p><?php echo esc_html__( 'Built-in IP rate limiting (15 lookups/min) and invisible honeypot traps are always active locally with zero external calls. Optionally enable Cloudflare Turnstile below for high-traffic stores.', 'kintlora-for-woocommerce' ); ?></p>
+				<h2><?php echo esc_html__( 'Order Verification & Anti-Bot Protection', 'kintlora-for-woocommerce' ); ?></h2>
+				<p><?php echo esc_html__( 'All order lookups, returns, and EU withdrawals require cryptographic ownership proof (logged-in customer account, WooCommerce order key link, or a single-use 6-digit email verification code) plus built-in IP rate limiting and invisible honeypot traps. Optionally enable Cloudflare Turnstile below for high-traffic stores.', 'kintlora-for-woocommerce' ); ?></p>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="kintlora_turnstile_site_key"><?php echo esc_html__( 'Cloudflare Turnstile Site Key (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>

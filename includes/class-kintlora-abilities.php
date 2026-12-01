@@ -258,32 +258,74 @@ class Kintlora_Abilities {
 			$status = '';
 		}
 
-		$where_clauses = array();
-		$params        = array( $table );
-
-		if ( '' !== $status ) {
-			$where_clauses[] = 'status = %s';
-			$params[]        = $status;
-		}
-		if ( 'eu_withdrawal' === $type ) {
-			$where_clauses[] = 'reason = %s';
-			$params[]        = 'eu_statutory_withdrawal';
+		if ( '' !== $status && 'eu_withdrawal' === $type ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT id, order_id, customer_email, reason, return_amount, status, resolution_type, refund_id, created_at FROM %i WHERE status = %s AND reason = %s ORDER BY created_at DESC LIMIT %d',
+					$table,
+					$status,
+					'eu_statutory_withdrawal',
+					$limit
+				),
+				ARRAY_A
+			);
+		} elseif ( '' !== $status && 'return' === $type ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT id, order_id, customer_email, reason, return_amount, status, resolution_type, refund_id, created_at FROM %i WHERE status = %s AND reason != %s ORDER BY created_at DESC LIMIT %d',
+					$table,
+					$status,
+					'eu_statutory_withdrawal',
+					$limit
+				),
+				ARRAY_A
+			);
+		} elseif ( '' !== $status ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT id, order_id, customer_email, reason, return_amount, status, resolution_type, refund_id, created_at FROM %i WHERE status = %s ORDER BY created_at DESC LIMIT %d',
+					$table,
+					$status,
+					$limit
+				),
+				ARRAY_A
+			);
+		} elseif ( 'eu_withdrawal' === $type ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT id, order_id, customer_email, reason, return_amount, status, resolution_type, refund_id, created_at FROM %i WHERE reason = %s ORDER BY created_at DESC LIMIT %d',
+					$table,
+					'eu_statutory_withdrawal',
+					$limit
+				),
+				ARRAY_A
+			);
 		} elseif ( 'return' === $type ) {
-			$where_clauses[] = 'reason != %s';
-			$params[]        = 'eu_statutory_withdrawal';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT id, order_id, customer_email, reason, return_amount, status, resolution_type, refund_id, created_at FROM %i WHERE reason != %s ORDER BY created_at DESC LIMIT %d',
+					$table,
+					'eu_statutory_withdrawal',
+					$limit
+				),
+				ARRAY_A
+			);
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT id, order_id, customer_email, reason, return_amount, status, resolution_type, refund_id, created_at FROM %i ORDER BY created_at DESC LIMIT %d',
+					$table,
+					$limit
+				),
+				ARRAY_A
+			);
 		}
-
-		$where_sql = ! empty( $where_clauses ) ? 'WHERE ' . implode( ' AND ', $where_clauses ) : '';
-		$params[]  = $limit;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT id, order_id, customer_email, reason, return_amount, status, resolution_type, refund_id, created_at FROM %i {$where_sql} ORDER BY created_at DESC LIMIT %d",
-				...$params
-			),
-			ARRAY_A
-		);
 
 		$items = array();
 		if ( is_array( $rows ) ) {

@@ -1,11 +1,40 @@
 (function () {
 	'use strict';
 
+	function stripOrderKeyFromUrl() {
+		if (!window.history || typeof window.history.replaceState !== 'function' || typeof window.URLSearchParams !== 'function') {
+			return;
+		}
+		try {
+			var params = new window.URLSearchParams(window.location.search);
+			if (!params.has('kintlora_key')) {
+				return;
+			}
+			params.delete('kintlora_key');
+			var query = params.toString();
+			var nextUrl = window.location.pathname + (query ? '?' + query : '') + window.location.hash;
+			window.history.replaceState({}, document.title, nextUrl);
+		} catch (err) {
+			// Ignore history API restrictions.
+		}
+	}
+
+	function buildHeaders(wpNonce, accessToken) {
+		var headers = { 'Content-Type': 'application/json' };
+		if (wpNonce) {
+			headers['X-WP-Nonce'] = wpNonce;
+		}
+		if (accessToken) {
+			headers['X-Kintlora-Token'] = accessToken;
+		}
+		return headers;
+	}
+
 	function getHoneypotValue(formEl) {
 		if (!formEl) {
 			return '';
 		}
-		var hp = formEl.querySelector('input[name="kl_website"]');
+		var hp = formEl.querySelector('input[name="kintlora_website"]');
 		return hp ? String(hp.value || '') : '';
 	}
 
@@ -36,10 +65,26 @@
 			return;
 		}
 
+		var verifyUrl = root.getAttribute('data-verify-endpoint');
 		var lookupUrl = root.getAttribute('data-lookup-endpoint');
 		var submitUrl = root.getAttribute('data-submit-endpoint');
 		var acceptUrl = root.getAttribute('data-accept-endpoint');
+		var wpNonce = root.getAttribute('data-wp-nonce') || '';
+		var isLoggedIn = root.getAttribute('data-logged-in') === '1';
+		var orderKey = root.getAttribute('data-order-key') || '';
+		var initialOrderVal = lookupForm.order_id ? String(lookupForm.order_id.value || '') : '';
+
+		var labelSend = root.getAttribute('data-label-send') || 'Send Verification Code';
+		var labelVerify = root.getAttribute('data-label-verify') || 'Verify Code & Continue';
+		var labelLookup = root.getAttribute('data-label-lookup') || 'Track Order / Start Return';
+
 		var feedback = document.getElementById('kl-feedback');
+		var lookupSubmitBtn = document.getElementById('kl-lookup-submit');
+		var otpWrap = document.getElementById('kl-portal-otp-wrap');
+		var codeInput = document.getElementById('kl-portal-code');
+		var resendBtn = document.getElementById('kl-portal-resend-btn');
+		var keyHint = document.getElementById('kl-portal-key-hint');
+
 		var itemsList = document.getElementById('kl-items-list');
 		var selectedTotalEl = document.getElementById('kl-selected-total');
 		var orderSummaryEl = document.getElementById('kl-order-summary');
@@ -63,6 +108,38 @@
 		var currentOrder = null;
 		var currentEmail = '';
 		var activeOffer = null;
+		var accessToken = '';
+		var otpRequested = false;
+		var forceOtpMode = false;
+
+		function canTryDirectAuth() {
+			return (isLoggedIn && !forceOtpMode) || Boolean(orderKey);
+		}
+
+		function syncSubmitLabel() {
+			if (!lookupSubmitBtn) {
+				return;
+			}
+			if (otpRequested) {
+				lookupSubmitBtn.textContent = labelVerify;
+			} else if (canTryDirectAuth()) {
+				lookupSubmitBtn.textContent = labelLookup;
+			} else {
+				lookupSubmitBtn.textContent = labelSend;
+			}
+		}
+
+		function clearOtpState() {
+			otpRequested = false;
+			if (otpWrap) {
+				otpWrap.style.display = 'none';
+			}
+			if (codeInput) {
+				codeInput.value = '';
+				codeInput.required = false;
+			}
+			syncSubmitLabel();
+		}
 
 		function resetToLookup() {
 			orderPanel.style.display = 'none';
@@ -72,7 +149,86 @@
 			offerBox.style.display = 'none';
 			couponBox.style.display = 'none';
 			lookupForm.style.display = 'block';
+			accessToken = '';
+			forceOtpMode = false;
+			clearOtpState();
+			resetTurnstileIfAvailable();
 			feedback.textContent = '';
+		}
+
+		if (lookupForm.order_id) {
+			lookupForm.order_id.addEventListener('input', function () {
+				if (orderKey && String(lookupForm.order_id.value || '') !== initialOrderVal) {
+					orderKey = '';
+					if (keyHint) {
+						keyHint.style.display = 'none';
+					}
+				}
+				forceOtpMode = false;
+				clearOtpState();
+			});
+		}
+
+		if (lookupForm.email) {
+			lookupForm.email.addEventListener('input', function () {
+				forceOtpMode = false;
+				clearOtpState();
+			});
+		}
+
+		function sendVerificationCode() {
+			if (!verifyUrl) {
+				return;
+			}
+			currentEmail = lookupForm.email.value;
+			feedback.textContent = root.getAttribute('data-sending-code') || 'Sending 6-digit verification code...';
+
+			fetch(verifyUrl, {
+				method: 'POST',
+				headers: buildHeaders(wpNonce, ''),
+				body: JSON.stringify({
+					order_id: lookupForm.order_id.value,
+					email: currentEmail,
+					scope: 'portal',
+					kintlora_website: getHoneypotValue(lookupForm),
+					turnstile_token: getTurnstileToken(lookupForm)
+				})
+			})
+				.then(function (r) {
+					return r.json().then(function (d) {
+						return { ok: r.ok, data: d };
+					});
+				})
+				.then(function (res) {
+					resetTurnstileIfAvailable();
+					if (!res.ok) {
+						feedback.textContent = (res.data && res.data.message) || 'Unable to send verification code right now.';
+						return;
+					}
+					otpRequested = true;
+					if (otpWrap) {
+						otpWrap.style.display = 'block';
+					}
+					if (codeInput) {
+						codeInput.required = true;
+						codeInput.focus();
+					}
+					syncSubmitLabel();
+					feedback.textContent = (res.data && res.data.message) || 'Verification code sent to your billing email.';
+				})
+				.catch(function () {
+					feedback.textContent = root.getAttribute('data-error') || 'Unable to process request right now.';
+				});
+		}
+
+		if (resendBtn) {
+			resendBtn.addEventListener('click', function () {
+				resendBtn.disabled = true;
+				sendVerificationCode();
+				window.setTimeout(function () {
+					resendBtn.disabled = false;
+				}, 5000);
+			});
 		}
 
 		function updateSelectedTotal() {
@@ -241,19 +397,37 @@
 
 		lookupForm.addEventListener('submit', function (e) {
 			e.preventDefault();
-			feedback.textContent = root.getAttribute('data-looking-up') || 'Looking up your order...';
 			offerBox.style.display = 'none';
 			couponBox.style.display = 'none';
 
+			// Step 1A for unauthenticated guests without an order_key: send 6-digit email OTP first.
+			if (!otpRequested && !canTryDirectAuth()) {
+				sendVerificationCode();
+				return;
+			}
+
+			var verificationCode = '';
+			if (otpRequested && codeInput) {
+				verificationCode = String(codeInput.value || '').replace(/\D+/g, '');
+				if (verificationCode.length !== 6) {
+					feedback.textContent = 'Please enter the 6-digit verification code sent to your billing email.';
+					codeInput.focus();
+					return;
+				}
+			}
+
+			feedback.textContent = root.getAttribute('data-looking-up') || 'Looking up your order...';
 			currentEmail = lookupForm.email.value;
 
 			fetch(lookupUrl, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+				headers: buildHeaders(wpNonce, ''),
 				body: JSON.stringify({
 					order_id: lookupForm.order_id.value,
 					email: currentEmail,
-					kl_website: getHoneypotValue(lookupForm),
+					order_key: orderKey,
+					verification_code: verificationCode,
+					kintlora_website: getHoneypotValue(lookupForm),
 					turnstile_token: getTurnstileToken(lookupForm)
 				})
 			})
@@ -264,11 +438,26 @@
 				})
 				.then(function (res) {
 					if (!res.ok) {
-						resetTurnstileIfAvailable();
-						feedback.textContent = (res.data && res.data.message) || 'Order not found.';
+						var errCode = res.data && res.data.code ? String(res.data.code) : '';
+						if (errCode === 'kintlora_verification_required' || errCode === 'kintlora_invalid_credentials') {
+							orderKey = '';
+							if (keyHint) {
+								keyHint.style.display = 'none';
+							}
+							forceOtpMode = true;
+							clearOtpState();
+							resetTurnstileIfAvailable();
+							feedback.textContent = ((res.data && res.data.message) || 'Email verification is required.') + ' Click "' + labelSend + '" to continue.';
+							return;
+						}
+						if (!otpRequested) {
+							resetTurnstileIfAvailable();
+						}
+						feedback.textContent = (res.data && res.data.message) || 'Order could not be verified.';
 						return;
 					}
 					currentOrder = res.data;
+					accessToken = (res.data && res.data.access_token) || '';
 					feedback.textContent = '';
 					renderWismo(currentOrder);
 					lookupForm.style.display = 'none';
@@ -323,14 +512,16 @@
 
 			fetch(submitUrl, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+				headers: buildHeaders(wpNonce, accessToken),
 				body: JSON.stringify({
 					order_id: currentOrder.order_id,
 					email: currentEmail,
+					order_key: orderKey,
+					access_token: accessToken,
 					reason: returnForm.reason.value,
 					note: returnForm.note.value,
 					items: selectedItems,
-					kl_website: getHoneypotValue(returnForm)
+					kintlora_website: getHoneypotValue(returnForm)
 				})
 			})
 				.then(function (r) {
@@ -369,7 +560,7 @@
 
 				fetch(acceptUrl, {
 					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
+					headers: buildHeaders(wpNonce, ''),
 					body: JSON.stringify({
 						return_id: activeOffer.return_id,
 						email: currentEmail,
@@ -424,11 +615,143 @@
 			return;
 		}
 
+		var verifyUrl = root.getAttribute('data-verify-endpoint');
 		var lookupUrl = root.getAttribute('data-lookup-endpoint');
 		var submitUrl = root.getAttribute('data-submit-endpoint');
+		var wpNonce = root.getAttribute('data-wp-nonce') || '';
+		var isLoggedIn = root.getAttribute('data-logged-in') === '1';
+		var orderKey = root.getAttribute('data-order-key') || '';
+		var initialOrderVal = lookupForm.order_id ? String(lookupForm.order_id.value || '') : '';
+
+		var labelSend = root.getAttribute('data-label-send') || 'Send Verification Code';
+		var labelVerify = root.getAttribute('data-label-verify') || 'Verify Code & Continue';
+		var labelContinue = root.getAttribute('data-label-continue') || 'Continue to Withdrawal Summary';
+
+		var lookupSubmitBtn = document.getElementById('kl-eu-lookup-submit');
+		var otpWrap = document.getElementById('kl-eu-otp-wrap');
+		var codeInput = document.getElementById('kl-eu-code');
+		var resendBtn = document.getElementById('kl-eu-resend-btn');
+		var keyHint = document.getElementById('kl-eu-key-hint');
+
 		var currentOrder = null;
 		var currentCustomerName = '';
 		var currentEmail = '';
+		var accessToken = '';
+		var otpRequested = false;
+		var forceOtpMode = false;
+
+		function canTryDirectAuth() {
+			return (isLoggedIn && !forceOtpMode) || Boolean(orderKey);
+		}
+
+		function syncSubmitLabel() {
+			if (!lookupSubmitBtn) {
+				return;
+			}
+			if (otpRequested) {
+				lookupSubmitBtn.textContent = labelVerify;
+			} else if (canTryDirectAuth()) {
+				lookupSubmitBtn.textContent = labelContinue;
+			} else {
+				lookupSubmitBtn.textContent = labelSend;
+			}
+		}
+
+		function clearOtpState() {
+			otpRequested = false;
+			if (otpWrap) {
+				otpWrap.style.display = 'none';
+			}
+			if (codeInput) {
+				codeInput.value = '';
+				codeInput.required = false;
+			}
+			syncSubmitLabel();
+		}
+
+		if (lookupForm.order_id) {
+			lookupForm.order_id.addEventListener('input', function () {
+				if (orderKey && String(lookupForm.order_id.value || '') !== initialOrderVal) {
+					orderKey = '';
+					if (keyHint) {
+						keyHint.style.display = 'none';
+					}
+				}
+				forceOtpMode = false;
+				clearOtpState();
+			});
+		}
+
+		if (lookupForm.email) {
+			lookupForm.email.addEventListener('input', function () {
+				forceOtpMode = false;
+				clearOtpState();
+			});
+		}
+
+		function sendVerificationCode() {
+			if (!verifyUrl) {
+				return;
+			}
+			currentCustomerName = lookupForm.customer_name.value;
+			currentEmail = lookupForm.email.value;
+			if (msg) {
+				msg.textContent = root.getAttribute('data-sending-code') || 'Sending 6-digit verification code...';
+			}
+
+			fetch(verifyUrl, {
+				method: 'POST',
+				headers: buildHeaders(wpNonce, ''),
+				body: JSON.stringify({
+					order_id: lookupForm.order_id.value,
+					email: currentEmail,
+					scope: 'eu_withdrawal',
+					kintlora_website: getHoneypotValue(lookupForm),
+					turnstile_token: getTurnstileToken(lookupForm)
+				})
+			})
+				.then(function (r) {
+					return r.json().then(function (d) {
+						return { ok: r.ok, data: d };
+					});
+				})
+				.then(function (res) {
+					resetTurnstileIfAvailable();
+					if (!res.ok) {
+						if (msg) {
+							msg.textContent = (res.data && res.data.message) || 'Unable to send verification code right now.';
+						}
+						return;
+					}
+					otpRequested = true;
+					if (otpWrap) {
+						otpWrap.style.display = 'block';
+					}
+					if (codeInput) {
+						codeInput.required = true;
+						codeInput.focus();
+					}
+					syncSubmitLabel();
+					if (msg) {
+						msg.textContent = (res.data && res.data.message) || 'Verification code sent to your billing email.';
+					}
+				})
+				.catch(function () {
+					if (msg) {
+						msg.textContent = root.getAttribute('data-error') || 'Unable to submit right now. Please try again.';
+					}
+				});
+		}
+
+		if (resendBtn) {
+			resendBtn.addEventListener('click', function () {
+				resendBtn.disabled = true;
+				sendVerificationCode();
+				window.setTimeout(function () {
+					resendBtn.disabled = false;
+				}, 5000);
+			});
+		}
 
 		function updateEuTotal() {
 			if (!currentOrder || !selectedTotalEl) {
@@ -517,6 +840,10 @@
 			backBtn.addEventListener('click', function () {
 				confirmForm.style.display = 'none';
 				lookupForm.style.display = 'block';
+				accessToken = '';
+				forceOtpMode = false;
+				clearOtpState();
+				resetTurnstileIfAvailable();
 				if (msg) {
 					msg.textContent = '';
 				}
@@ -525,11 +852,30 @@
 
 		lookupForm.addEventListener('submit', function (e) {
 			e.preventDefault();
-			if (msg) {
-				msg.textContent = root.getAttribute('data-looking-up') || 'Checking order eligibility...';
-			}
 			if (receiptBox) {
 				receiptBox.style.display = 'none';
+			}
+
+			// Step 2A-1 for unauthenticated guests without an order_key: send 6-digit email OTP first.
+			if (!otpRequested && !canTryDirectAuth()) {
+				sendVerificationCode();
+				return;
+			}
+
+			var verificationCode = '';
+			if (otpRequested && codeInput) {
+				verificationCode = String(codeInput.value || '').replace(/\D+/g, '');
+				if (verificationCode.length !== 6) {
+					if (msg) {
+						msg.textContent = 'Please enter the 6-digit verification code sent to your billing email.';
+					}
+					codeInput.focus();
+					return;
+				}
+			}
+
+			if (msg) {
+				msg.textContent = root.getAttribute('data-looking-up') || 'Verifying order eligibility...';
 			}
 
 			currentCustomerName = lookupForm.customer_name.value;
@@ -537,12 +883,14 @@
 
 			fetch(lookupUrl, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+				headers: buildHeaders(wpNonce, ''),
 				body: JSON.stringify({
 					customer_name: currentCustomerName,
 					order_id: lookupForm.order_id.value,
 					email: currentEmail,
-					kl_website: getHoneypotValue(lookupForm),
+					order_key: orderKey,
+					verification_code: verificationCode,
+					kintlora_website: getHoneypotValue(lookupForm),
 					turnstile_token: getTurnstileToken(lookupForm)
 				})
 			})
@@ -553,13 +901,30 @@
 				})
 				.then(function (res) {
 					if (!res.ok) {
-						resetTurnstileIfAvailable();
+						var errCode = res.data && res.data.code ? String(res.data.code) : '';
+						if (errCode === 'kintlora_verification_required' || errCode === 'kintlora_invalid_credentials') {
+							orderKey = '';
+							if (keyHint) {
+								keyHint.style.display = 'none';
+							}
+							forceOtpMode = true;
+							clearOtpState();
+							resetTurnstileIfAvailable();
+							if (msg) {
+								msg.textContent = ((res.data && res.data.message) || 'Email verification is required.') + ' Click "' + labelSend + '" to continue.';
+							}
+							return;
+						}
+						if (!otpRequested) {
+							resetTurnstileIfAvailable();
+						}
 						if (msg) {
 							msg.textContent = (res.data && res.data.message) || 'Order could not be verified.';
 						}
 						return;
 					}
 					currentOrder = res.data;
+					accessToken = (res.data && res.data.access_token) || '';
 					if (msg) {
 						msg.textContent = '';
 					}
@@ -608,14 +973,16 @@
 
 			fetch(submitUrl, {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
+				headers: buildHeaders(wpNonce, accessToken),
 				body: JSON.stringify({
 					customer_name: currentCustomerName,
 					order_id: currentOrder.order_id,
 					email: currentEmail,
+					order_key: orderKey,
+					access_token: accessToken,
 					items: selectedItems,
 					confirmed: true,
-					kl_website: getHoneypotValue(confirmForm)
+					kintlora_website: getHoneypotValue(confirmForm)
 				})
 			})
 				.then(function (r) {
@@ -653,10 +1020,12 @@
 
 	if (document.readyState === 'loading') {
 		document.addEventListener('DOMContentLoaded', function () {
+			stripOrderKeyFromUrl();
 			initPortalForm();
 			initEuWithdrawalForm();
 		});
 	} else {
+		stripOrderKeyFromUrl();
 		initPortalForm();
 		initEuWithdrawalForm();
 	}
