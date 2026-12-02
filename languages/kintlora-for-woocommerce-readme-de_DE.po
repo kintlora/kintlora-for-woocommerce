@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - Kintlora for WooCommerce - Stable Readme (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-12-02 08:15+0000\n"
+"PO-Revision-Date: 2026-12-02 16:05+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -22,6 +22,10 @@ msgstr "Open-Source-Retourenportal, WISMO-Tracking, EU-2023/2673-Widerruf &amp; 
 #, gp-priority: high
 msgid "Kintlora for WooCommerce"
 msgstr "Kintlora for WooCommerce"
+
+#. Found in description list item.
+msgid "<strong>Full EU Directive 2023/2673 (Article 11a / § 356a BGB) Withdrawal Button (<code>[kintlora_eu_withdrawal]</code>)</strong>: Auto-creates a dedicated withdrawal page on activation, adds prominent entry points in the storefront footer bar, customer order emails, and My Account / Thank-You pages, includes a built-in Technical Readiness Check card (with one-click page creation/repair) and UTC 14-day reference refund clock badges (Art. 13(3) / § 357 Abs. 4 BGB retention-right aware), supports guest no-login partial-item withdrawals, customizable localized statutory button labels (EN / DE / FR / IT / ES / NL), Article 16 exemptions, SHA-256 audit hashes, durable-medium confirmation emails, and <strong>one-click printable / Save-as-PDF Audit Receipts</strong> (with coupon code and refund settlement breakdown)."
+msgstr "<strong>Vollständiger Widerrufsbutton nach EU-Richtlinie 2023/2673 (Art. 11a / § 356a BGB) (<code>[kintlora_eu_withdrawal]</code>)</strong>: Erstellt bei Aktivierung automatisch eine eigene Widerrufsseite, fügt gut sichtbare Einstiege im Shop-Footer, in Bestell-E-Mails sowie unter Mein Konto und auf der Dankeseite hinzu, enthält eine integrierte technische Bereitschaftsprüfung (mit 1-Klick-Seitenerstellung/-reparatur) sowie UTC-14-Tage-Referenzfrist-Badges für Erstattungen (unter Berücksichtigung des Zurückbehaltungsrechts nach Art. 13 Abs. 3 / § 357 Abs. 4 BGB), unterstützt Gast-Teilwiderrufe ohne Login, anpassbare gesetzliche Beschriftungen (EN / DE / FR / IT / ES / NL), Ausnahmen nach Art. 16, SHA-256-Audit-Hashes, Bestätigungs-E-Mails auf dauerhaftem Datenträger und <strong>druckbare / als PDF speicherbare Audit-Belege mit einem Klick</strong> (inkl. Gutscheincode und Aufschlüsselung der Erstattungsabrechnung)."
 
 #. Found in faq paragraph.
 msgid "Yes. Kintlora declares compatibility with WooCommerce High-Performance Order Storage (<code>custom_order_tables</code>) and uses <code>wc_get_order()</code> and <code>WC_Order</code> CRUD throughout."
@@ -84,8 +88,8 @@ msgid "On the upcoming roadmap at https://kintlora.com/products/woocommerce-retu
 msgstr "Auf der kommenden Roadmap unter https://kintlora.com/de/products/woocommerce-returns#roadmap:"
 
 #. Found in description paragraph.
-msgid "Included in v0.2.4:"
-msgstr "Enthalten in v0.2.4:"
+msgid "Included in v0.2.5:"
+msgstr "Enthalten in v0.2.5:"
 
 #. Found in description paragraph.
 msgid "Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees and zero plugin bloat (no Action Scheduler cron spam). Turn cash refunds into 110% store credit to keep both order revenue and non-refundable Stripe/PayPal processing fees."
@@ -140,10 +144,6 @@ msgid "<strong>Built-In Anti-Bot Protection &amp; Return Insights</strong>: Alwa
 msgstr "<strong>Integrierter Bot-Schutz &amp; Retouren-Insights</strong>: Immer aktives lokales IP-Rate-Limiting und unsichtbare Honeypot-Felder auf allen öffentlichen Endpunkten, optionale Cloudflare-Turnstile-Prüfung sowie schlanke Dashboard-Auswertungen der häufigsten Retourengründe und meistretournierten Artikel."
 
 #. Found in description list item.
-msgid "<strong>Full EU Directive 2023/2673 (Article 11a / § 356a BGB) Withdrawal Button (<code>[kintlora_eu_withdrawal]</code>)</strong>: Auto-creates a dedicated withdrawal page on activation, adds prominent entry points in the storefront footer bar, customer order emails, and My Account / Thank-You pages, supports guest no-login partial-item withdrawals, customizable localized statutory button labels (EN / DE / FR / IT / ES / NL), Article 16 exemptions, SHA-256 audit hashes, durable-medium confirmation emails, and <strong>one-click printable / Save-as-PDF Audit Receipts</strong>."
-msgstr "<strong>Vollständiger Widerrufsbutton nach EU-Richtlinie 2023/2673 (Art. 11a / § 356a BGB) (<code>[kintlora_eu_withdrawal]</code>)</strong>: Erstellt bei Aktivierung automatisch eine eigene Widerrufsseite, fügt gut sichtbare Einstiege im Shop-Footer, in Bestell-E-Mails sowie unter Mein Konto und auf der Dankeseite hinzu, unterstützt Gast-Teilwiderrufe ohne Login, anpassbare gesetzliche Beschriftungen (EN / DE / FR / IT / ES / NL), Ausnahmen nach Art. 16, SHA-256-Audit-Hashes, Bestätigungs-E-Mails auf dauerhaftem Datenträger und <strong>druckbare / als PDF speicherbare Audit-Belege mit einem Klick</strong>."
-
-#. Found in description list item.
 msgid "<strong>Native WooCommerce Refund &amp; Restock (<code>wc_create_refund()</code>) — WooCommerce 11.3 Hardened</strong>: Process full or partial native WooCommerce refunds directly from <strong>WooCommerce -&gt; Kintlora Returns</strong>, with strict per-line remaining refundable amount clamping for WooCommerce 11.3, automatic inventory restocking, optional full-order EU outbound shipping refund, optional payment-gateway refunds (Stripe, PayPal, etc.), confirmation emails, and WC Refund ID tracking."
 msgstr "<strong>Natives WooCommerce Erstatten &amp; wieder einlagern (<code>wc_create_refund()</code>) — gehärtet für WooCommerce 11.3</strong>: Verarbeite Voll- oder Teilerstattungen direkt unter <strong>WooCommerce -&gt; Kintlora Retouren</strong> mit strikter Begrenzung erstattbarer Positionsbeträge für WooCommerce 11.3, automatischer Bestandseinlagerung, optionaler Hinsendekosten-Erstattung bei EU-Vollwiderruf, optionaler Zahlungsanbieter-Erstattung (Stripe, PayPal usw.), Bestätigungs-E-Mails und WC-Erstattungs-ID-Tracking."
 
@@ -178,6 +178,26 @@ msgstr "Self-Service-Bestellverfolgung (WISMO) und Retourenportal für Gäste ü
 #. Screenshot description.
 msgid "WooCommerce Admin Returns &amp; Retention dashboard with retained cash flow summary, Return Insights (top reasons &amp; most-returned items), one-click 110% Store Credit coupon issuance, native Refund &amp; Restock, printable Audit PDF receipts, Approve/Reject actions, and free CSV export."
 msgstr "WooCommerce-Admin-Dashboard für Retouren &amp; Kundenbindung mit Übersicht zum gesicherten Umsatz, Retouren-Insights (häufigste Gründe &amp; Artikel), 1-Klick-Ausgabe von 110-%-Shop-Guthaben, nativem Erstatten &amp; Einlagern, druckbaren PDF-Audit-Belegen, Genehmigen/Ablehnen und kostenlosem CSV-Export."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added complete German (<code>de_DE</code>) translation files (<code>languages/kintlora-for-woocommerce.pot</code>, <code>.po</code>, and <code>.mo</code>) and declared <code>Domain Path: /languages</code>."
+msgstr "Vollständige deutsche (<code>de_DE</code>) Übersetzungsdateien (<code>languages/kintlora-for-woocommerce.pot</code>, <code>.po</code> und <code>.mo</code>) hinzugefügt und <code>Domain Path: /languages</code> deklariert."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Upgraded the printable <strong>Audit PDF Receipt</strong> and returns table: issuing Store Credit coupons or processing native WooCommerce refunds now persists structured resolution metadata (coupon code, bonus %, items subtotal, EU outbound shipping refunded, restocking fee deducted, net refund, restock &amp; gateway flags) without overwriting existing EU SHA-256 audit hashes, displays the coupon code in the dashboard Status column, and includes an explicit non-VAT-invoice audit disclaimer."
+msgstr "Druckbaren <strong>Audit-PDF-Beleg</strong> und Retouren-Tabelle erweitert: Das Ausstellen von Shop-Guthaben-Gutscheinen und die Verarbeitung nativer WooCommerce-Erstattungen speichern nun strukturierte Abwicklungs-Metadaten (Gutscheincode, Bonus in %, Artikel-Zwischensumme, erstattete EU-Hinsendekosten, abgezogene Rücknahmegebühr, Netto-Erstattung sowie Einlagerungs- &amp; Gateway-Status), ohne bestehende EU-SHA-256-Audit-Hashes zu überschreiben, zeigen den Gutscheincode in der Status-Spalte an und enthalten einen ausdrücklichen Hinweis, dass es sich um keine Umsatzsteuerrechnung handelt."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added an embedded <strong>EU 2023/2673 (§ 356a BGB) Technical Readiness Check</strong> card inside the EU settings section (with a secure POST + nonce one-click <strong>Create / Repair Page</strong> action, neutral disabled state for non-EU stores, and open &gt;14d EU withdrawal counter)."
+msgstr "Eingebettete Karte <strong>EU 2023/2673 (§ 356a BGB) Technische Bereitschaftsprüfung</strong> im EU-Einstellungsbereich hinzugefügt (mit sicherer POST-+Nonce-1-Klick-Aktion <strong>Seite erstellen / reparieren</strong>, neutralem deaktiviertem Zustand für Nicht-EU-Shops und Zähler für offene EU-Widerrufe &gt; 14 Tage)."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added EU Directive 2023/2673 &amp; Art. 13 14-day reference refund clock badges on unresolved EU withdrawal requests in <strong>WooCommerce -&gt; Kintlora Returns</strong> (calculated from UTC <code>declared_at</code> with Art. 13(3) / § 357 Abs. 4 BGB physical-goods retention guidance)."
+msgstr "14-Tage-Referenzfrist-Badges nach EU-Richtlinie 2023/2673 &amp; Art. 13 für offene EU-Widerrufsanfragen unter <strong>WooCommerce -&gt; Kintlora Retouren</strong> hinzugefügt (berechnet ab UTC <code>declared_at</code> inklusive Hinweis zum Zurückbehaltungsrecht bei physischen Waren nach Art. 13 Abs. 3 / § 357 Abs. 4 BGB)."
 
 #. Found in changelog list item.
 #, gp-priority: low
