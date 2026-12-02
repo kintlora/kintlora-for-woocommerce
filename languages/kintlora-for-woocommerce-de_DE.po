@@ -1,0 +1,1287 @@
+# Translation of Plugins - Kintlora for WooCommerce - Stable (latest release) in German
+# This file is distributed under the same license as the Plugins - Kintlora for WooCommerce - Stable (latest release) package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-12-02 08:15+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: de\n"
+"Project-Id-Version: Plugins - Kintlora for WooCommerce - Stable (latest release)\n"
+"Last-Translator: Kintlora <hello@kintlora.com>\n"
+"Language-Team: German <de@li.org>\n"
+
+#: public/shortcode-portal.php:203
+msgid "View our Refund & Returns Policy"
+msgstr "Unsere Rückgabe- und Erstattungsrichtlinie ansehen"
+
+#: public/shortcode-portal.php:193
+msgid "Your Instant Store Credit Code"
+msgstr "Dein sofortiger Shop-Guthaben-Code"
+
+#: public/shortcode-portal.php:187
+msgid "No thanks, wait for standard review"
+msgstr "Nein danke, auf reguläre Prüfung warten"
+
+#: public/shortcode-portal.php:184
+msgid "Accept Instant Store Credit"
+msgstr "Sofortiges Shop-Guthaben annehmen"
+
+#: public/shortcode-portal.php:170
+msgid "Submit Return Request"
+msgstr "Retourenanfrage absenden"
+
+#: public/shortcode-portal.php:165
+msgid "Details (optional)"
+msgstr "Details (optional)"
+
+#: public/shortcode-portal.php:151
+msgid "Need to return an item? Select items below"
+msgstr "Möchtest du einen Artikel zurücksenden? Wähle unten die Artikel aus"
+
+#: public/shortcode-portal.php:144
+msgid "Look Up Another Order"
+msgstr "Andere Bestellung abfragen"
+
+#: public/shortcode-portal.php:133
+msgid "Shipment Tracking"
+msgstr "Sendungsverfolgung"
+
+#: public/shortcode-portal.php:97
+msgid "Verified order link detected — enter your billing email to continue."
+msgstr "Verifizierter Bestelllink erkannt – gib deine Rechnungs-E-Mail-Adresse ein, um fortzufahren."
+
+#: public/shortcode-portal.php:90
+msgid "Logged-in customers can look up their own orders directly. Guest orders are verified with a one-time 6-digit code sent to your billing email."
+msgstr "Angemeldete Kunden können ihre Bestellungen direkt abrufen. Gastbestellungen werden über einen einmaligen 6-stelligen Code an die Rechnungs-E-Mail-Adresse verifiziert."
+
+#: public/shortcode-portal.php:88
+msgid "Track Your Order or Request a Return"
+msgstr "Bestellung verfolgen oder Retoure anfragen"
+
+#: public/shortcode-portal.php:86
+msgid "Unable to process request right now. Please try again."
+msgstr "Die Anfrage kann derzeit nicht verarbeitet werden. Bitte versuche es erneut."
+
+#: public/shortcode-portal.php:82
+msgid "Issuing your instant store credit coupon..."
+msgstr "Dein sofortiger Shop-Guthaben-Gutschein wird ausgestellt …"
+
+#: public/shortcode-portal.php:81
+msgid "Submitting return request..."
+msgstr "Retourenanfrage wird übermittelt …"
+
+#: public/shortcode-portal.php:80
+msgid "Looking up your order & shipment status..."
+msgstr "Bestell- und Sendungsstatus werden abgerufen …"
+
+#: public/shortcode-portal.php:64
+msgid "Track Order / Start Return"
+msgstr "Bestellung verfolgen / Retoure starten"
+
+#: includes/class-kintlora-tracking.php:208
+msgid "Carrier"
+msgstr "Versanddienstleister"
+
+#: includes/class-kintlora-tracking.php:81
+msgid "Shipped Date (Optional)"
+msgstr "Versanddatum (optional)"
+
+#: includes/class-kintlora-tracking.php:77
+msgid "Custom Tracking URL (Optional)"
+msgstr "Eigene Tracking-URL (optional)"
+
+#: includes/class-kintlora-tracking.php:73
+msgid "Tracking Number"
+msgstr "Sendungsnummer"
+
+#: includes/class-kintlora-tracking.php:69
+msgid "Carrier / Provider"
+msgstr "Versanddienstleister / Anbieter"
+
+#: includes/class-kintlora-tracking.php:66
+msgid "Shown to buyers inside [kintlora_portal]. Also auto-reads WooCommerce Shipment Tracking, AST, and AfterShip."
+msgstr "Wird Käufern in [kintlora_portal] angezeigt. Liest außerdem automatisch WooCommerce Shipment Tracking, AST und AfterShip aus."
+
+#: includes/class-kintlora-tracking.php:38
+msgid "Kintlora Shipment Tracking (WISMO)"
+msgstr "Kintlora Sendungsverfolgung (WISMO)"
+
+#: includes/class-kintlora-security.php:579
+msgid "Order verification is required. Please enter the 6-digit verification code sent to your billing email."
+msgstr "Eine Bestellverifizierung ist erforderlich. Bitte gib den 6-stelligen Bestätigungscode ein, der an deine Rechnungs-E-Mail-Adresse gesendet wurde."
+
+#: includes/class-kintlora-security.php:565
+msgid "Invalid or expired verification code. Please check the code and try again."
+msgstr "Ungültiger oder abgelaufener Bestätigungscode. Bitte prüfe den Code und versuche es erneut."
+
+#: includes/class-kintlora-security.php:539
+#: includes/class-kintlora-security.php:554
+msgid "Too many invalid verification attempts. Please request a new code."
+msgstr "Zu viele ungültige Verifizierungsversuche. Bitte fordere einen neuen Code an."
+
+#: includes/class-kintlora-security.php:529
+msgid "Invalid or expired verification code. Please request a new code."
+msgstr "Ungültiger oder abgelaufener Bestätigungscode. Bitte fordere einen neuen Code an."
+
+#: includes/class-kintlora-security.php:516
+msgid "Your verification session has expired. Please request a new verification code."
+msgstr "Deine Verifizierungssitzung ist abgelaufen. Bitte fordere einen neuen Bestätigungscode an."
+
+#: includes/class-kintlora-security.php:503
+msgid "Invalid or expired verification credentials. Please request a verification code sent to your billing email."
+msgstr "Ungültige oder abgelaufene Verifizierungsdaten. Bitte fordere einen Bestätigungscode an deine Rechnungs-E-Mail-Adresse an."
+
+#. translators: 1: request purpose, 2: order ID, 3: 6-digit verification code,
+#. 4: minutes valid, 5: site name
+#: includes/class-kintlora-security.php:324
+msgid ""
+"Hello,\n"
+"\n"
+"Use the following 6-digit verification code to continue your %1$s for Order #%2$d:\n"
+"\n"
+"%3$s\n"
+"\n"
+"This code is single-use and expires in %4$d minutes.\n"
+"\n"
+"If you did not request this code, you can safely ignore this email — no changes have been made to your order.\n"
+"\n"
+"Best regards,\n"
+"%5$s"
+msgstr ""
+"Hallo,\n"
+"\n"
+"verwende den folgenden 6-stelligen Bestätigungscode, um mit deiner %1$s für Bestellung #%2$d fortzufahren:\n"
+"\n"
+"%3$s\n"
+"\n"
+"Dieser Code ist einmalig gültig und läuft in %4$d Minuten ab.\n"
+"\n"
+"Falls du diesen Code nicht angefordert hast, kannst du diese E-Mail einfach ignorieren – an deiner Bestellung wurden keine Änderungen vorgenommen.\n"
+"\n"
+"Viele Grüße\n"
+"%5$s"
+
+#. translators: 1: site name, 2: WooCommerce order ID
+#: includes/class-kintlora-security.php:317
+msgid "[%1$s] Your Verification Code for Order #%2$d"
+msgstr "[%1$s] Dein Bestätigungscode für Bestellung #%2$d"
+
+#: includes/class-kintlora-security.php:313
+msgid "order tracking / return request"
+msgstr "Sendungsverfolgung / Retourenanfrage"
+
+#: includes/class-kintlora-security.php:312
+msgid "EU contract withdrawal request"
+msgstr "EU-Vertragswiderrufs-Anfrage"
+
+#: includes/class-kintlora-security.php:240
+msgid "Security verification failed. Please refresh and try again."
+msgstr "Sicherheitsprüfung fehlgeschlagen. Bitte lade die Seite neu und versuche es erneut."
+
+#: includes/class-kintlora-security.php:231
+msgid "Security verification could not be completed right now. Please try again."
+msgstr "Die Sicherheitsprüfung konnte derzeit nicht abgeschlossen werden. Bitte versuche es erneut."
+
+#: includes/class-kintlora-security.php:210
+msgid "Please complete the security verification check and try again."
+msgstr "Bitte schließe die Sicherheitsprüfung ab und versuche es erneut."
+
+#: includes/class-kintlora-security.php:190
+msgid "Too many requests. Please wait a minute and try again."
+msgstr "Zu viele Anfragen. Bitte warte eine Minute und versuche es erneut."
+
+#: includes/class-kintlora-security.php:167
+msgid "Unable to process this request."
+msgstr "Diese Anfrage konnte nicht verarbeitet werden."
+
+#: includes/class-kintlora-security.php:81
+msgid "Website"
+msgstr "Website"
+
+#. translators: 1: coupon code, 2: currency code, 3: formatted credit amount
+#: includes/class-kintlora-rest-api.php:511
+msgid "Instant store credit issued! Use code %1$s at checkout for %2$s %3$s. A copy has also been emailed to you."
+msgstr "Sofortiges Shop-Guthaben ausgestellt! Verwende den Code %1$s an der Kasse für %2$s %3$s. Eine Kopie wurde dir außerdem per E-Mail gesendet."
+
+#: includes/class-kintlora-rest-api.php:498
+msgid "Associated order could not be found."
+msgstr "Die zugehörige Bestellung konnte nicht gefunden werden."
+
+#: includes/class-kintlora-rest-api.php:493
+msgid "This return request has already been processed."
+msgstr "Diese Retourenanfrage wurde bereits bearbeitet."
+
+#: includes/class-kintlora-rest-api.php:481
+#: includes/class-kintlora-security.php:659
+msgid "This instant store credit offer is invalid, expired, or was already used."
+msgstr "Dieses Angebot für sofortiges Shop-Guthaben ist ungültig, abgelaufen oder wurde bereits genutzt."
+
+#: includes/class-kintlora-rest-api.php:469
+#: includes/class-kintlora-security.php:644
+msgid "Invalid store credit offer parameters."
+msgstr "Ungültige Parameter für das Shop-Guthaben-Angebot."
+
+#: includes/class-kintlora-rest-api.php:453
+msgid "Return request submitted successfully."
+msgstr "Retourenanfrage erfolgreich übermittelt."
+
+#: includes/class-kintlora-rest-api.php:336
+msgid "Please select at least one item to return."
+msgstr "Bitte wähle mindestens einen Artikel für die Rücksendung aus."
+
+#: includes/class-kintlora-rest-api.php:295
+msgid "A return request for this order is already on file."
+msgstr "Für diese Bestellung liegt bereits eine Retourenanfrage vor."
+
+#: includes/class-kintlora-rest-api.php:277
+msgid "This order is outside the return window."
+msgstr "Diese Bestellung liegt außerhalb der Rückgabefrist."
+
+#: includes/class-kintlora-rest-api.php:268
+msgid "This order is not eligible for a new return request."
+msgstr "Diese Bestellung ist nicht für eine neue Retourenanfrage berechtigt."
+
+#: includes/class-kintlora-rest-api.php:259
+msgid "Order ID, email, and reason are required."
+msgstr "Bestellnummer, E-Mail-Adresse und Grund sind erforderlich."
+
+#. translators: %d: number of days in return window
+#: includes/class-kintlora-rest-api.php:217
+msgid "This order is outside the %d-day return window."
+msgstr "Diese Bestellung liegt außerhalb der Rückgabefrist von %d Tagen."
+
+#: includes/class-kintlora-rest-api.php:212
+#: includes/class-kintlora-rest-api.php:359
+msgid "This order has no remaining returnable items."
+msgstr "Diese Bestellung enthält keine weiteren rücksendefähigen Artikel."
+
+#: includes/class-kintlora-rest-api.php:209
+msgid "A return or refund request for this order is already on file above."
+msgstr "Für diese Bestellung liegt oben bereits eine Retouren- oder Erstattungsanfrage vor."
+
+#: includes/class-kintlora-rest-api.php:171
+msgid "Declined"
+msgstr "Abgelehnt"
+
+#: includes/class-kintlora-rest-api.php:170
+msgid "Refunded"
+msgstr "Erstattet"
+
+#: includes/class-kintlora-rest-api.php:169
+msgid "Store Credit Issued"
+msgstr "Shop-Guthaben ausgestellt"
+
+#: includes/class-kintlora-rest-api.php:168
+msgid "Approved"
+msgstr "Genehmigt"
+
+#: includes/class-kintlora-rest-api.php:167
+msgid "Pending Review"
+msgstr "Prüfung ausstehend"
+
+#: includes/class-kintlora-rest-api.php:130
+#: includes/class-kintlora-rest-api.php:264
+msgid "Order not found for this email address."
+msgstr "Keine passende Bestellung für diese E-Mail-Adresse gefunden."
+
+#: includes/class-kintlora-rest-api.php:99
+msgid "If a matching order was found for that email address, a 6-digit verification code has been sent to your billing email. Please enter it below to continue."
+msgstr "Falls eine passende Bestellung zu dieser E-Mail-Adresse gefunden wurde, wurde ein 6-stelliger Bestätigungscode an deine Rechnungs-E-Mail-Adresse gesendet. Bitte gib ihn unten ein, um fortzufahren."
+
+#: includes/class-kintlora-rest-api.php:86
+#: includes/class-kintlora-rest-api.php:125
+#: includes/class-kintlora-security.php:467
+msgid "Order number and billing email are required."
+msgstr "Bestellnummer und Rechnungs-E-Mail-Adresse sind erforderlich."
+
+#: includes/class-kintlora-installer.php:63
+msgid "Withdraw from Contract"
+msgstr "Vertrag widerrufen"
+
+#: includes/class-kintlora-eu-withdrawal.php:708
+#: public/shortcode-portal.php:173
+msgid "Back"
+msgstr "Zurück"
+
+#: includes/class-kintlora-eu-withdrawal.php:699
+msgid "Select items to withdraw (full or partial):"
+msgstr "Artikel für den Widerruf auswählen (vollständig oder teilweise):"
+
+#: includes/class-kintlora-eu-withdrawal.php:685
+#: public/shortcode-portal.php:114
+msgid "Resend Code"
+msgstr "Code erneut senden"
+
+#: includes/class-kintlora-eu-withdrawal.php:683
+#: public/shortcode-portal.php:112
+msgid "Check your billing email inbox for the 6-digit code (valid 15 min)."
+msgstr "Prüfe das Postfach deiner Rechnungs-E-Mail-Adresse für den 6-stelligen Code (15 Min. gültig)."
+
+#: includes/class-kintlora-eu-withdrawal.php:680
+#: public/shortcode-portal.php:109
+msgid "6-Digit Email Verification Code"
+msgstr "6-stelliger E-Mail-Bestätigungscode"
+
+#: includes/class-kintlora-eu-withdrawal.php:676
+#: public/shortcode-portal.php:105
+msgid "Billing Email"
+msgstr "Rechnungs-E-Mail-Adresse"
+
+#: includes/class-kintlora-eu-withdrawal.php:672
+#: public/shortcode-portal.php:101
+msgid "Order Number"
+msgstr "Bestellnummer"
+
+#: includes/class-kintlora-eu-withdrawal.php:668
+msgid "Full Name"
+msgstr "Vollständiger Name"
+
+#: includes/class-kintlora-eu-withdrawal.php:664
+msgid "Verified order link detected — enter your full name and billing email to continue."
+msgstr "Verifizierter Bestelllink erkannt – gib deinen vollständigen Namen und deine Rechnungs-E-Mail-Adresse ein, um fortzufahren."
+
+#: includes/class-kintlora-eu-withdrawal.php:651
+msgid "No account login required. You may declare a full or partial withdrawal within 14 days of receiving your order under EU Directive 2023/2673. Guest requests are protected with a one-time email verification code or verified order link."
+msgstr "Kein Konto-Login erforderlich. Du kannst innerhalb von 14 Tagen nach Erhalt deiner Bestellung gemäß EU-Richtlinie 2023/2673 einen vollständigen oder teilweisen Widerruf erklären. Gastanfragen sind durch einen einmaligen E-Mail-Bestätigungscode oder einen verifizierten Bestelllink geschützt."
+
+#: includes/class-kintlora-eu-withdrawal.php:649
+msgid "Withdraw from Contract (EU Statutory Right)"
+msgstr "Vertrag widerrufen (gesetzliches EU-Widerrufsrecht)"
+
+#: includes/class-kintlora-eu-withdrawal.php:647
+msgid "Unable to submit right now. Please try again."
+msgstr "Übermittlung derzeit nicht möglich. Bitte versuche es erneut."
+
+#: includes/class-kintlora-eu-withdrawal.php:643
+msgid "Confirming withdrawal declaration..."
+msgstr "Widerrufserklärung wird bestätigt …"
+
+#: includes/class-kintlora-eu-withdrawal.php:642
+msgid "Verifying order eligibility..."
+msgstr "Berechtigung der Bestellung wird geprüft …"
+
+#: includes/class-kintlora-eu-withdrawal.php:641 public/shortcode-portal.php:79
+msgid "Sending 6-digit verification code to your billing email..."
+msgstr "6-stelliger Bestätigungscode wird an deine Rechnungs-E-Mail-Adresse gesendet …"
+
+#: includes/class-kintlora-eu-withdrawal.php:627
+msgid "Continue to Withdrawal Summary"
+msgstr "Weiter zur Widerrufsübersicht"
+
+#: includes/class-kintlora-eu-withdrawal.php:626 public/shortcode-portal.php:63
+msgid "Verify Code & Continue"
+msgstr "Code prüfen & fortfahren"
+
+#: includes/class-kintlora-eu-withdrawal.php:625 public/shortcode-portal.php:62
+msgid "Send Verification Code"
+msgstr "Bestätigungscode senden"
+
+#: includes/class-kintlora-eu-withdrawal.php:591
+msgid "Your withdrawal declaration has been confirmed. An official durable-medium confirmation email with timestamp has been sent to your billing address."
+msgstr "Deine Widerrufserklärung wurde bestätigt. Eine offizielle Eingangsbestätigung auf dauerhaftem Datenträger mit Zeitstempel wurde an deine Rechnungs-E-Mail-Adresse gesendet."
+
+#. translators: 1: customer name, 2: reference ID, 3: order ID, 4: items
+#. summary, 5: currency, 6: formatted amount, 7: UTC timestamp, 8: audit hash,
+#. 9: site name
+#: includes/class-kintlora-eu-withdrawal.php:570
+msgid ""
+"Hello %1$s,\n"
+"\n"
+"This email confirms that we have received your electronic withdrawal declaration under EU Directive 2023/2673 (Article 11a).\n"
+"\n"
+"Reference ID: #%2$d\n"
+"Order Number: #%3$d\n"
+"Withdrawn Items: %4$s\n"
+"Estimated Value: %5$s %6$s\n"
+"Date & Time Received: %7$s\n"
+"Verification Hash (SHA-256): %8$s\n"
+"\n"
+"Our team will process your return and refund according to our statutory obligations.\n"
+"\n"
+"Best regards,\n"
+"%9$s"
+msgstr ""
+"Hallo %1$s,\n"
+"\n"
+"mit dieser E-Mail bestätigen wir den Eingang deiner elektronischen Widerrufserklärung gemäß EU-Richtlinie 2023/2673 (Artikel 11a / § 356a BGB).\n"
+"\n"
+"Referenz-ID: #%2$d\n"
+"Bestellnummer: #%3$d\n"
+"Widerrufene Artikel: %4$s\n"
+"Geschätzter Wert: %5$s %6$s\n"
+"Eingangsdatum & -uhrzeit: %7$s\n"
+"Prüfhash (SHA-256): %8$s\n"
+"\n"
+"Unser Team bearbeitet deine Rücksendung und Erstattung gemäß den gesetzlichen Vorgaben.\n"
+"\n"
+"Viele Grüße\n"
+"%9$s"
+
+#. translators: 1: site name, 2: order ID
+#: includes/class-kintlora-eu-withdrawal.php:564
+msgid "[%1$s] Confirmation of Contract Withdrawal — Order #%2$d"
+msgstr "[%1$s] Bestätigung des Vertragswiderrufs – Bestellung #%2$d"
+
+#. translators: 1: reference ID, 2: customer name, 3: UTC timestamp, 4: items
+#. summary, 5: short audit hash
+#: includes/class-kintlora-eu-withdrawal.php:551
+msgid "Kintlora EU 2023/2673 Withdrawal Declaration #%1$d received from %2$s at %3$s (%4$s). Audit SHA-256: %5$s"
+msgstr "Kintlora EU-2023/2673-Widerrufserklärung #%1$d eingegangen von %2$s am %3$s (%4$s). Audit-SHA-256: %5$s"
+
+#: includes/class-kintlora-eu-withdrawal.php:484
+msgid "Please select at least one eligible item to withdraw."
+msgstr "Bitte wähle mindestens einen berechtigten Artikel für den Widerruf aus."
+
+#: includes/class-kintlora-eu-withdrawal.php:453
+msgid "No items in this order are eligible for EU 14-day statutory withdrawal under Article 16."
+msgstr "Kein Artikel dieser Bestellung ist gemäß Artikel 16 für das 14-tägige EU-Widerrufsrecht berechtigt."
+
+#: includes/class-kintlora-eu-withdrawal.php:394
+msgid "Order number, billing email, and full name are required."
+msgstr "Bestellnummer, Rechnungs-E-Mail-Adresse und vollständiger Name sind erforderlich."
+
+#: includes/class-kintlora-eu-withdrawal.php:390
+msgid "Please confirm your withdrawal declaration."
+msgstr "Bitte bestätige deine Widerrufserklärung."
+
+#: includes/class-kintlora-eu-withdrawal.php:361
+msgid "No items in this order are eligible for EU 14-day statutory withdrawal (items may already be refunded or exempt under Article 16)."
+msgstr "Kein Artikel dieser Bestellung ist für den 14-tägigen EU-Widerruf berechtigt (Artikel wurden ggf. bereits erstattet oder sind nach Artikel 16 ausgenommen)."
+
+#: includes/class-kintlora-eu-withdrawal.php:343
+#: includes/class-kintlora-eu-withdrawal.php:436
+msgid "A withdrawal or return request for this order has already been submitted."
+msgstr "Für diese Bestellung wurde bereits ein Widerruf oder eine Retourenanfrage eingereicht."
+
+#: includes/class-kintlora-eu-withdrawal.php:325
+#: includes/class-kintlora-eu-withdrawal.php:416
+msgid "The statutory 14-day EU withdrawal period for this order has expired. Please contact support for assistance."
+msgstr "Die gesetzliche 14-tägige EU-Widerrufsfrist für diese Bestellung ist abgelaufen. Bitte wende dich an den Support."
+
+#: includes/class-kintlora-eu-withdrawal.php:314
+#: includes/class-kintlora-eu-withdrawal.php:405
+msgid "This order is already cancelled, failed, or refunded and cannot be withdrawn."
+msgstr "Diese Bestellung wurde bereits storniert, ist fehlgeschlagen oder wurde erstattet und kann nicht widerrufen werden."
+
+#: includes/class-kintlora-eu-withdrawal.php:308
+#: includes/class-kintlora-eu-withdrawal.php:399
+msgid "No matching order found for this email address."
+msgstr "Keine passende Bestellung für diese E-Mail-Adresse gefunden."
+
+#: includes/class-kintlora-eu-withdrawal.php:303
+msgid "Full name, order number, and billing email are required."
+msgstr "Vollständiger Name, Bestellnummer und Rechnungs-E-Mail-Adresse sind erforderlich."
+
+#: includes/class-kintlora-eu-withdrawal.php:267
+msgid "Exempt under EU Art. 16 (excluded category)"
+msgstr "Ausgenommen nach EU-Art. 16 (ausgeschlossene Kategorie)"
+
+#: includes/class-kintlora-eu-withdrawal.php:258
+msgid "Exempt under EU Art. 16 (digital / virtual content)"
+msgstr "Ausgenommen nach EU-Art. 16 (digitale / virtuelle Inhalte)"
+
+#: includes/class-kintlora-eu-withdrawal.php:143
+msgid "EU Statutory Right of Withdrawal (14 days, no login required):"
+msgstr "Gesetzliches EU-Widerrufsrecht (14 Tage, kein Login erforderlich):"
+
+#: includes/class-kintlora-eu-withdrawal.php:102
+msgid "Statutory EU Contract Withdrawal"
+msgstr "Gesetzlicher EU-Vertragswiderruf"
+
+#: includes/class-kintlora-eu-withdrawal.php:81
+msgid "Confirm withdrawal"
+msgstr "Widerruf bestätigen"
+
+#: includes/class-kintlora-eu-withdrawal.php:76
+msgid "Withdraw from contract here"
+msgstr "Vertrag hier widerrufen"
+
+#. translators: 1: order ID, 2: site name
+#: includes/class-kintlora-credit-issuer.php:548
+msgid ""
+"Hello,\n"
+"\n"
+"We reviewed your return request for Order #%1$d and were unable to approve it under our current return policy.\n"
+"\n"
+"If you have questions or additional details to share, please reply to this email and our support team will be happy to help.\n"
+"\n"
+"Best regards,\n"
+"%2$s"
+msgstr ""
+"Hallo,\n"
+"\n"
+"wir haben deine Retourenanfrage für Bestellung #%1$d geprüft und konnten sie gemäß unserer aktuellen Rückgaberichtlinie leider nicht genehmigen.\n"
+"\n"
+"Falls du Fragen hast oder weitere Details teilen möchtest, antworte einfach auf diese E-Mail – unser Support-Team hilft dir gerne weiter.\n"
+"\n"
+"Viele Grüße\n"
+"%2$s"
+
+#. translators: 1: site name, 2: order ID
+#: includes/class-kintlora-credit-issuer.php:542
+msgid "[%1$s] Update on Your Return Request for Order #%2$d"
+msgstr "[%1$s] Statusupdate zu deiner Retourenanfrage für Bestellung #%2$d"
+
+#. translators: 1: currency code, 2: formatted refund amount, 3: order ID, 4:
+#. site name
+#: includes/class-kintlora-credit-issuer.php:533
+msgid ""
+"Hello,\n"
+"\n"
+"Your refund of %1$s %2$s for Order #%3$d has been processed in WooCommerce.\n"
+"\n"
+"Depending on your payment provider, funds typically appear on your original payment method within 3-10 business days.\n"
+"\n"
+"Best regards,\n"
+"%4$s"
+msgstr ""
+"Hallo,\n"
+"\n"
+"deine Rückerstattung in Höhe von %1$s %2$s für Bestellung #%3$d wurde in WooCommerce verarbeitet.\n"
+"\n"
+"Je nach Zahlungsanbieter erscheint der Betrag in der Regel innerhalb von 3–10 Werktagen auf deiner ursprünglichen Zahlungsmethode.\n"
+"\n"
+"Viele Grüße\n"
+"%4$s"
+
+#. translators: 1: site name, 2: order ID
+#: includes/class-kintlora-credit-issuer.php:527
+msgid "[%1$s] Your Refund for Order #%2$d Has Been Processed"
+msgstr "[%1$s] Deine Rückerstattung für Bestellung #%2$d wurde verarbeitet"
+
+#. translators: 1: order ID, 2: site name
+#: includes/class-kintlora-credit-issuer.php:520
+msgid ""
+"Hello,\n"
+"\n"
+"Good news! Your return request for Order #%1$d has been approved by our team.\n"
+"\n"
+"We will follow up shortly with return instructions and refund confirmation.\n"
+"\n"
+"Best regards,\n"
+"%2$s"
+msgstr ""
+"Hallo,\n"
+"\n"
+"gute Nachrichten! Deine Retourenanfrage für Bestellung #%1$d wurde von unserem Team genehmigt.\n"
+"\n"
+"Wir melden uns in Kürze mit den Rücksendehinweisen und der Erstattungsbestätigung.\n"
+"\n"
+"Viele Grüße\n"
+"%2$s"
+
+#. translators: 1: site name, 2: order ID
+#: includes/class-kintlora-credit-issuer.php:514
+msgid "[%1$s] Your Return Request for Order #%2$d Has Been Approved"
+msgstr "[%1$s] Deine Retourenanfrage für Bestellung #%2$d wurde genehmigt"
+
+#. translators: 1: return ID, 2: order ID, 3: customer email, 4: reason, 5:
+#. items summary, 6: currency, 7: formatted amount, 8: admin dashboard URL
+#: includes/class-kintlora-credit-issuer.php:480
+msgid ""
+"A new return request has been submitted.\n"
+"\n"
+"Request ID: #%1$d\n"
+"Order: #%2$d\n"
+"Customer: %3$s\n"
+"Reason: %4$s\n"
+"Items: %5$s\n"
+"Return Value: %6$s %7$s\n"
+"\n"
+"Review and manage this request in WooCommerce:\n"
+"%8$s"
+msgstr ""
+"Eine neue Retourenanfrage wurde eingereicht.\n"
+"\n"
+"Anfrage-ID: #%1$d\n"
+"Bestellung: #%2$d\n"
+"Kunde: %3$s\n"
+"Grund: %4$s\n"
+"Artikel: %5$s\n"
+"Retourenwert: %6$s %7$s\n"
+"\n"
+"Prüfe und verwalte diese Anfrage in WooCommerce:\n"
+"%8$s"
+
+#. translators: 1: site name, 2: return ID, 3: order ID
+#: includes/class-kintlora-credit-issuer.php:471
+msgid "[%1$s] New Return Request #%2$d — Order #%3$d"
+msgstr "[%1$s] Neue Retourenanfrage #%2$d – Bestellung #%3$d"
+
+#: includes/class-kintlora-credit-issuer.php:447
+msgid "Recorded as manual WooCommerce refund."
+msgstr "Als manuelle WooCommerce-Erstattung verbucht."
+
+#: includes/class-kintlora-credit-issuer.php:446
+msgid "Payment gateway refunded automatically."
+msgstr "Automatisch über den Zahlungsanbieter erstattet."
+
+#: includes/class-kintlora-credit-issuer.php:443
+msgid "Items restocked."
+msgstr "Artikel wieder eingelagert."
+
+#. translators: 1: refund ID, 2: currency, 3: amount, 4: restock note, 5:
+#. gateway note
+#: includes/class-kintlora-credit-issuer.php:438
+msgid "Created WooCommerce Refund #%1$d (%2$s %3$s). %4$s %5$s"
+msgstr "WooCommerce-Erstattung #%1$d (%2$s %3$s) erstellt. %4$s %5$s"
+
+#: includes/class-kintlora-credit-issuer.php:424
+msgid "Recorded as manual refund (payout via gateway if applicable)."
+msgstr "Als manuelle Erstattung verbucht (Auszahlung ggf. über den Zahlungsanbieter)."
+
+#: includes/class-kintlora-credit-issuer.php:423
+msgid "Gateway refund executed automatically."
+msgstr "Zahlungsanbieter-Erstattung automatisch ausgeführt."
+
+#: includes/class-kintlora-credit-issuer.php:421
+msgid "Stock unchanged."
+msgstr "Lagerbestand unverändert."
+
+#: includes/class-kintlora-credit-issuer.php:420
+msgid "Returned items restocked."
+msgstr "Retournierte Artikel wieder eingelagert."
+
+#. translators: 1: refund ID, 2: currency, 3: amount, 4: restock detail, 5:
+#. gateway detail
+#: includes/class-kintlora-credit-issuer.php:415
+msgid "Kintlora created WooCommerce Refund #%1$d (%2$s %3$s). %4$s %5$s"
+msgstr "Kintlora hat WooCommerce-Erstattung #%1$d (%2$s %3$s) erstellt. %4$s %5$s"
+
+#. translators: %s: WooCommerce refund error message
+#: includes/class-kintlora-credit-issuer.php:389
+msgid "WooCommerce refund failed: %s"
+msgstr "WooCommerce-Erstattung fehlgeschlagen: %s"
+
+#. translators: 1: currency code, 2: formatted shipping amount
+#: includes/class-kintlora-credit-issuer.php:367
+msgid "Includes EU outbound shipping %1$s %2$s"
+msgstr "Inkl. EU-Hinsendekosten %1$s %2$s"
+
+#. translators: 1: currency code, 2: formatted fee amount
+#: includes/class-kintlora-credit-issuer.php:359
+msgid "Less restocking fee %1$s %2$s"
+msgstr "Abzgl. Rücknahmegebühr %1$s %2$s"
+
+#. translators: 1: Kintlora return ID, 2: return reason
+#: includes/class-kintlora-credit-issuer.php:351
+msgid "Kintlora Return #%1$d (%2$s)"
+msgstr "Kintlora-Retoure #%1$d (%2$s)"
+
+#: includes/class-kintlora-credit-issuer.php:287
+msgid "Calculated refund amount after deductions is zero or negative. Please review your restocking fee or order balance."
+msgstr "Der berechnete Erstattungsbetrag nach Abzügen ist null oder negativ. Bitte prüfe deine Rücknahmegebühr oder den offenen Bestellbetrag."
+
+#: includes/class-kintlora-credit-issuer.php:160
+msgid "This WooCommerce order has no remaining refundable balance."
+msgstr "Diese WooCommerce-Bestellung hat keinen erstattbaren Restbetrag mehr."
+
+#: includes/class-kintlora-credit-issuer.php:151
+msgid "This return request has already been refunded."
+msgstr "Diese Retourenanfrage wurde bereits erstattet."
+
+#. translators: 1: coupon code, 2: currency code, 3: formatted credit total, 4:
+#. bonus percentage
+#: includes/class-kintlora-credit-issuer.php:76
+msgid ""
+"Hello,\n"
+"\n"
+"Thank you for choosing store credit! Use code %1$s at checkout for %2$s %3$s (includes your %4$d%% bonus).\n"
+"\n"
+"This code is single-use and linked to your email address."
+msgstr ""
+"Hallo,\n"
+"\n"
+"vielen Dank, dass du dich für Shop-Guthaben entschieden hast! Verwende den Code %1$s an der Kasse für %2$s %3$s (inklusive %4$d %% Bonus).\n"
+"\n"
+"Dieser Code ist einmalig einlösbar und an deine E-Mail-Adresse gebunden."
+
+#. translators: %d: WooCommerce order ID
+#: includes/class-kintlora-credit-issuer.php:71
+msgid "Your Instant Store Credit for Order #%d"
+msgstr "Dein sofortiges Shop-Guthaben für Bestellung #%d"
+
+#. translators: 1: coupon code, 2: currency code, 3: formatted credit total
+#: includes/class-kintlora-credit-issuer.php:55
+msgid "Kintlora issued store credit coupon %1$s (%2$s %3$s) to retain order revenue."
+msgstr "Kintlora hat den Shop-Guthaben-Gutschein %1$s (%2$s %3$s) zur Umsatzsicherung ausgestellt."
+
+#. translators: %s: API error message
+#: includes/class-kintlora-cloud-bridge.php:148
+msgid "Cloud rejected credentials: %s"
+msgstr "Cloud hat Zugangsdaten abgelehnt: %s"
+
+#. translators: 1: connected store name, 2: optional usage string
+#: includes/class-kintlora-cloud-bridge.php:136
+msgid "Connected to Kintlora Cloud store \"%1$s\"%2$s."
+msgstr "Mit Kintlora-Cloud-Shop „%1$s“ verbunden%2$s."
+
+#. translators: 1: monthly used count, 2: monthly limit
+#: includes/class-kintlora-cloud-bridge.php:126
+msgid " (%1$d / %2$d evaluations used this month)"
+msgstr " (%1$d / %2$d Auswertungen in diesem Monat genutzt)"
+
+#. translators: %s: error message
+#: includes/class-kintlora-cloud-bridge.php:111
+msgid "Connection failed: %s"
+msgstr "Verbindung fehlgeschlagen: %s"
+
+#: includes/class-kintlora-cloud-bridge.php:84
+msgid "Please enter a valid HTTPS Cloud Endpoint URL."
+msgstr "Bitte gib eine gültige HTTPS-Cloud-Endpunkt-URL ein."
+
+#: includes/class-kintlora-cloud-bridge.php:77
+msgid "Please enter and save both Store ID and Secret before testing the connection."
+msgstr "Bitte gib sowohl Store ID als auch Secret ein und speichere, bevor du die Verbindung testest."
+
+#: includes/class-kintlora-cloud-bridge.php:17
+#: includes/class-kintlora-cloud-bridge.php:43
+#: includes/class-kintlora-cloud-bridge.php:53
+msgid "Return request received for merchant review."
+msgstr "Retourenanfrage zur Händlerprüfung eingegangen."
+
+#: includes/class-kintlora-abilities.php:221
+msgid "Billing email does not match this order."
+msgstr "Die Rechnungs-E-Mail-Adresse stimmt nicht mit dieser Bestellung überein."
+
+#: includes/class-kintlora-abilities.php:217
+#: includes/class-kintlora-abilities.php:367
+msgid "WooCommerce order not found."
+msgstr "WooCommerce-Bestellung nicht gefunden."
+
+#: includes/class-kintlora-abilities.php:212
+#: includes/class-kintlora-abilities.php:362
+msgid "A valid order_id is required."
+msgstr "Eine gültige order_id ist erforderlich."
+
+#: includes/class-kintlora-abilities.php:163
+msgid "Evaluates a WooCommerce order against merchant return windows, EU 14-day statutory withdrawal rules, Article 16 exemptions, restocking fees, and instant store-credit guardrails without modifying store data."
+msgstr "Prüft eine WooCommerce-Bestellung anhand von Rückgabefristen, 14-tägigen EU-Widerrufsregeln, Artikel-16-Ausnahmen, Rücknahmegebühren und Grenzen für Sofort-Guthaben, ohne Shop-Daten zu verändern."
+
+#: includes/class-kintlora-abilities.php:162
+msgid "Check Return & EU Withdrawal Eligibility"
+msgstr "Retouren- & EU-Widerrufsberechtigung prüfen"
+
+#: includes/class-kintlora-abilities.php:124
+msgid "Lists recent return requests and EU 2023/2673 withdrawal declarations with optional status and type filters."
+msgstr "Listet aktuelle Retourenanfragen und EU-2023/2673-Widerrufserklärungen mit optionalen Status- und Typfiltern auf."
+
+#: includes/class-kintlora-abilities.php:123
+msgid "List Kintlora Returns & EU Withdrawals"
+msgstr "Kintlora-Retouren & EU-Widerrufe auflisten"
+
+#: includes/class-kintlora-abilities.php:85
+msgid "Returns live WooCommerce order status, destination city/country, and normalized carrier tracking numbers from WooCommerce Shipment Tracking, AST, AfterShip, and Kintlora."
+msgstr "Liefert den Live-Bestellstatus aus WooCommerce, Zielort/-land sowie normalisierte Sendungsnummern aus WooCommerce Shipment Tracking, AST, AfterShip und Kintlora."
+
+#: includes/class-kintlora-abilities.php:84
+msgid "Lookup Order Status & Shipment Tracking (WISMO)"
+msgstr "Bestellstatus & Sendungsverfolgung (WISMO) abfragen"
+
+#: includes/class-kintlora-abilities.php:55
+msgid "Read-only order tracking, return/EU withdrawal eligibility evaluation, and return records with deterministic guardrails."
+msgstr "Schreibgeschützte Sendungsverfolgung, Prüfung der Retouren-/EU-Widerrufsberechtigung und Retourendatensätze mit deterministischen Leitplanken."
+
+#: includes/class-kintlora-abilities.php:54
+msgid "Kintlora Returns & WISMO"
+msgstr "Kintlora Retouren & WISMO"
+
+#: admin/settings-page.php:308
+msgid "Test Cloud Connection"
+msgstr "Cloud-Verbindung testen"
+
+#: admin/settings-page.php:304
+msgid "Verify your Kintlora Cloud Store ID and Secret without using any monthly evaluation quota."
+msgstr "Überprüfe deine Kintlora-Cloud Store ID und dein Secret, ohne monatliche Auswertungen zu verbrauchen."
+
+#: admin/settings-page.php:303
+msgid "Cloud Connection Check"
+msgstr "Cloud-Verbindungsprüfung"
+
+#: admin/settings-page.php:294
+msgid "Registered least-privilege abilities (require manage_woocommerce; read-only with deterministic guardrails):"
+msgstr "Registrierte Abilities mit minimalen Rechten (erfordern manage_woocommerce; schreibgeschützt mit deterministischen Leitplanken):"
+
+#: admin/settings-page.php:291
+msgid "Waiting for WordPress 6.9+ Abilities API (plugin runs normally without it)."
+msgstr "Wartet auf die WordPress 6.9+ Abilities API (das Plugin funktioniert auch ohne sie uneingeschränkt)."
+
+#: admin/settings-page.php:289
+msgid "Active — Kintlora read-only abilities registered for WordPress MCP Adapter."
+msgstr "Aktiv – schreibgeschützte Kintlora-Abilities für den WordPress MCP Adapter registriert."
+
+#: admin/settings-page.php:287
+msgid "Runtime Status:"
+msgstr "Laufzeitstatus:"
+
+#: admin/settings-page.php:284
+msgid "WordPress Abilities API (WooCommerce 11.3+ MCP Standard)"
+msgstr "WordPress Abilities API (WooCommerce 11.3+ MCP-Standard)"
+
+#: admin/settings-page.php:276
+msgid "Leave both fields blank to keep public forms 100% local with no Cloudflare network requests."
+msgstr "Lass beide Felder leer, damit öffentliche Formulare zu 100 % lokal ohne Cloudflare-Netzwerkanfragen laufen."
+
+#: admin/settings-page.php:273
+msgid "Cloudflare Turnstile Secret Key (Optional)"
+msgstr "Cloudflare Turnstile Secret Key (optional)"
+
+#: admin/settings-page.php:269
+msgid "Cloudflare Turnstile Site Key (Optional)"
+msgstr "Cloudflare Turnstile Site Key (optional)"
+
+#: admin/settings-page.php:266
+msgid "All order lookups, returns, and EU withdrawals require cryptographic ownership proof (logged-in customer account, WooCommerce order key link, or a single-use 6-digit email verification code) plus built-in IP rate limiting and invisible honeypot traps. Optionally enable Cloudflare Turnstile below for high-traffic stores."
+msgstr "Alle Bestellabfragen, Retouren und EU-Widerrufe erfordern einen kryptografischen Eigentumsnachweis (angemeldetes Kundenkonto, WooCommerce-Bestellschlüssel-Link oder einmaliger 6-stelliger E-Mail-Code) sowie integriertes IP-Rate-Limiting und unsichtbare Honeypot-Felder. Für stark frequentierte Shops kannst du unten optional Cloudflare Turnstile aktivieren."
+
+#: admin/settings-page.php:265
+msgid "Order Verification & Anti-Bot Protection"
+msgstr "Bestellverifizierung & Bot-Schutz"
+
+#: admin/settings-page.php:259
+msgid "Items in these categories will be shown as exempt under EU Directive Article 16 (e.g. bespoke, perishable, or sealed hygiene goods)."
+msgstr "Artikel in diesen Kategorien werden als Ausnahme gemäß Artikel 16 der EU-Richtlinie angezeigt (z. B. Maßanfertigungen, verderbliche oder versiegelte Hygieneartikel)."
+
+#: admin/settings-page.php:257
+msgid "Excluded Product Category Slugs (comma-separated)"
+msgstr "Ausgeschlossene Produktkategorie-Slugs (kommagetrennt)"
+
+#: admin/settings-page.php:255
+msgid "Exclude virtual & downloadable products (digital content waiver under Article 16(m))"
+msgstr "Virtuelle und herunterladbare Produkte ausschließen (Ausnahme für digitale Inhalte nach Art. 16 Buchst. m)"
+
+#: admin/settings-page.php:251
+msgid "Article 16 Exemptions"
+msgstr "Ausnahmen nach Artikel 16"
+
+#: admin/settings-page.php:247
+msgid "Statutory examples — EN: \"Confirm withdrawal\" · DE: \"Widerruf bestätigen\" · FR: \"Confirmer la résiliation\" · IT: \"Conferma il recesso\" · ES: \"Confirmar desistimiento\""
+msgstr "Gesetzliche Beispiele – EN: „Confirm withdrawal“ · DE: „Widerruf bestätigen“ · FR: „Confirmer la résiliation“ · IT: „Conferma il recesso“ · ES: „Confirmar desistimiento“"
+
+#: admin/settings-page.php:244
+msgid "Step 2 Confirmation Label"
+msgstr "Beschriftung Schritt 2 (Bestätigung)"
+
+#: admin/settings-page.php:240
+msgid "Statutory examples — EN: \"Withdraw from contract here\" · DE: \"Vertrag widerrufen\" · FR: \"Résilier le contrat\" · IT: \"Recedere dal contratto\" · ES: \"Desistir del contrato\" · NL: \"Overeenkomst herroepen\""
+msgstr "Gesetzliche Beispiele – EN: „Withdraw from contract here“ · DE: „Vertrag widerrufen“ · FR: „Résilier le contrat“ · IT: „Recedere dal contratto“ · ES: „Desistir del contrato“ · NL: „Overeenkomst herroepen“"
+
+#: admin/settings-page.php:237
+msgid "Step 1 Button Label"
+msgstr "Beschriftung Schritt 1 (Button)"
+
+#: admin/settings-page.php:232
+msgid "Include original outbound shipping when executing \"Refund & Restock\" on a full-order EU statutory withdrawal"
+msgstr "Ursprüngliche Hinsendekosten bei „Erstatten & wieder einlagern“ für einen vollständigen gesetzlichen EU-Widerruf mit erstatten"
+
+#: admin/settings-page.php:228
+msgid "Show withdrawal button in My Account -> Orders and Thank-You order details (within 14 days)"
+msgstr "Widerrufsbutton unter Mein Konto -> Bestellungen und auf der Dankeseite anzeigen (innerhalb von 14 Tagen)"
+
+#: admin/settings-page.php:224
+msgid "Include direct electronic withdrawal link in customer WooCommerce order emails"
+msgstr "Direkten elektronischen Widerrufslink in WooCommerce-Bestell-E-Mails an Kunden einfügen"
+
+#: admin/settings-page.php:220
+msgid "Display prominent withdrawal bar in the storefront footer (recommended for EU / German § 356a BGB compliance)"
+msgstr "Gut sichtbare Widerrufsleiste im Shop-Footer anzeigen (empfohlen für EU- / deutsche §-356a-BGB-Konformität)"
+
+#: admin/settings-page.php:216
+msgid "Prominent Entry Points"
+msgstr "Sichtbare Einstiegspunkte"
+
+#: admin/settings-page.php:212
+msgid "Select the published page containing [kintlora_eu_withdrawal]. Automatically created on activation."
+msgstr "Wähle die veröffentlichte Seite mit [kintlora_eu_withdrawal]. Wird bei der Aktivierung automatisch erstellt."
+
+#: admin/settings-page.php:207
+msgid "— Disabled (manual shortcode only) —"
+msgstr "— Deaktiviert (nur manueller Shortcode) —"
+
+#: admin/settings-page.php:199
+msgid "EU Withdrawal Page"
+msgstr "EU-Widerrufsseite"
+
+#: admin/settings-page.php:196
+msgid "Configure permanent visibility, localized statutory button labels, and Article 16 exemptions for EU consumers."
+msgstr "Konfiguriere dauerhafte Sichtbarkeit, lokalisierte gesetzliche Button-Texte und Artikel-16-Ausnahmen für EU-Verbraucher."
+
+#: admin/settings-page.php:195
+msgid "EU Directive 2023/2673 Withdrawal Button (Article 11a)"
+msgstr "Widerrufsbutton nach EU-Richtlinie 2023/2673 (Artikel 11a)"
+
+#: admin/settings-page.php:189
+msgid "Kintlora Cloud Secret (Optional)"
+msgstr "Kintlora Cloud Secret (optional)"
+
+#: admin/settings-page.php:185
+msgid "Kintlora Cloud Store ID (Optional)"
+msgstr "Kintlora Cloud Store ID (optional)"
+
+#: admin/settings-page.php:181
+msgid "Kintlora Cloud Endpoint (Optional)"
+msgstr "Kintlora Cloud Endpunkt (optional)"
+
+#: admin/settings-page.php:177
+msgid "Receives an email alert whenever a buyer submits a return or EU withdrawal. Leave blank to disable."
+msgstr "Erhält eine E-Mail-Benachrichtigung, sobald ein Käufer eine Retoure oder einen EU-Widerruf einreicht. Leer lassen zum Deaktivieren."
+
+#: admin/settings-page.php:174
+msgid "Merchant Notification Email"
+msgstr "Händler-Benachrichtigungs-E-Mail"
+
+#: admin/settings-page.php:170
+msgid "Applies to standard cash refunds only (helps offset non-refundable Stripe/PayPal processing fees or return handling). Store Credit offers remain 0-fee, and statutory EU 2023/2673 withdrawals are ALWAYS exempt from fees."
+msgstr "Gilt nur für reguläre Geld-Erstattungen (deckt z. B. nicht erstattbare Stripe-/PayPal-Gebühren oder Retourenabwicklung ab). Shop-Guthaben bleibt gebührenfrei, und gesetzliche EU-2023/2673-Widerrufe sind IMMER von Gebühren befreit."
+
+#: admin/settings-page.php:167
+msgid "Flat amount (store currency)"
+msgstr "Pauschalbetrag (Shop-Währung)"
+
+#: admin/settings-page.php:166
+msgid "Percentage of returned items (%)"
+msgstr "Prozentsatz der retournierten Artikel (%)"
+
+#: admin/settings-page.php:165
+msgid "No fee (0)"
+msgstr "Keine Gebühr (0)"
+
+#: admin/settings-page.php:162
+msgid "Restocking / Return Fee (Optional)"
+msgstr "Rücknahme- / Bearbeitungsgebühr (optional)"
+
+#: admin/settings-page.php:158
+msgid "When unchecked (default), \"Refund & Restock\" creates a native WooCommerce refund record and restocks items without charging your payment gateway API. Gateways that do not support API refunds automatically fall back to manual WooCommerce refund records."
+msgstr "Wenn deaktiviert (Standard), erstellt „Erstatten & wieder einlagern“ eine native WooCommerce-Erstattung und lagert Artikel wieder ein, ohne die API deines Zahlungsanbieters anzusprechen. Anbieter ohne API-Erstattung fallen automatisch auf manuelle WooCommerce-Erstattungen zurück."
+
+#: admin/settings-page.php:156
+msgid "Attempt automatic payment-gateway refund via WooCommerce (Stripe, PayPal, etc.)"
+msgstr "Automatische Zahlungsanbieter-Erstattung über WooCommerce versuchen (Stripe, PayPal usw.)"
+
+#: admin/settings-page.php:152
+msgid "Automatically restock returned item quantities when clicking \"Refund & Restock\""
+msgstr "Retournierte Artikelmengen beim Klick auf „Erstatten & wieder einlagern“ automatisch wieder einlagern"
+
+#: admin/settings-page.php:148
+msgid "Native Refund & Restock"
+msgstr "Natives Erstatten & wieder einlagern"
+
+#: admin/settings-page.php:143
+msgid "Allow eligible buyers (within Max Auto-Approve Amount) to accept an instant store credit coupon directly in [kintlora_portal]"
+msgstr "Berechtigten Käufern (innerhalb des maximalen Auto-Freigabe-Betrags) erlauben, direkt in [kintlora_portal] ein sofortiges Shop-Guthaben anzunehmen"
+
+#: admin/settings-page.php:139
+msgid "Instant Self-Service Credit"
+msgstr "Sofortiges Self-Service-Guthaben"
+
+#: admin/settings-page.php:135
+msgid "Example: 10 issues a 110% store credit coupon to retain cash flow."
+msgstr "Beispiel: 10 stellt einen 110-%-Shop-Guthaben-Gutschein aus, um den Umsatz im Shop zu halten."
+
+#: admin/settings-page.php:132
+msgid "Store Credit Bonus (%)"
+msgstr "Shop-Guthaben-Bonus (%)"
+
+#: admin/settings-page.php:128
+msgid "Returns above this amount always require manual review and cannot receive instant self-service credit."
+msgstr "Retouren oberhalb dieses Betrags erfordern immer eine manuelle Prüfung und erhalten kein sofortiges Self-Service-Guthaben."
+
+#: admin/settings-page.php:125
+msgid "Max Auto-Approve Amount"
+msgstr "Maximaler Auto-Freigabe-Betrag"
+
+#: admin/settings-page.php:121
+msgid "Return Window (Days)"
+msgstr "Rückgabefrist (Tage)"
+
+#: admin/settings-page.php:107
+msgid "Configure under WooCommerce -> Settings -> Advanced -> Page setup"
+msgstr "Konfiguriere dies unter WooCommerce -> Einstellungen -> Erweitert -> Seiteneinrichtung"
+
+#: admin/settings-page.php:106
+msgid "Not configured yet."
+msgstr "Noch nicht konfiguriert."
+
+#: admin/settings-page.php:104
+msgid "View Policy Page"
+msgstr "Richtlinienseite ansehen"
+
+#: admin/settings-page.php:103
+msgid "Detected and linked automatically at the bottom of [kintlora_portal]."
+msgstr "Automatisch erkannt und am unteren Rand von [kintlora_portal] verlinkt."
+
+#: admin/settings-page.php:101
+msgid "WooCommerce 11.3 Returns Policy Page:"
+msgstr "WooCommerce-11.3-Rückgaberichtlinienseite:"
+
+#: admin/settings-page.php:98
+msgid "Place [kintlora_portal] on your returns page and/or [kintlora_eu_withdrawal] on your EU statutory withdrawal page."
+msgstr "Platziere [kintlora_portal] auf deiner Retourenseite und/oder [kintlora_eu_withdrawal] auf deiner gesetzlichen EU-Widerrufsseite."
+
+#: admin/settings-page.php:17
+msgid "Kintlora Settings"
+msgstr "Kintlora-Einstellungen"
+
+#: admin/returns-dashboard.php:613
+msgid "Audit PDF"
+msgstr "Audit-PDF"
+
+#: admin/returns-dashboard.php:607
+msgid "Reject"
+msgstr "Ablehnen"
+
+#: admin/returns-dashboard.php:606
+msgid "Approve"
+msgstr "Genehmigen"
+
+#: admin/returns-dashboard.php:603
+msgid "Refund Order"
+msgstr "Bestellung erstatten"
+
+#: admin/returns-dashboard.php:603
+msgid "Refund & Restock"
+msgstr "Erstatten & wieder einlagern"
+
+#. translators: %d: total credit percentage such as 110
+#: admin/returns-dashboard.php:590
+msgid "Issue %d%% Credit"
+msgstr "%d %% Guthaben ausstellen"
+
+#: admin/returns-dashboard.php:548
+msgid "Stock levels will not be changed."
+msgstr "Lagerbestände werden nicht geändert."
+
+#: admin/returns-dashboard.php:547
+msgid "Returned item quantities will also be restocked."
+msgstr "Retournierte Artikelmengen werden außerdem wieder eingelagert."
+
+#. translators: 1: order ID, 2: currency, 3: formatted amount, 4: restock
+#. detail
+#: admin/returns-dashboard.php:542
+msgid "Create a native WooCommerce refund for Order #%1$d (%2$s %3$s)? %4$s"
+msgstr "Native WooCommerce-Erstattung für Bestellung #%1$d (%2$s %3$s) erstellen? %4$s"
+
+#. translators: 1: currency, 2: fee amount
+#: admin/returns-dashboard.php:535
+msgid " (Includes %1$s %2$s restocking fee deduction.)"
+msgstr " (Enthält %1$s %2$s Abzug für Rücknahmegebühr.)"
+
+#: admin/returns-dashboard.php:520
+msgid "No return or EU withdrawal requests yet."
+msgstr "Noch keine Retouren- oder EU-Widerrufsanfragen vorhanden."
+
+#: admin/returns-dashboard.php:515
+msgid "Actions"
+msgstr "Aktionen"
+
+#: admin/returns-dashboard.php:514
+msgid "Status"
+msgstr "Status"
+
+#: admin/returns-dashboard.php:513 public/shortcode-portal.php:156
+msgid "Reason"
+msgstr "Grund"
+
+#: admin/returns-dashboard.php:512
+msgid "Items & Value"
+msgstr "Artikel & Wert"
+
+#: admin/returns-dashboard.php:510
+msgid "Order"
+msgstr "Bestellung"
+
+#: admin/returns-dashboard.php:509
+msgid "ID"
+msgstr "ID"
+
+#: admin/returns-dashboard.php:491
+msgid "Item-level breakdown will appear once itemized returns are recorded."
+msgstr "Die artikelgenaue Aufschlüsselung erscheint, sobald einzelne Retourenpositionen erfasst wurden."
+
+#: admin/returns-dashboard.php:489
+msgid "Return Insights — Most Returned Items"
+msgstr "Retouren-Insights – Meistretournierte Artikel"
+
+#: admin/returns-dashboard.php:477
+msgid "Return Insights — Top Reasons"
+msgstr "Retouren-Insights – Häufigste Gründe"
+
+#: admin/returns-dashboard.php:471
+msgid "(Plus saved non-refundable Stripe/PayPal processing fees)"
+msgstr "(Zzgl. gesparter nicht erstattbarer Stripe-/PayPal-Gebühren)"
+
+#: admin/returns-dashboard.php:469
+msgid "Cash Flow Retained via Store Credit:"
+msgstr "Gesicherter Umsatz durch Shop-Guthaben:"
+
+#: admin/returns-dashboard.php:459
+msgid "Export CSV (Free)"
+msgstr "CSV exportieren (kostenlos)"
+
+#: admin/returns-dashboard.php:458
+msgid "Kintlora Returns & Retention"
+msgstr "Kintlora Retouren & Kundenbindung"
+
+#. translators: 1: UTC timestamp, 2: Kintlora version
+#: admin/returns-dashboard.php:347
+msgid "Durable-medium audit record generated at %1$s by Kintlora for WooCommerce v%2$s."
+msgstr "Audit-Beleg auf dauerhaftem Datenträger, erstellt am %1$s durch Kintlora for WooCommerce v%2$s."
+
+#: admin/returns-dashboard.php:338
+msgid "Tamper-Evident Verification Hash (SHA-256)"
+msgstr "Fälschungssicherer Prüfhash (SHA-256)"
+
+#: admin/returns-dashboard.php:332
+msgid "Declaration / Customer Note"
+msgstr "Erklärung / Kundennotiz"
+
+#: admin/returns-dashboard.php:317
+msgid "Shipment Tracking Evidence (WISMO)"
+msgstr "Sendungsverfolgungs-Nachweis (WISMO)"
+
+#: admin/returns-dashboard.php:307 admin/returns-dashboard.php:375
+#: includes/class-kintlora-credit-issuer.php:477
+msgid "Full order"
+msgstr "Gesamte Bestellung"
+
+#: admin/returns-dashboard.php:300
+msgid "Order Item"
+msgstr "Bestellposition"
+
+#: admin/returns-dashboard.php:293
+msgid "Estimated Value"
+msgstr "Geschätzter Wert"
+
+#: admin/returns-dashboard.php:292
+msgid "Quantity"
+msgstr "Menge"
+
+#: admin/returns-dashboard.php:291
+msgid "Item"
+msgstr "Artikel"
+
+#: admin/returns-dashboard.php:278
+msgid "Current Status & Resolution"
+msgstr "Aktueller Status & Lösung"
+
+#: admin/returns-dashboard.php:274
+msgid "Reason / Classification"
+msgstr "Grund / Klassifizierung"
+
+#: admin/returns-dashboard.php:270
+msgid "Declared / Submitted At"
+msgstr "Erklärt / Eingereicht am"
+
+#: admin/returns-dashboard.php:266 admin/returns-dashboard.php:511
+msgid "Customer"
+msgstr "Kunde"
+
+#: admin/returns-dashboard.php:262
+msgid "WooCommerce Order"
+msgstr "WooCommerce-Bestellung"
+
+#: admin/returns-dashboard.php:258
+msgid "Reference ID"
+msgstr "Referenz-ID"
+
+#: admin/returns-dashboard.php:250
+msgid "Return & Resolution Audit Receipt"
+msgstr "Retouren- & Lösungs-Audit-Beleg"
+
+#: admin/returns-dashboard.php:250
+msgid "Statutory EU Contract Withdrawal Receipt"
+msgstr "Beleg über gesetzlichen EU-Vertragswiderruf"
+
+#: admin/returns-dashboard.php:244
+msgid "Print / Save as PDF"
+msgstr "Drucken / Als PDF speichern"
+
+#: admin/returns-dashboard.php:243
+msgid "Back to Returns"
+msgstr "Zurück zu den Retouren"
+
+#: admin/returns-dashboard.php:238
+msgid "Return Audit Receipt"
+msgstr "Retouren-Audit-Beleg"
+
+#: admin/returns-dashboard.php:238
+msgid "EU Withdrawal Audit Receipt"
+msgstr "EU-Widerrufs-Audit-Beleg"
+
+#: admin/returns-dashboard.php:182
+msgid "Return or withdrawal record not found."
+msgstr "Retouren- oder Widerrufsdatensatz nicht gefunden."
+
+#: admin/returns-dashboard.php:158
+msgid "EU 2023/2673 Withdrawal"
+msgstr "EU-2023/2673-Widerruf"
+
+#: admin/returns-dashboard.php:157 public/shortcode-portal.php:161
+msgid "Delayed / missing package"
+msgstr "Verspätetes / fehlendes Paket"
+
+#: admin/returns-dashboard.php:156 public/shortcode-portal.php:160
+msgid "Not as expected"
+msgstr "Nicht wie erwartet"
+
+#: admin/returns-dashboard.php:155 public/shortcode-portal.php:159
+msgid "Arrived damaged"
+msgstr "Beschädigt angekommen"
+
+#: admin/returns-dashboard.php:154 public/shortcode-portal.php:158
+msgid "Wrong size / fit"
+msgstr "Falsche Größe / Passform"
+
+#: admin/returns-dashboard.php:106
+msgid "Return request rejected and customer notified."
+msgstr "Retourenanfrage abgelehnt und Kunde benachrichtigt."
+
+#: admin/returns-dashboard.php:100
+msgid "Return request approved and customer notified. You can now click \"Refund & Restock\" once the returned package arrives."
+msgstr "Retourenanfrage genehmigt und Kunde benachrichtigt. Sobald das Rücksendepaket eintrifft, kannst du auf „Erstatten & wieder einlagern“ klicken."
+
+#: admin/returns-dashboard.php:94
+msgid "Refund request processed."
+msgstr "Erstattungsanfrage verarbeitet."
+
+#. translators: 1: coupon code, 2: currency, 3: amount
+#: admin/returns-dashboard.php:85
+msgid "Issued store credit coupon %1$s (%2$s %3$s) and emailed the customer."
+msgstr "Shop-Guthaben-Gutschein %1$s (%2$s %3$s) ausgestellt und per E-Mail an den Kunden gesendet."
+
+#: admin/returns-dashboard.php:58 admin/returns-dashboard.php:128
+#: admin/returns-dashboard.php:170 admin/settings-page.php:71
+msgid "Unauthorized."
+msgstr "Nicht autorisiert."
+
+#: admin/returns-dashboard.php:37 admin/returns-dashboard.php:38
+msgid "Kintlora Returns"
+msgstr "Kintlora Retouren"
+
+#. Author URI of the plugin
+#: kintlora-for-woocommerce.php
+msgid "https://kintlora.com"
+msgstr "https://kintlora.com"
+
+#. Author of the plugin
+#: kintlora-for-woocommerce.php admin/settings-page.php:18
+msgid "Kintlora"
+msgstr "Kintlora"
+
+#. Description of the plugin
+#: kintlora-for-woocommerce.php
+msgid "Open-source self-service returns portal, live order & shipment tracking (WISMO), EU 2023/2673 withdrawal compliance, 110% store-credit retention, native WooCommerce refund & restock, and WordPress Abilities API (WC 11.3 MCP) support."
+msgstr "Open-Source-Self-Service-Retourenportal, Live-Bestell- & Sendungsverfolgung (WISMO), EU-2023/2673-Widerrufskonformität, 110-%-Shop-Guthaben, natives WooCommerce Erstatten & Einlagern sowie WordPress Abilities API (WC 11.3 MCP)."
+
+#. Plugin URI of the plugin
+#: kintlora-for-woocommerce.php
+msgid "https://kintlora.com/products/woocommerce-returns"
+msgstr "https://kintlora.com/de/products/woocommerce-returns"
+
+#. Plugin Name of the plugin
+#: kintlora-for-woocommerce.php admin/settings-page.php:97
+msgid "Kintlora for WooCommerce"
+msgstr "Kintlora for WooCommerce"
