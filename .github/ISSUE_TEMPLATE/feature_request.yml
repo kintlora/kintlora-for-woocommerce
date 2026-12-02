@@ -1,0 +1,40 @@
+name: Feature Request / Integration
+description: Suggest a new feature, tracking plugin integration, or compliance improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Returns Portal & Store Credit
+        - Shipment Tracking / Carrier Plugin Integration (WISMO)
+        - EU 2023/2673 & Regional Compliance
+        - Refunds, Restock & Reporting
+        - Developer Hooks, REST API, or Abilities API (MCP)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What workflow problem or store requirement are you trying to solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe how you would like this to work (UI, shortcode behavior, filter hook, plugin integration, etc.).
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Optional — share screenshots, third-party plugin meta key details, or relevant standards/documentation links.

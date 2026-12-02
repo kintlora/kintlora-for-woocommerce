@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Support & Setup Questions (WordPress.org Forum)
+    url: https://wordpress.org/support/plugin/kintlora-for-woocommerce/
+    about: Ask installation, configuration, shortcode, or general usage questions in the WordPress.org support forum.
+  - name: Report a Security Vulnerability
+    url: https://github.com/kintlora/kintlora-for-woocommerce/security/policy
+    about: Do not disclose security issues publicly. Follow our Security Policy to report vulnerabilities privately.
+  - name: Product Overview & Roadmap
+    url: https://kintlora.com/products/woocommerce-returns
+    about: View documentation, feature overview, and upcoming roadmap items.

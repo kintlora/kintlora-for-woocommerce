@@ -1,0 +1,103 @@
+name: Bug Report
+description: Report a reproducible bug, WooCommerce compatibility issue, or unexpected error.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug!
+        - For **setup or usage questions**, please use the [WordPress.org Support Forum](https://wordpress.org/support/plugin/kintlora-for-woocommerce/).
+        - For **security vulnerabilities**, please do **not** open a public issue — see our [Security Policy](https://github.com/kintlora/kintlora-for-woocommerce/security/policy).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      description: Which part of Kintlora for WooCommerce is affected?
+      options:
+        - Self-Service Returns Portal ([kintlora_portal])
+        - Order & Shipment Tracking (WISMO)
+        - EU 2023/2673 Withdrawal ([kintlora_eu_withdrawal]) & Audit PDF
+        - Store Credit (WC_Coupon)
+        - Native WooCommerce Refund & Restock
+        - Admin Dashboard, Settings, or CSV Export
+        - REST API, OTP / Order Ownership Verification, or Anti-Bot (Turnstile)
+        - WordPress Abilities API (MCP)
+        - Optional Kintlora Cloud Connector
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the actual behavior and what you expected to happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Provide clear step-by-step instructions to reproduce the issue.
+      placeholder: |
+        1. Configure ... under WooCommerce -> Kintlora
+        2. Visit the [kintlora_portal] page as a guest / logged-in buyer
+        3. Submit ...
+        4. Observe error ...
+    validations:
+      required: true
+
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Kintlora for WooCommerce Version
+      placeholder: "e.g. 0.2.4"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: WordPress / WooCommerce / PHP Versions
+      placeholder: "e.g. WP 6.8 / WC 11.3 / PHP 8.2"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: hpos
+    attributes:
+      label: WooCommerce Order Storage Mode
+      options:
+        - High-Performance Order Storage (HPOS)
+        - Legacy WordPress Posts Storage
+        - HPOS + Compatibility Mode
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: related_plugins
+    attributes:
+      label: Related Plugins & Theme
+      description: Optional — list active theme, tracking plugins (e.g. AST, AfterShip, WC Shipment Tracking), payment gateways, or caching/security plugins if relevant.
+      placeholder: "e.g. Storefront, AST, Stripe Gateway, Cloudflare Turnstile"
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs, Error Messages, or Screenshots
+      description: Optional — paste relevant PHP errors, WooCommerce -> Status -> Logs entries, or browser console output. Please redact secrets and customer PII.
+      render: text
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist
+      options:
+        - label: I have removed any real customer emails, order keys, API secrets, or private store credentials.
+          required: true
+        - label: I have searched existing issues to confirm this is not a duplicate.
+          required: false
