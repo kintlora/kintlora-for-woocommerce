@@ -1,7 +1,13 @@
 # Kintlora for WooCommerce
 
+[![WordPress Plugin Version](https://img.shields.io/wordpress/plugin/v/kintlora-for-woocommerce?label=WordPress.org)](https://wordpress.org/plugins/kintlora-for-woocommerce/)
+[![WordPress Plugin Active Installs](https://img.shields.io/wordpress/plugin/installs/kintlora-for-woocommerce)](https://wordpress.org/plugins/kintlora-for-woocommerce/)
+[![License: GPLv2+](https://img.shields.io/badge/License-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html)
+
 **Open-Source Order Tracking (WISMO), Self-Service Returns Portal, EU 2023/2673 Withdrawal Compliance, Store-Credit Retention, Native Refund/Restock & WordPress Abilities API (WC 11.3 MCP) for WooCommerce.**
 No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action Scheduler cron spam). 100% own your customer data — and stop losing non-refundable Stripe/PayPal processing fees on avoidable cash refunds.
+
+**[Install from WordPress.org →](https://wordpress.org/plugins/kintlora-for-woocommerce/)**
 
 ## Included in v0.2.4
 - **Cryptographic REST API Order Ownership Verification**: All order lookup, return submission, instant store-credit, and EU withdrawal REST endpoints enforce ownership proof inside `permission_callback` (logged-in order owner / `manage_woocommerce`, WooCommerce secret `order_key` email link, or a single-use 6-digit email OTP exchanged for a short-lived scope-bound `access_token`), with zero account login required for guests.
@@ -20,7 +26,7 @@ No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action 
 - One-click Chargeback Evidence PDF packs & Shopify multi-platform adapter
 
 ## Quick Start
-1. Copy `kintlora-for-woocommerce` into `wp-content/plugins/` and activate it.
+1. **Install from WordPress.org (Recommended):** Go to **Plugins -> Add New** in your WordPress admin, search for **Kintlora for WooCommerce**, and click **Install Now** → **Activate** (or download from [wordpress.org/plugins/kintlora-for-woocommerce](https://wordpress.org/plugins/kintlora-for-woocommerce/)).
 2. Configure return window, max auto-approve amount, credit bonus %, native refund/restock preferences, and notification email under **WooCommerce -> Kintlora**.
 3. Add `[kintlora_portal]` to your Order Tracking / Returns page and/or `[kintlora_eu_withdrawal]` to your EU withdrawal page.
 4. Enter carrier tracking numbers in the **Kintlora Shipment Tracking (WISMO)** metabox on any WooCommerce order (or keep using WooCommerce Shipment Tracking / AST / AfterShip).
