@@ -10,6 +10,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Kintlora_Credit_Issuer {
 
 	/**
+	 * Safely merge additional structured metadata into a return row's ai_recommendation JSON column
+	 * without overwriting existing fields such as EU SHA-256 audit hashes or Cloud recommendations.
+	 *
+	 * @param array $row   Return database row.
+	 * @param array $extra Associative array of keys to merge.
+	 * @return string JSON string.
+	 */
+	private static function merge_record_metadata( array $row, array $extra ) {
+		$existing = array();
+		if ( ! empty( $row['ai_recommendation'] ) ) {
+			$decoded = json_decode( (string) $row['ai_recommendation'], true );
+			if ( is_array( $decoded ) ) {
+				$existing = $decoded;
+			} else {
+				$existing = array( 'note' => (string) $row['ai_recommendation'] );
+			}
+		}
+
+		return (string) wp_json_encode( array_merge( $existing, $extra ) );
+	}
+
+	/**
 	 * Issue a single-use, email-restricted WooCommerce store credit coupon for a return row.
 	 *
 	 * @param array      $row                Return database row.
@@ -35,17 +57,32 @@ class Kintlora_Credit_Issuer {
 		$coupon->set_email_restrictions( array( $row['customer_email'] ) );
 		$coupon->save();
 
+		$merged_meta = self::merge_record_metadata(
+			$row,
+			array(
+				'credit_resolution' => array(
+					'coupon_code'   => $coupon_code,
+					'base_amount'   => round( $base_amount, 2 ),
+					'bonus_pct'     => round( $bonus_pct, 2 ),
+					'credit_amount' => $credit_total,
+					'currency'      => (string) $order->get_currency(),
+					'issued_at'     => gmdate( 'Y-m-d H:i:s \U\T\C' ),
+				),
+			)
+		);
+
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->update(
 			$table,
 			array(
-				'status'          => 'store_credit_issued',
-				'resolution_type' => 'offer_store_credit',
+				'status'            => 'store_credit_issued',
+				'resolution_type'   => 'offer_store_credit',
+				'ai_recommendation' => $merged_meta,
 			),
 			array( 'id' => (int) $row['id'] ),
-			array( '%s', '%s' ),
+			array( '%s', '%s', '%s' ),
 			array( '%d' )
 		);
 
@@ -392,7 +429,25 @@ class Kintlora_Credit_Issuer {
 			);
 		}
 
-		$refund_id = (int) $refund->get_id();
+		$refund_id      = (int) $refund->get_id();
+		$items_subtotal = round( max( 0.0, $gross_target - $shipping_refunded ), $decimals );
+		$merged_meta    = self::merge_record_metadata(
+			$row,
+			array(
+				'refund_resolution' => array(
+					'refund_id'         => $refund_id,
+					'items_subtotal'    => $items_subtotal,
+					'gross_amount'      => round( $gross_target, $decimals ),
+					'shipping_refunded' => round( $shipping_refunded, $decimals ),
+					'restocking_fee'    => round( $fee_applied, $decimals ),
+					'net_refund'        => round( $refund_amount, $decimals ),
+					'currency'          => (string) $order->get_currency(),
+					'restocked'         => (bool) ( $restock_enabled && ! empty( $line_items ) ),
+					'gateway_refunded'  => (bool) $attempt_gateway_refund,
+					'refunded_at'       => gmdate( 'Y-m-d H:i:s \U\T\C' ),
+				),
+			)
+		);
 
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
@@ -400,12 +455,13 @@ class Kintlora_Credit_Issuer {
 		$wpdb->update(
 			$table,
 			array(
-				'status'          => 'refunded',
-				'resolution_type' => $attempt_gateway_refund ? 'wc_gateway_refund' : 'wc_manual_refund',
-				'refund_id'       => $refund_id,
+				'status'            => 'refunded',
+				'resolution_type'   => $attempt_gateway_refund ? 'wc_gateway_refund' : 'wc_manual_refund',
+				'refund_id'         => $refund_id,
+				'ai_recommendation' => $merged_meta,
 			),
 			array( 'id' => (int) $row['id'] ),
-			array( '%s', '%s', '%d' ),
+			array( '%s', '%s', '%d', '%s' ),
 			array( '%d' )
 		);
 

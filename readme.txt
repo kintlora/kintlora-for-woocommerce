@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 8.0
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.2.4
+Stable tag: 0.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,13 +16,13 @@ Open-source returns portal, WISMO tracking, EU 2023/2673 withdrawal & PDF audit 
 
 Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees and zero plugin bloat (no Action Scheduler cron spam). Turn cash refunds into 110% store credit to keep both order revenue and non-refundable Stripe/PayPal processing fees.
 
-Included in v0.2.4:
+Included in v0.2.5:
 
 * **Order Status & Shipment Tracking Lookup (WISMO) inside `[kintlora_portal]`**: Buyers verify ownership via their logged-in account, verified order link, or a one-time 6-digit email code to see live order status, destination, carrier tracking numbers with clickable tracking links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, custom meta, or Kintlora's built-in HPOS order tracking metabox), and any existing return/refund status.
 * **Item-Level Partial Returns Portal (`[kintlora_portal]`)**: Per-item and quantity selection with server-side pro-rated valuation, configurable return window counted from completion date, optional restocking/return fee on standard cash refunds (never applied to store credit or statutory EU withdrawals), automatic WooCommerce 11.3 Returns Policy page link, already-refunded quantity awareness, and duplicate-request protection.
 * **Instant Self-Service & Admin Store Credit (`WC_Coupon`)**: Eligible buyers (within your Max Auto-Approve Amount) can claim an instant single-use, email-locked bonus store credit coupon immediately, or merchants can issue it in one click from **WooCommerce -> Kintlora Returns**.
 * **Native WooCommerce Refund & Restock (`wc_create_refund()`) — WooCommerce 11.3 Hardened**: Process full or partial native WooCommerce refunds directly from **WooCommerce -> Kintlora Returns**, with strict per-line remaining refundable amount clamping for WooCommerce 11.3, automatic inventory restocking, optional full-order EU outbound shipping refund, optional payment-gateway refunds (Stripe, PayPal, etc.), confirmation emails, and WC Refund ID tracking.
-* **Full EU Directive 2023/2673 (Article 11a / § 356a BGB) Withdrawal Button (`[kintlora_eu_withdrawal]`)**: Auto-creates a dedicated withdrawal page on activation, adds prominent entry points in the storefront footer bar, customer order emails, and My Account / Thank-You pages, supports guest no-login partial-item withdrawals, customizable localized statutory button labels (EN / DE / FR / IT / ES / NL), Article 16 exemptions, SHA-256 audit hashes, durable-medium confirmation emails, and **one-click printable / Save-as-PDF Audit Receipts**.
+* **Full EU Directive 2023/2673 (Article 11a / § 356a BGB) Withdrawal Button (`[kintlora_eu_withdrawal]`)**: Auto-creates a dedicated withdrawal page on activation, adds prominent entry points in the storefront footer bar, customer order emails, and My Account / Thank-You pages, includes a built-in Technical Readiness Check card (with one-click page creation/repair) and UTC 14-day reference refund clock badges (Art. 13(3) / § 357 Abs. 4 BGB retention-right aware), supports guest no-login partial-item withdrawals, customizable localized statutory button labels (EN / DE / FR / IT / ES / NL), Article 16 exemptions, SHA-256 audit hashes, durable-medium confirmation emails, and **one-click printable / Save-as-PDF Audit Receipts** (with coupon code and refund settlement breakdown).
 * **Built-In Anti-Bot Protection & Return Insights**: Always-on local IP rate limiting and hidden honeypot fields on all public endpoints, optional Cloudflare Turnstile verification, and lightweight dashboard analytics showing top return reasons and most-returned items.
 * **WordPress Abilities API (WooCommerce 11.3+ MCP Standard)**: Registers read-only, least-privilege (`manage_woocommerce`) schema-validated abilities (`kintlora/lookup-order-tracking`, `kintlora/list-returns`, `kintlora/check-return-eligibility`) compatible with the official WordPress MCP Adapter.
 * **WooCommerce HPOS, Free CSV Export & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility, isolates storefront/email hooks against runtime exceptions (WC 11.2.2+ safe), exports full CSV reports for free, and exposes `GET /wp-json/kintlora/v1/returns`.
@@ -77,6 +77,12 @@ This plugin works 100% locally by default and makes no external requests unless 
 4. WooCommerce Admin Kintlora settings page for return window, max auto-approve amount, optional restocking fee, native refund/restock, anti-bot Turnstile protection, WordPress Abilities API status, and optional Kintlora Cloud credentials.
 
 == Changelog ==
+
+= 0.2.5 =
+* Added EU Directive 2023/2673 & Art. 13 14-day reference refund clock badges on unresolved EU withdrawal requests in **WooCommerce -> Kintlora Returns** (calculated from UTC `declared_at` with Art. 13(3) / § 357 Abs. 4 BGB physical-goods retention guidance).
+* Added an embedded **EU 2023/2673 (§ 356a BGB) Technical Readiness Check** card inside the EU settings section (with a secure POST + nonce one-click **Create / Repair Page** action, neutral disabled state for non-EU stores, and open >14d EU withdrawal counter).
+* Upgraded the printable **Audit PDF Receipt** and returns table: issuing Store Credit coupons or processing native WooCommerce refunds now persists structured resolution metadata (coupon code, bonus %, items subtotal, EU outbound shipping refunded, restocking fee deducted, net refund, restock & gateway flags) without overwriting existing EU SHA-256 audit hashes, displays the coupon code in the dashboard Status column, and includes an explicit non-VAT-invoice audit disclaimer.
+* Added complete German (`de_DE`) translation files (`languages/kintlora-for-woocommerce.pot`, `.po`, and `.mo`) and declared `Domain Path: /languages`.
 
 = 0.2.4 =
 * Security hardening: replaced `__return_true` on all order-access, return-submission, instant-credit, and EU withdrawal REST API endpoints with cryptographic ownership verification in `permission_callback` (authenticated order owner / `manage_woocommerce`, WooCommerce secret `order_key`, single-use 6-digit email OTP exchanged for a short-lived scope-bound `access_token`, and single-use `accept_token`).

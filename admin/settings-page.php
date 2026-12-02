@@ -9,6 +9,7 @@ class Kintlora_Admin_Settings {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_post_kintlora_test_connection', array( __CLASS__, 'handle_test_connection' ) );
+		add_action( 'admin_post_kintlora_repair_eu_page', array( __CLASS__, 'handle_repair_eu_page' ) );
 	}
 
 	public static function add_menu() {
@@ -77,6 +78,129 @@ class Kintlora_Admin_Settings {
 
 		wp_safe_redirect( admin_url( 'admin.php?page=kintlora-settings&conn_tested=1' ) );
 		exit;
+	}
+
+	/**
+	 * Secure POST-only action to create or repair the dedicated EU Directive 2023/2673 withdrawal page.
+	 */
+	public static function handle_repair_eu_page() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'Unauthorized.', 'kintlora-for-woocommerce' ) );
+		}
+		check_admin_referer( 'kintlora_repair_eu_page' );
+
+		$page_id = absint( get_option( 'kintlora_eu_page_id', 0 ) );
+		$post    = $page_id > 0 ? get_post( $page_id ) : null;
+
+		if ( ! ( $post instanceof WP_Post ) || 'page' !== $post->post_type || 'trash' === $post->post_status ) {
+			$existing = get_page_by_path( 'withdraw-from-contract' );
+			if ( $existing instanceof WP_Post && 'trash' !== $existing->post_status ) {
+				$post = $existing;
+			} else {
+				$post = null;
+			}
+		}
+
+		if ( $post instanceof WP_Post ) {
+			$content      = (string) $post->post_content;
+			$needs_update = false;
+			$update_args  = array( 'ID' => (int) $post->ID );
+
+			if ( 'publish' !== $post->post_status ) {
+				$update_args['post_status'] = 'publish';
+				$needs_update               = true;
+			}
+			if ( ! has_shortcode( $content, 'kintlora_eu_withdrawal' ) ) {
+				$update_args['post_content'] = trim( $content . "\n\n[kintlora_eu_withdrawal]" );
+				$needs_update                = true;
+			}
+
+			if ( $needs_update ) {
+				wp_update_post( $update_args );
+			}
+			update_option( 'kintlora_eu_page_id', (int) $post->ID );
+			$result = array(
+				'ok'      => true,
+				'message' => __( 'EU Withdrawal page is now published and linked with [kintlora_eu_withdrawal].', 'kintlora-for-woocommerce' ),
+			);
+		} else {
+			$new_id = wp_insert_post(
+				array(
+					'post_title'   => __( 'Withdraw from Contract', 'kintlora-for-woocommerce' ),
+					'post_name'    => 'withdraw-from-contract',
+					'post_content' => '[kintlora_eu_withdrawal]',
+					'post_status'  => 'publish',
+					'post_type'    => 'page',
+				)
+			);
+			if ( ! is_wp_error( $new_id ) && $new_id > 0 ) {
+				update_option( 'kintlora_eu_page_id', (int) $new_id );
+				$result = array(
+					'ok'      => true,
+					'message' => __( 'Created and published a new EU Withdrawal page with [kintlora_eu_withdrawal].', 'kintlora-for-woocommerce' ),
+				);
+			} else {
+				$result = array(
+					'ok'      => false,
+					'message' => __( 'Could not create the EU Withdrawal page. Please create a page with [kintlora_eu_withdrawal] manually.', 'kintlora-for-woocommerce' ),
+				);
+			}
+		}
+
+		set_transient( 'kintlora_conn_test_' . get_current_user_id(), $result, 60 );
+		wp_safe_redirect( admin_url( 'admin.php?page=kintlora-settings#kintlora-eu-section' ) );
+		exit;
+	}
+
+	/**
+	 * Evaluate local EU Directive 2023/2673 (§ 356a BGB) configuration readiness without any cron overhead.
+	 *
+	 * @return array
+	 */
+	private static function get_eu_compliance_readiness() {
+		$page_id        = absint( get_option( 'kintlora_eu_page_id', 0 ) );
+		$footer_enabled = (bool) (int) get_option( 'kintlora_eu_show_footer_bar', 1 );
+		$email_enabled  = (bool) (int) get_option( 'kintlora_eu_show_in_emails', 1 );
+		// Setting EU Withdrawal Page to 0 disables all automatic EU entry points in Kintlora_EU_Withdrawal.
+		$is_disabled    = ( 0 === $page_id );
+
+		$post          = $page_id > 0 ? get_post( $page_id ) : null;
+		$page_ok       = ( $post instanceof WP_Post && 'page' === $post->post_type && 'publish' === $post->post_status && has_shortcode( (string) $post->post_content, 'kintlora_eu_withdrawal' ) );
+		$page_url      = $page_ok ? get_permalink( $post ) : '';
+		$elapsed_count = 0;
+
+		global $wpdb;
+		$table = $wpdb->prefix . 'kintlora_returns';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$open_eu_rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT id, reason, resolution_type, status, ai_recommendation, created_at FROM %i WHERE status IN ('pending', 'approved') AND (reason = %s OR resolution_type = %s) ORDER BY id ASC LIMIT %d",
+				$table,
+				'eu_statutory_withdrawal',
+				'eu_withdrawal',
+				200
+			),
+			ARRAY_A
+		);
+
+		if ( is_array( $open_eu_rows ) && class_exists( 'Kintlora_Returns_Dashboard' ) ) {
+			foreach ( $open_eu_rows as $eu_row ) {
+				$sla = Kintlora_Returns_Dashboard::get_eu_sla_info( $eu_row );
+				if ( is_array( $sla ) && 'elapsed' === $sla['state'] ) {
+					$elapsed_count++;
+				}
+			}
+		}
+
+		return array(
+			'is_disabled'    => $is_disabled,
+			'page_id'        => $page_id,
+			'page_ok'        => $page_ok,
+			'page_url'       => $page_url,
+			'footer_enabled' => $footer_enabled,
+			'email_enabled'  => $email_enabled,
+			'elapsed_count'  => $elapsed_count,
+		);
 	}
 
 	public static function render_page() {
@@ -192,8 +316,102 @@ class Kintlora_Admin_Settings {
 				</table>
 
 				<hr style="margin:24px 0;">
-				<h2><?php echo esc_html__( 'EU Directive 2023/2673 Withdrawal Button (Article 11a)', 'kintlora-for-woocommerce' ); ?></h2>
+				<h2 id="kintlora-eu-section"><?php echo esc_html__( 'EU Directive 2023/2673 Withdrawal Button (Article 11a)', 'kintlora-for-woocommerce' ); ?></h2>
 				<p><?php echo esc_html__( 'Configure permanent visibility, localized statutory button labels, and Article 16 exemptions for EU consumers.', 'kintlora-for-woocommerce' ); ?></p>
+
+				<?php $eu_check = self::get_eu_compliance_readiness(); ?>
+				<?php if ( $eu_check['is_disabled'] ) : ?>
+					<div style="margin:12px 0 16px;padding:12px 16px;background:#f9fafb;border:1px solid #d1d5db;border-left:4px solid #6b7280;border-radius:4px;max-width:760px;font-size:13px;color:#374151;">
+						<strong><?php echo esc_html__( 'EU Compliance Status:', 'kintlora-for-woocommerce' ); ?></strong>
+						<?php echo esc_html__( 'Disabled (suitable for non-EU stores). If you sell to EU consumers, you can create and link the withdrawal page in one click:', 'kintlora-for-woocommerce' ); ?>
+						<button type="submit" form="kintlora-repair-eu-page-form" class="button button-small" style="margin-left:8px;"><?php echo esc_html__( 'Create EU Withdrawal Page', 'kintlora-for-woocommerce' ); ?></button>
+						<?php if ( $eu_check['elapsed_count'] > 0 ) : ?>
+							<div style="margin-top:8px;color:#b91c1c;">
+								&#9888;
+								<?php
+								echo esc_html(
+									sprintf(
+										/* translators: %d: count of open EU withdrawals past 14 days */
+										_n(
+											'%d open EU withdrawal request is past the 14-day reference clock — verify return receipt / Art. 13(3) status.',
+											'%d open EU withdrawal requests are past the 14-day reference clock — verify return receipt / Art. 13(3) status.',
+											$eu_check['elapsed_count'],
+											'kintlora-for-woocommerce'
+										),
+										$eu_check['elapsed_count']
+									)
+								);
+								?>
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=kintlora-returns' ) ); ?>"><?php echo esc_html__( 'Open Kintlora Returns', 'kintlora-for-woocommerce' ); ?></a>
+							</div>
+						<?php endif; ?>
+					</div>
+				<?php else : ?>
+					<?php
+					$eu_all_green = ( $eu_check['page_ok'] && $eu_check['footer_enabled'] && $eu_check['email_enabled'] && 0 === $eu_check['elapsed_count'] );
+					$eu_border    = $eu_all_green ? '#059669' : '#d97706';
+					?>
+					<div style="margin:12px 0 16px;padding:14px 18px;background:#ffffff;border:1px solid #d1d5db;border-left:4px solid <?php echo esc_attr( $eu_border ); ?>;border-radius:4px;max-width:760px;font-size:13px;">
+						<div style="font-weight:700;margin-bottom:8px;color:#111827;">
+							<?php echo esc_html__( 'EU 2023/2673 (§ 356a BGB) Technical Readiness Check', 'kintlora-for-woocommerce' ); ?>
+						</div>
+						<ul style="margin:0;padding:0;list-style:none;display:grid;gap:6px;">
+							<li>
+								<?php if ( $eu_check['page_ok'] ) : ?>
+									<span style="color:#047857;font-weight:600;">&#10003;</span>
+									<?php echo esc_html__( 'Withdrawal page is published and contains [kintlora_eu_withdrawal].', 'kintlora-for-woocommerce' ); ?>
+									<a href="<?php echo esc_url( $eu_check['page_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'View Page', 'kintlora-for-woocommerce' ); ?></a>
+								<?php else : ?>
+									<span style="color:#b45309;font-weight:600;">&#9888;</span>
+									<?php echo esc_html__( 'Withdrawal page is missing, unpublished, or missing the [kintlora_eu_withdrawal] shortcode.', 'kintlora-for-woocommerce' ); ?>
+									<button type="submit" form="kintlora-repair-eu-page-form" class="button button-small" style="margin-left:6px;"><?php echo esc_html__( 'Create / Repair Page', 'kintlora-for-woocommerce' ); ?></button>
+								<?php endif; ?>
+							</li>
+							<li>
+								<?php if ( $eu_check['footer_enabled'] ) : ?>
+									<span style="color:#047857;font-weight:600;">&#10003;</span>
+									<?php echo esc_html__( 'Storefront footer withdrawal bar is enabled.', 'kintlora-for-woocommerce' ); ?>
+								<?php else : ?>
+									<span style="color:#b45309;font-weight:600;">&#9888;</span>
+									<?php echo esc_html__( 'Storefront footer withdrawal bar is disabled (enable below for permanent EU / § 356a BGB visibility).', 'kintlora-for-woocommerce' ); ?>
+								<?php endif; ?>
+							</li>
+							<li>
+								<?php if ( $eu_check['email_enabled'] ) : ?>
+									<span style="color:#047857;font-weight:600;">&#10003;</span>
+									<?php echo esc_html__( 'Direct withdrawal link in customer order emails is enabled.', 'kintlora-for-woocommerce' ); ?>
+								<?php else : ?>
+									<span style="color:#b45309;font-weight:600;">&#9888;</span>
+									<?php echo esc_html__( 'Order email withdrawal link is disabled (recommended for guest convenience).', 'kintlora-for-woocommerce' ); ?>
+								<?php endif; ?>
+							</li>
+							<li>
+								<?php if ( 0 === $eu_check['elapsed_count'] ) : ?>
+									<span style="color:#047857;font-weight:600;">&#10003;</span>
+									<?php echo esc_html__( 'No open EU withdrawal requests older than 14 days.', 'kintlora-for-woocommerce' ); ?>
+								<?php else : ?>
+									<span style="color:#b91c1c;font-weight:600;">&#9888;</span>
+									<?php
+									echo esc_html(
+										sprintf(
+											/* translators: %d: count of open EU withdrawals past 14 days */
+											_n(
+												'%d open EU withdrawal request is past the 14-day reference clock — verify return receipt / Art. 13(3) status.',
+												'%d open EU withdrawal requests are past the 14-day reference clock — verify return receipt / Art. 13(3) status.',
+												$eu_check['elapsed_count'],
+												'kintlora-for-woocommerce'
+											),
+											$eu_check['elapsed_count']
+										)
+									);
+									?>
+									<a href="<?php echo esc_url( admin_url( 'admin.php?page=kintlora-returns' ) ); ?>"><?php echo esc_html__( 'Open Kintlora Returns', 'kintlora-for-woocommerce' ); ?></a>
+								<?php endif; ?>
+							</li>
+						</ul>
+					</div>
+				<?php endif; ?>
+
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="kintlora_eu_page_id"><?php echo esc_html__( 'EU Withdrawal Page', 'kintlora-for-woocommerce' ); ?></label></th>
@@ -278,6 +496,11 @@ class Kintlora_Admin_Settings {
 					</tr>
 				</table>
 				<?php submit_button(); ?>
+			</form>
+
+			<form id="kintlora-repair-eu-page-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:none;">
+				<?php wp_nonce_field( 'kintlora_repair_eu_page' ); ?>
+				<input type="hidden" name="action" value="kintlora_repair_eu_page">
 			</form>
 
 			<hr style="margin:24px 0;">

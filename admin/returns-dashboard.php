@@ -162,6 +162,99 @@ class Kintlora_Returns_Dashboard {
 	}
 
 	/**
+	 * Compute the EU Directive 2023/2673 / Art. 13 14-day refund reference clock for unresolved EU withdrawals.
+	 * Uses the UTC declared_at timestamp stored in ai_recommendation JSON when available (falling back to created_at)
+	 * to avoid server-local timezone drift.
+	 *
+	 * Note: Under EU Consumer Rights Directive Art. 13(3) / § 357 Abs. 4 BGB, merchants may legally withhold
+	 * physical-goods refunds until returned goods or proof of return shipment is received.
+	 *
+	 * @param array $row Return database row.
+	 * @return array|null
+	 */
+	public static function get_eu_sla_info( array $row ) {
+		$is_eu = ( 'eu_statutory_withdrawal' === (string) ( $row['reason'] ?? '' ) || 'eu_withdrawal' === (string) ( $row['resolution_type'] ?? '' ) );
+		if ( ! $is_eu ) {
+			return null;
+		}
+
+		$status = (string) ( $row['status'] ?? '' );
+		if ( 'pending' !== $status && 'approved' !== $status ) {
+			return null;
+		}
+
+		$meta        = ! empty( $row['ai_recommendation'] ) ? json_decode( (string) $row['ai_recommendation'], true ) : array();
+		$declared_ts = false;
+
+		if ( is_array( $meta ) && ! empty( $meta['declared_at'] ) ) {
+			$declared_ts = strtotime( (string) $meta['declared_at'] );
+		}
+		if ( false === $declared_ts && ! empty( $row['created_at'] ) ) {
+			$raw_created = (string) $row['created_at'];
+			$declared_ts = strtotime( $raw_created . ' UTC' );
+			if ( false === $declared_ts ) {
+				$declared_ts = strtotime( $raw_created );
+			}
+		}
+		if ( false === $declared_ts ) {
+			return null;
+		}
+
+		$deadline_ts = $declared_ts + ( 14 * DAY_IN_SECONDS );
+		$seconds_rem = $deadline_ts - time();
+		$days_rem    = (int) ceil( $seconds_rem / DAY_IN_SECONDS );
+
+		if ( $seconds_rem < 0 ) {
+			$days_past = max( 1, (int) floor( abs( $seconds_rem ) / DAY_IN_SECONDS ) );
+			return array(
+				'state'   => 'elapsed',
+				'days'    => $days_past,
+				'label'   => sprintf(
+					/* translators: %d: number of days elapsed past 14-day reference window */
+					__( 'EU 14d elapsed (+%dd · check return proof)', 'kintlora-for-woocommerce' ),
+					$days_past
+				),
+				'tooltip' => __( '14 days have passed since withdrawal declaration. Under EU Art. 13(3) / § 357 Abs. 4 BGB, refunds for physical goods may be withheld until returned items or return-shipment proof is received.', 'kintlora-for-woocommerce' ),
+				'bg'      => '#fef2f2',
+				'border'  => '#fecaca',
+				'color'   => '#991b1b',
+			);
+		}
+
+		if ( $days_rem <= 3 ) {
+			return array(
+				'state'   => 'soon',
+				'days'    => $seconds_rem < DAY_IN_SECONDS ? 0 : $days_rem,
+				'label'   => $seconds_rem < DAY_IN_SECONDS
+					? __( 'EU 14d clock: Due today', 'kintlora-for-woocommerce' )
+					: sprintf(
+						/* translators: %d: remaining days in 14-day EU refund window */
+						__( 'EU 14d clock: Due in %dd', 'kintlora-for-woocommerce' ),
+						$days_rem
+					),
+				'tooltip' => __( 'EU Directive 2023/2673 & Art. 13 reference refund deadline (for physical goods, may be withheld under Art. 13(3) until goods or return-shipment proof is received).', 'kintlora-for-woocommerce' ),
+				'bg'      => '#fffbeb',
+				'border'  => '#fde68a',
+				'color'   => '#92400e',
+			);
+		}
+
+		return array(
+			'state'   => 'ok',
+			'days'    => $days_rem,
+			'label'   => sprintf(
+				/* translators: %d: remaining days in 14-day EU refund window */
+				__( 'EU 14d clock: %dd left', 'kintlora-for-woocommerce' ),
+				$days_rem
+			),
+			'tooltip' => __( 'EU Directive 2023/2673 & Art. 13 reference refund deadline (for physical goods, may be withheld under Art. 13(3) until goods or return-shipment proof is received).', 'kintlora-for-woocommerce' ),
+			'bg'      => '#ecfdf5',
+			'border'  => '#a7f3d0',
+			'color'   => '#065f46',
+		);
+	}
+
+	/**
 	 * Render a clean printable / Save-as-PDF durable-medium audit receipt for EU 2023/2673 (§ 356a BGB)
 	 * withdrawals and standard return records (includes SHA-256 audit hash & WISMO shipment tracking).
 	 */
@@ -312,6 +405,72 @@ class Kintlora_Returns_Dashboard {
 					</tbody>
 				</table>
 
+				<?php
+				$credit_res = ( is_array( $meta ) && isset( $meta['credit_resolution'] ) && is_array( $meta['credit_resolution'] ) )
+					? $meta['credit_resolution']
+					: null;
+				$refund_res = ( is_array( $meta ) && isset( $meta['refund_resolution'] ) && is_array( $meta['refund_resolution'] ) )
+					? $meta['refund_resolution']
+					: null;
+				?>
+
+				<?php if ( $credit_res && ! empty( $credit_res['coupon_code'] ) ) : ?>
+					<div style="margin-top:14px;padding:12px 14px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:6px;font-size:13px;">
+						<div class="kv-label" style="margin-bottom:6px;color:#0f766e;"><?php echo esc_html__( 'Store Credit Coupon Resolution', 'kintlora-for-woocommerce' ); ?></div>
+						<div><strong><?php echo esc_html__( 'Coupon Code:', 'kintlora-for-woocommerce' ); ?></strong> <code><?php echo esc_html( (string) $credit_res['coupon_code'] ); ?></code></div>
+						<div>
+							<strong><?php echo esc_html__( 'Issued Credit Value:', 'kintlora-for-woocommerce' ); ?></strong>
+							<?php echo esc_html( (string) ( $credit_res['currency'] ?? $currency ) . ' ' . number_format( (float) ( $credit_res['credit_amount'] ?? 0 ), 2 ) ); ?>
+							<?php if ( ! empty( $credit_res['bonus_pct'] ) ) : ?>
+								<?php
+								$bonus_note = sprintf(
+									/* translators: %s: bonus percentage */
+									__( 'includes +%s%% retention bonus', 'kintlora-for-woocommerce' ),
+									(string) $credit_res['bonus_pct']
+								);
+								?>
+								(<?php echo esc_html( $bonus_note ); ?>)
+							<?php endif; ?>
+						</div>
+						<?php if ( ! empty( $credit_res['issued_at'] ) ) : ?>
+							<div><strong><?php echo esc_html__( 'Issued At:', 'kintlora-for-woocommerce' ); ?></strong> <?php echo esc_html( (string) $credit_res['issued_at'] ); ?></div>
+						<?php endif; ?>
+					</div>
+				<?php endif; ?>
+
+				<?php if ( $refund_res ) : ?>
+					<?php
+					$r_curr          = (string) ( $refund_res['currency'] ?? $currency );
+					$r_shipping      = isset( $refund_res['shipping_refunded'] ) ? (float) $refund_res['shipping_refunded'] : 0.0;
+					$r_items_sub     = isset( $refund_res['items_subtotal'] )
+						? (float) $refund_res['items_subtotal']
+						: ( isset( $refund_res['gross_amount'] ) ? max( 0.0, (float) $refund_res['gross_amount'] - $r_shipping ) : null );
+					?>
+					<div style="margin-top:14px;padding:12px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;">
+						<div class="kv-label" style="margin-bottom:6px;"><?php echo esc_html__( 'WooCommerce Refund Settlement Breakdown', 'kintlora-for-woocommerce' ); ?></div>
+						<div><strong><?php echo esc_html__( 'WooCommerce Refund ID:', 'kintlora-for-woocommerce' ); ?></strong> #<?php echo esc_html( (string) ( $refund_res['refund_id'] ?? $row['refund_id'] ) ); ?></div>
+						<?php if ( null !== $r_items_sub ) : ?>
+							<div><strong><?php echo esc_html__( 'Items Subtotal:', 'kintlora-for-woocommerce' ); ?></strong> <?php echo esc_html( $r_curr . ' ' . number_format( $r_items_sub, 2 ) ); ?></div>
+						<?php endif; ?>
+						<?php if ( $r_shipping > 0 ) : ?>
+							<div><strong><?php echo esc_html__( 'EU Outbound Shipping Included:', 'kintlora-for-woocommerce' ); ?></strong> +<?php echo esc_html( $r_curr . ' ' . number_format( $r_shipping, 2 ) ); ?></div>
+						<?php endif; ?>
+						<?php if ( ! empty( $refund_res['restocking_fee'] ) && (float) $refund_res['restocking_fee'] > 0 ) : ?>
+							<div><strong><?php echo esc_html__( 'Restocking Fee Deducted:', 'kintlora-for-woocommerce' ); ?></strong> -<?php echo esc_html( $r_curr . ' ' . number_format( (float) $refund_res['restocking_fee'], 2 ) ); ?></div>
+						<?php endif; ?>
+						<div><strong><?php echo esc_html__( 'Net Refund Processed:', 'kintlora-for-woocommerce' ); ?></strong> <?php echo esc_html( $r_curr . ' ' . number_format( (float) ( $refund_res['net_refund'] ?? 0 ), 2 ) ); ?></div>
+						<div>
+							<strong><?php echo esc_html__( 'Processing Details:', 'kintlora-for-woocommerce' ); ?></strong>
+							<?php echo esc_html( ! empty( $refund_res['restocked'] ) ? __( 'Items restocked', 'kintlora-for-woocommerce' ) : __( 'Stock unchanged', 'kintlora-for-woocommerce' ) ); ?>
+							&middot;
+							<?php echo esc_html( ! empty( $refund_res['gateway_refunded'] ) ? __( 'Automatic payment-gateway refund', 'kintlora-for-woocommerce' ) : __( 'Manual WooCommerce refund record', 'kintlora-for-woocommerce' ) ); ?>
+						</div>
+						<?php if ( ! empty( $refund_res['refunded_at'] ) ) : ?>
+							<div><strong><?php echo esc_html__( 'Processed At:', 'kintlora-for-woocommerce' ); ?></strong> <?php echo esc_html( (string) $refund_res['refunded_at'] ); ?></div>
+						<?php endif; ?>
+					</div>
+				<?php endif; ?>
+
 				<?php if ( ! empty( $tracking_list ) ) : ?>
 					<div style="margin-top:14px;">
 						<div class="kv-label" style="margin-bottom:6px;"><?php echo esc_html__( 'Shipment Tracking Evidence (WISMO)', 'kintlora-for-woocommerce' ); ?></div>
@@ -340,16 +499,21 @@ class Kintlora_Returns_Dashboard {
 				</div>
 
 				<div class="foot">
-					<?php
-					echo esc_html(
-						sprintf(
-							/* translators: 1: UTC timestamp, 2: Kintlora version */
-							__( 'Durable-medium audit record generated at %1$s by Kintlora for WooCommerce v%2$s.', 'kintlora-for-woocommerce' ),
-							$generated_at,
-							KINTLORA_VERSION
-						)
-					);
-					?>
+					<div>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: 1: UTC timestamp, 2: Kintlora version */
+								__( 'Durable-medium audit record generated at %1$s by Kintlora for WooCommerce v%2$s.', 'kintlora-for-woocommerce' ),
+								$generated_at,
+								KINTLORA_VERSION
+							)
+						);
+						?>
+					</div>
+					<div style="margin-top:4px;color:#64748b;">
+						<?php echo esc_html__( 'For internal order-resolution and audit documentation only — this receipt is not a formal VAT invoice or statutory credit note.', 'kintlora-for-woocommerce' ); ?>
+					</div>
 				</div>
 			</div>
 			<?php wp_print_scripts( 'kintlora-admin-print' ); ?>
@@ -570,9 +734,29 @@ class Kintlora_Returns_Dashboard {
 								</td>
 								<td><?php echo esc_html( self::format_reason_label( $r['reason'] ) ); ?></td>
 								<td>
+									<?php
+									$row_meta   = ! empty( $r['ai_recommendation'] ) ? json_decode( (string) $r['ai_recommendation'], true ) : array();
+									$row_coupon = ( is_array( $row_meta ) && ! empty( $row_meta['credit_resolution']['coupon_code'] ) )
+										? (string) $row_meta['credit_resolution']['coupon_code']
+										: '';
+									$eu_sla     = self::get_eu_sla_info( $r );
+									?>
 									<strong><?php echo esc_html( $r['status'] ); ?></strong>
 									<?php if ( ! empty( $r['refund_id'] ) ) : ?>
 										<div><small style="color:#047857;">WC Refund #<?php echo esc_html( $r['refund_id'] ); ?></small></div>
+									<?php endif; ?>
+									<?php if ( '' !== $row_coupon ) : ?>
+										<div><small style="color:#0f766e;"><code><?php echo esc_html( $row_coupon ); ?></code></small></div>
+									<?php endif; ?>
+									<?php if ( is_array( $eu_sla ) ) : ?>
+										<div style="margin-top:4px;">
+											<span
+												title="<?php echo esc_attr( $eu_sla['tooltip'] ); ?>"
+												style="display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;line-height:1.35;font-weight:600;background:<?php echo esc_attr( $eu_sla['bg'] ); ?>;border:1px solid <?php echo esc_attr( $eu_sla['border'] ); ?>;color:<?php echo esc_attr( $eu_sla['color'] ); ?>;"
+											>
+												<?php echo esc_html( $eu_sla['label'] ); ?>
+											</span>
+										</div>
 									<?php endif; ?>
 								</td>
 								<td>

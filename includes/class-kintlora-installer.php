@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Kintlora_Installer {
 
-	const DB_VERSION = '0.2.4';
+	const DB_VERSION = '0.2.5';
 
 	public static function activate() {
 		self::create_or_update_table();
