@@ -99,7 +99,13 @@ class Kintlora_Returns_Dashboard {
 		$result = Kintlora_Cloud_Bridge::post( '/v1/chargeback-packs', $payload );
 		if ( ! is_wp_error( $result ) && ! empty( $result['pack']['id'] ) ) {
 			// The dashboard destination is fixed and read access requires a Cloud merchant session.
-			wp_redirect( 'https://kintlora.com/app/disputes/' . rawurlencode( $result['pack']['id'] ) );
+			$allow_kintlora_host = static function ( $hosts ) {
+				$hosts[] = 'kintlora.com';
+				return $hosts;
+			};
+			add_filter( 'allowed_redirect_hosts', $allow_kintlora_host );
+			wp_safe_redirect( 'https://kintlora.com/app/disputes/' . rawurlencode( $result['pack']['id'] ) );
+			remove_filter( 'allowed_redirect_hosts', $allow_kintlora_host );
 			exit;
 		}
 		self::set_admin_notice( false, is_wp_error( $result ) ? $result->get_error_message() : __( 'Evidence pack could not be created.', 'kintlora-for-woocommerce' ) );

@@ -464,7 +464,7 @@ class Kintlora_Return_Photos {
 		global $wpdb;
 		$bytes = null;
 		$row = null;
-		$preview = isset( $_GET['preview'] ) && '1' === $_GET['preview'];
+		$preview = isset( $_GET['preview'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['preview'] ) );
 		if ( Kintlora_Installer::has_photo_gallery() ) {
 			$original = Kintlora_Installer::has_photo_storage() ? 'p.original_mime, p.original_size' : 'NULL AS original_mime, 0 AS original_size';
 			$row = $wpdb->get_row( $wpdb->prepare(
