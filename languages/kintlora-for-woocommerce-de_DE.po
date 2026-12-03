@@ -7,7 +7,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/kintlora-for-"
 "woocommerce\n"
 "POT-Creation-Date: 2026-12-02T14:44:01+00:00\n"
-"PO-Revision-Date: 2026-12-02 14:45+0000\n"
+"PO-Revision-Date: 2026-12-03 02:30+0000\n"
 "Last-Translator: Kintlora <hello@kintlora.com>\n"
 "Language-Team: German <de@li.org>\n"
 "Language: de\n"
@@ -35,10 +35,10 @@ msgid ""
 "native WooCommerce refund & restock, and WordPress Abilities API (WC 11.3 "
 "MCP) support."
 msgstr ""
-"Open-Source-Self-Service-Retourenportal, Live-Bestell- & Sendungsverfolgung "
-"(WISMO), EU-2023/2673-Widerrufskonformität, 110-%-Shop-Guthaben, natives "
-"WooCommerce Erstatten & Einlagern sowie WordPress Abilities API (WC 11.3 "
-"MCP)."
+"Open-Source-Self-Service-Retourenportal, Live-Bestell- und "
+"Sendungsverfolgung (WISMO), EU-2023/2673-Widerrufskonformität, 110-%-Shop-"
+"Guthaben, natives WooCommerce-Erstatten und -Einlagern sowie WordPress "
+"Abilities API (WC 11.3 MCP)."
 
 #. Author of the plugin
 #: kintlora-for-woocommerce.php admin/settings-page.php:19
@@ -78,7 +78,7 @@ msgid ""
 "Restock\" once the returned package arrives."
 msgstr ""
 "Retourenanfrage genehmigt und Kunde benachrichtigt. Sobald das "
-"Rücksendepaket eintrifft, kannst du auf „Erstatten & wieder einlagern“ "
+"Rücksendepaket eintrifft, kannst du auf „Erstatten und wieder einlagern“ "
 "klicken."
 
 #: admin/returns-dashboard.php:106
@@ -116,7 +116,7 @@ msgid ""
 "14 days have passed since withdrawal declaration. Under EU Art. 13(3) / § "
 "357 Abs. 4 BGB, refunds for physical goods may be withheld until returned "
 "items or return-shipment proof is received."
-msgstr "Seit der Widerrufserklärung sind 14 Tage vergangen. Gemäß EU-Art. 13(3) / § 357 Abs. 4 BGB können Erstattungen für physische Waren zurückbehalten werden, bis die Ware oder ein Rücksendenachweis eingegangen ist."
+msgstr "Seit der Widerrufserklärung sind 14 Tage vergangen. Gemäß EU-Artikel 13 Abs. 3 / § 357 Abs. 4 BGB können Erstattungen für physische Waren zurückbehalten werden, bis die Ware oder ein Rücksendenachweis eingegangen ist."
 
 #: admin/returns-dashboard.php:229
 msgid "EU 14d clock: Due today"
@@ -133,7 +133,7 @@ msgid ""
 "EU Directive 2023/2673 & Art. 13 reference refund deadline (for physical "
 "goods, may be withheld under Art. 13(3) until goods or return-shipment proof "
 "is received)."
-msgstr "Referenzfrist für die Erstattung nach EU-Richtlinie 2023/2673 & Art. 13 (bei physischen Waren gemäß Art. 13(3) zurückbehaltbar bis zum Erhalt der Ware oder des Rücksendenachweises)."
+msgstr "Referenzfrist für die Erstattung nach EU-Richtlinie 2023/2673 und Art. 13 (bei physischen Waren gemäß Art. 13 Abs. 3 zurückbehaltbar bis zum Erhalt der Ware oder des Rücksendenachweises)."
 
 #. translators: %d: remaining days in 14-day EU refund window
 #: admin/returns-dashboard.php:247
@@ -159,7 +159,7 @@ msgstr "Zurück zu den Retouren"
 
 #: admin/returns-dashboard.php:337
 msgid "Print / Save as PDF"
-msgstr "Drucken / Als PDF speichern"
+msgstr "Drucken / als PDF speichern"
 
 #: admin/returns-dashboard.php:343
 msgid "Statutory EU Contract Withdrawal Receipt"
@@ -167,7 +167,7 @@ msgstr "Beleg über gesetzlichen EU-Vertragswiderruf"
 
 #: admin/returns-dashboard.php:343
 msgid "Return & Resolution Audit Receipt"
-msgstr "Retouren- & Lösungs-Audit-Beleg"
+msgstr "Audit-Beleg zu Retoure und Lösung"
 
 #: admin/returns-dashboard.php:351
 msgid "Reference ID"
@@ -183,7 +183,7 @@ msgstr "Kunde"
 
 #: admin/returns-dashboard.php:363
 msgid "Declared / Submitted At"
-msgstr "Erklärt / Eingereicht am"
+msgstr "Erklärt / eingereicht am"
 
 #: admin/returns-dashboard.php:367
 msgid "Reason / Classification"
@@ -191,7 +191,7 @@ msgstr "Grund / Klassifizierung"
 
 #: admin/returns-dashboard.php:371
 msgid "Current Status & Resolution"
-msgstr "Aktueller Status & Lösung"
+msgstr "Aktueller Status und Lösung"
 
 #: admin/returns-dashboard.php:384
 msgid "Item"
@@ -230,7 +230,7 @@ msgstr "Ausgestellter Guthabenwert:"
 #: admin/returns-dashboard.php:428
 #, php-format
 msgid "includes +%s%% retention bonus"
-msgstr "inkl. +%s %% Kundenbindungs-Bonus"
+msgstr "inkl. +%s %% Kundenbindungsbonus"
 
 #: admin/returns-dashboard.php:436
 msgid "Issued At:"
@@ -286,7 +286,7 @@ msgstr "Verarbeitet am:"
 
 #: admin/returns-dashboard.php:476
 msgid "Shipment Tracking Evidence (WISMO)"
-msgstr "Sendungsverfolgungs-Nachweis (WISMO)"
+msgstr "Sendungsverfolgungsnachweis (WISMO)"
 
 #: admin/returns-dashboard.php:491
 msgid "Declaration / Customer Note"
@@ -314,7 +314,7 @@ msgstr "Nur zur internen Retourenabwicklung und Audit-Dokumentation – dieser B
 
 #: admin/returns-dashboard.php:622
 msgid "Kintlora Returns & Retention"
-msgstr "Kintlora Retouren & Kundenbindung"
+msgstr "Kintlora Retouren und Kundenbindung"
 
 #: admin/returns-dashboard.php:623
 msgid "Export CSV (Free)"
@@ -352,7 +352,7 @@ msgstr "Bestellung"
 
 #: admin/returns-dashboard.php:676
 msgid "Items & Value"
-msgstr "Artikel & Wert"
+msgstr "Artikel und Wert"
 
 #: admin/returns-dashboard.php:677 public/shortcode-portal.php:156
 msgid "Reason"
@@ -400,7 +400,7 @@ msgstr "%d %% Guthaben ausstellen"
 
 #: admin/returns-dashboard.php:787
 msgid "Refund & Restock"
-msgstr "Erstatten & wieder einlagern"
+msgstr "Erstatten und wieder einlagern"
 
 #: admin/returns-dashboard.php:787
 msgid "Refund Order"
@@ -470,7 +470,7 @@ msgstr "Noch nicht konfiguriert."
 #: admin/settings-page.php:231
 msgid "Configure under WooCommerce -> Settings -> Advanced -> Page setup"
 msgstr ""
-"Konfiguriere dies unter WooCommerce -> Einstellungen -> Erweitert -> "
+"Konfiguriere dies unter WooCommerce > Einstellungen > Erweitert > "
 "Seiteneinrichtung"
 
 #: admin/settings-page.php:245
@@ -513,14 +513,14 @@ msgstr ""
 
 #: admin/settings-page.php:272
 msgid "Native Refund & Restock"
-msgstr "Natives Erstatten & wieder einlagern"
+msgstr "Natives Erstatten und wieder einlagern"
 
 #: admin/settings-page.php:276
 msgid ""
 "Automatically restock returned item quantities when clicking \"Refund & "
 "Restock\""
 msgstr ""
-"Retournierte Artikelmengen beim Klick auf „Erstatten & wieder einlagern“ "
+"Retournierte Artikelmengen beim Klick auf „Erstatten und wieder einlagern“ "
 "automatisch wieder einlagern"
 
 #: admin/settings-page.php:280
@@ -538,7 +538,7 @@ msgid ""
 "Gateways that do not support API refunds automatically fall back to manual "
 "WooCommerce refund records."
 msgstr ""
-"Wenn deaktiviert (Standard), erstellt „Erstatten & wieder einlagern“ eine "
+"Wenn deaktiviert (Standard), erstellt „Erstatten und wieder einlagern“ eine "
 "native WooCommerce-Erstattung und lagert Artikel wieder ein, ohne die API "
 "deines Zahlungsanbieters anzusprechen. Anbieter ohne API-Erstattung fallen "
 "automatisch auf manuelle WooCommerce-Erstattungen zurück."
@@ -572,7 +572,7 @@ msgstr ""
 
 #: admin/settings-page.php:298
 msgid "Merchant Notification Email"
-msgstr "Händler-Benachrichtigungs-E-Mail"
+msgstr "E-Mail-Adresse für Händlerbenachrichtigungen"
 
 #: admin/settings-page.php:301
 msgid ""
@@ -584,15 +584,15 @@ msgstr ""
 
 #: admin/settings-page.php:305
 msgid "Kintlora Cloud Endpoint (Optional)"
-msgstr "Kintlora Cloud Endpunkt (optional)"
+msgstr "Kintlora-Cloud-Endpunkt (optional)"
 
 #: admin/settings-page.php:309
 msgid "Kintlora Cloud Store ID (Optional)"
-msgstr "Kintlora Cloud Store ID (optional)"
+msgstr "Kintlora-Cloud-Store-ID (optional)"
 
 #: admin/settings-page.php:313
 msgid "Kintlora Cloud Secret (Optional)"
-msgstr "Kintlora Cloud Secret (optional)"
+msgstr "Kintlora-Cloud-Secret (optional)"
 
 #: admin/settings-page.php:319
 msgid "EU Directive 2023/2673 Withdrawal Button (Article 11a)"
@@ -603,7 +603,7 @@ msgid ""
 "Configure permanent visibility, localized statutory button labels, and "
 "Article 16 exemptions for EU consumers."
 msgstr ""
-"Konfiguriere dauerhafte Sichtbarkeit, lokalisierte gesetzliche Button-Texte "
+"Konfiguriere dauerhafte Sichtbarkeit, lokalisierte gesetzliche Button-Beschriftungen "
 "und Artikel-16-Ausnahmen für EU-Verbraucher."
 
 #: admin/settings-page.php:325
@@ -629,8 +629,8 @@ msgid ""
 msgid_plural ""
 "%d open EU withdrawal requests are past the 14-day reference clock — verify "
 "return receipt / Art. 13(3) status."
-msgstr[0] "%d offene EU-Widerrufsanfrage liegt über der 14-Tage-Referenzfrist – bitte Rücksendeeingang / Art. 13(3) prüfen."
-msgstr[1] "%d offene EU-Widerrufsanfragen liegen über der 14-Tage-Referenzfrist – bitte Rücksendeeingang / Art. 13(3) prüfen."
+msgstr[0] "%d offene EU-Widerrufsanfrage liegt über der 14-Tage-Referenzfrist – bitte Rücksendeeingang / Art. 13 Abs. 3 prüfen."
+msgstr[1] "%d offene EU-Widerrufsanfragen liegen über der 14-Tage-Referenzfrist – bitte Rücksendeeingang / Art. 13 Abs. 3 prüfen."
 
 #: admin/settings-page.php:345 admin/settings-page.php:408
 msgid "Open Kintlora Returns"
@@ -638,7 +638,7 @@ msgstr "Kintlora Retouren öffnen"
 
 #: admin/settings-page.php:356
 msgid "EU 2023/2673 (§ 356a BGB) Technical Readiness Check"
-msgstr "Technischer Bereitschafts-Check EU 2023/2673 (§ 356a BGB)"
+msgstr "Technische Bereitschaftsprüfung EU 2023/2673 (§ 356a BGB)"
 
 #: admin/settings-page.php:362
 msgid "Withdrawal page is published and contains [kintlora_eu_withdrawal]."
@@ -687,7 +687,7 @@ msgstr "EU-Widerrufsseite"
 
 #: admin/settings-page.php:425
 msgid "— Disabled (manual shortcode only) —"
-msgstr "— Deaktiviert (nur manueller Shortcode) —"
+msgstr "– Deaktiviert (nur manueller Shortcode) –"
 
 #: admin/settings-page.php:430
 msgid ""
@@ -722,7 +722,7 @@ msgid ""
 "Show withdrawal button in My Account -> Orders and Thank-You order details "
 "(within 14 days)"
 msgstr ""
-"Widerrufsbutton unter Mein Konto -> Bestellungen und auf der Dankeseite "
+"Widerrufsbutton unter Mein Konto > Bestellungen und auf der Dankeseite "
 "anzeigen (innerhalb von 14 Tagen)"
 
 #: admin/settings-page.php:450
@@ -730,7 +730,7 @@ msgid ""
 "Include original outbound shipping when executing \"Refund & Restock\" on a "
 "full-order EU statutory withdrawal"
 msgstr ""
-"Ursprüngliche Hinsendekosten bei „Erstatten & wieder einlagern“ für einen "
+"Ursprüngliche Hinsendekosten bei „Erstatten und wieder einlagern“ für einen "
 "vollständigen gesetzlichen EU-Widerruf mit erstatten"
 
 #: admin/settings-page.php:455
@@ -775,7 +775,7 @@ msgstr ""
 
 #: admin/settings-page.php:475
 msgid "Excluded Product Category Slugs (comma-separated)"
-msgstr "Ausgeschlossene Produktkategorie-Slugs (kommagetrennt)"
+msgstr "Ausgeschlossene Produktkategorie-Titelformen (Slugs, kommagetrennt)"
 
 #: admin/settings-page.php:477
 msgid ""
@@ -788,7 +788,7 @@ msgstr ""
 
 #: admin/settings-page.php:483
 msgid "Order Verification & Anti-Bot Protection"
-msgstr "Bestellverifizierung & Bot-Schutz"
+msgstr "Bestellverifizierung und Bot-Schutz"
 
 #: admin/settings-page.php:484
 msgid ""
@@ -806,11 +806,11 @@ msgstr ""
 
 #: admin/settings-page.php:487
 msgid "Cloudflare Turnstile Site Key (Optional)"
-msgstr "Cloudflare Turnstile Site Key (optional)"
+msgstr "Cloudflare-Turnstile-Site-Key (optional)"
 
 #: admin/settings-page.php:491
 msgid "Cloudflare Turnstile Secret Key (Optional)"
-msgstr "Cloudflare Turnstile Secret Key (optional)"
+msgstr "Cloudflare-Turnstile-Secret-Key (optional)"
 
 #: admin/settings-page.php:494
 msgid ""
@@ -859,7 +859,7 @@ msgid ""
 "Verify your Kintlora Cloud Store ID and Secret without using any monthly "
 "evaluation quota."
 msgstr ""
-"Überprüfe deine Kintlora-Cloud Store ID und dein Secret, ohne monatliche "
+"Überprüfe deine Kintlora-Cloud-Store-ID und dein Secret, ohne monatliche "
 "Auswertungen zu verbrauchen."
 
 #: admin/settings-page.php:531
@@ -868,7 +868,7 @@ msgstr "Cloud-Verbindung testen"
 
 #: includes/class-kintlora-abilities.php:54
 msgid "Kintlora Returns & WISMO"
-msgstr "Kintlora Retouren & WISMO"
+msgstr "Kintlora Retouren und WISMO"
 
 #: includes/class-kintlora-abilities.php:55
 msgid ""
@@ -881,7 +881,7 @@ msgstr ""
 
 #: includes/class-kintlora-abilities.php:84
 msgid "Lookup Order Status & Shipment Tracking (WISMO)"
-msgstr "Bestellstatus & Sendungsverfolgung (WISMO) abfragen"
+msgstr "Bestellstatus und Sendungsverfolgung (WISMO) abfragen"
 
 #: includes/class-kintlora-abilities.php:85
 msgid ""
@@ -895,7 +895,7 @@ msgstr ""
 
 #: includes/class-kintlora-abilities.php:123
 msgid "List Kintlora Returns & EU Withdrawals"
-msgstr "Kintlora-Retouren & EU-Widerrufe auflisten"
+msgstr "Kintlora-Retouren und EU-Widerrufe auflisten"
 
 #: includes/class-kintlora-abilities.php:124
 msgid ""
@@ -907,7 +907,7 @@ msgstr ""
 
 #: includes/class-kintlora-abilities.php:162
 msgid "Check Return & EU Withdrawal Eligibility"
-msgstr "Retouren- & EU-Widerrufsberechtigung prüfen"
+msgstr "Retouren- und EU-Widerrufsberechtigung prüfen"
 
 #: includes/class-kintlora-abilities.php:163
 msgid ""
@@ -944,7 +944,7 @@ msgstr "Retourenanfrage zur Händlerprüfung eingegangen."
 msgid ""
 "Please enter and save both Store ID and Secret before testing the connection."
 msgstr ""
-"Bitte gib sowohl Store ID als auch Secret ein und speichere, bevor du die "
+"Bitte gib sowohl die Store-ID als auch das Secret ein und speichere, bevor du die "
 "Verbindung testest."
 
 #: includes/class-kintlora-cloud-bridge.php:84
@@ -1232,15 +1232,15 @@ msgstr "Gesetzlicher EU-Vertragswiderruf"
 
 #: includes/class-kintlora-eu-withdrawal.php:143
 msgid "EU Statutory Right of Withdrawal (14 days, no login required):"
-msgstr "Gesetzliches EU-Widerrufsrecht (14 Tage, kein Login erforderlich):"
+msgstr "Gesetzliches EU-Widerrufsrecht (14 Tage, keine Anmeldung erforderlich):"
 
 #: includes/class-kintlora-eu-withdrawal.php:258
 msgid "Exempt under EU Art. 16 (digital / virtual content)"
-msgstr "Ausgenommen nach EU-Art. 16 (digitale / virtuelle Inhalte)"
+msgstr "Ausgenommen nach EU-Artikel 16 (digitale / virtuelle Inhalte)"
 
 #: includes/class-kintlora-eu-withdrawal.php:267
 msgid "Exempt under EU Art. 16 (excluded category)"
-msgstr "Ausgenommen nach EU-Art. 16 (ausgeschlossene Kategorie)"
+msgstr "Ausgenommen nach EU-Artikel 16 (ausgeschlossene Kategorie)"
 
 #: includes/class-kintlora-eu-withdrawal.php:303
 msgid "Full name, order number, and billing email are required."
@@ -1358,7 +1358,7 @@ msgstr ""
 "Bestellnummer: #%3$d\n"
 "Widerrufene Artikel: %4$s\n"
 "Geschätzter Wert: %5$s %6$s\n"
-"Eingangsdatum & -uhrzeit: %7$s\n"
+"Eingangsdatum und -uhrzeit: %7$s\n"
 "Prüfhash (SHA-256): %8$s\n"
 "\n"
 "Unser Team bearbeitet deine Rücksendung und Erstattung gemäß den "
@@ -1382,7 +1382,7 @@ msgstr "Bestätigungscode senden"
 
 #: includes/class-kintlora-eu-withdrawal.php:626 public/shortcode-portal.php:63
 msgid "Verify Code & Continue"
-msgstr "Code prüfen & fortfahren"
+msgstr "Code prüfen und fortfahren"
 
 #: includes/class-kintlora-eu-withdrawal.php:627
 msgid "Continue to Withdrawal Summary"
@@ -1417,7 +1417,7 @@ msgid ""
 "requests are protected with a one-time email verification code or verified "
 "order link."
 msgstr ""
-"Kein Konto-Login erforderlich. Du kannst innerhalb von 14 Tagen nach Erhalt "
+"Keine Anmeldung erforderlich. Du kannst innerhalb von 14 Tagen nach Erhalt "
 "deiner Bestellung gemäß EU-Richtlinie 2023/2673 einen vollständigen oder "
 "teilweisen Widerruf erklären. Gastanfragen sind durch einen einmaligen E-"
 "Mail-Bestätigungscode oder einen verifizierten Bestelllink geschützt."
@@ -1613,7 +1613,7 @@ msgstr ""
 
 #: includes/class-kintlora-security.php:312
 msgid "EU contract withdrawal request"
-msgstr "EU-Vertragswiderrufs-Anfrage"
+msgstr "EU-Vertragswiderrufsanfrage"
 
 #: includes/class-kintlora-security.php:313
 msgid "order tracking / return request"
@@ -1704,7 +1704,7 @@ msgstr ""
 
 #: includes/class-kintlora-tracking.php:38
 msgid "Kintlora Shipment Tracking (WISMO)"
-msgstr "Kintlora Sendungsverfolgung (WISMO)"
+msgstr "Kintlora-Sendungsverfolgung (WISMO)"
 
 #: includes/class-kintlora-tracking.php:66
 msgid ""
