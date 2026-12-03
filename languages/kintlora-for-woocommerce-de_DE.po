@@ -7,7 +7,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/kintlora-for-"
 "woocommerce\n"
 "POT-Creation-Date: 2026-12-02T14:44:01+00:00\n"
-"PO-Revision-Date: 2026-12-03 02:30+0000\n"
+"PO-Revision-Date: 2026-12-03 03:07+0000\n"
 "Last-Translator: Kintlora <hello@kintlora.com>\n"
 "Language-Team: German <de@li.org>\n"
 "Language: de\n"
@@ -65,7 +65,7 @@ msgstr "Nicht autorisiert."
 #, php-format
 msgid "Issued store credit coupon %1$s (%2$s %3$s) and emailed the customer."
 msgstr ""
-"Shop-Guthaben-Gutschein %1$s (%2$s %3$s) ausgestellt und per E-Mail an den "
+"Shop-Guthaben-Gutschein %1$s (%2$s %3$s) ausgestellt und per E-Mail an den "
 "Kunden gesendet."
 
 #: admin/returns-dashboard.php:94
@@ -230,7 +230,7 @@ msgstr "Ausgestellter Guthabenwert:"
 #: admin/returns-dashboard.php:428
 #, php-format
 msgid "includes +%s%% retention bonus"
-msgstr "inkl. +%s %% Kundenbindungsbonus"
+msgstr "inkl. +%s %% Kundenbindungsbonus"
 
 #: admin/returns-dashboard.php:436
 msgid "Issued At:"
@@ -310,7 +310,7 @@ msgstr ""
 msgid ""
 "For internal order-resolution and audit documentation only — this receipt is "
 "not a formal VAT invoice or statutory credit note."
-msgstr "Nur zur internen Retourenabwicklung und Audit-Dokumentation – dieser Beleg ist keine Rechnung oder Rechnungskorrektur im Sinne des UStG."
+msgstr "Nur zur internen Retourenabwicklung und Audit-Dokumentation – dieser Beleg ist keine Rechnung oder Rechnungskorrektur im Sinne des UStG."
 
 #: admin/returns-dashboard.php:622
 msgid "Kintlora Returns & Retention"
@@ -330,11 +330,11 @@ msgstr "(Zzgl. gesparter nicht erstattbarer Stripe-/PayPal-Gebühren)"
 
 #: admin/returns-dashboard.php:641
 msgid "Return Insights — Top Reasons"
-msgstr "Retouren-Insights – Häufigste Gründe"
+msgstr "Retouren-Insights – Häufigste Gründe"
 
 #: admin/returns-dashboard.php:653
 msgid "Return Insights — Most Returned Items"
-msgstr "Retouren-Insights – Meistretournierte Artikel"
+msgstr "Retouren-Insights – Meistretournierte Artikel"
 
 #: admin/returns-dashboard.php:655
 msgid "Item-level breakdown will appear once itemized returns are recorded."
@@ -374,14 +374,14 @@ msgstr "Noch keine Retouren- oder EU-Widerrufsanfragen vorhanden."
 #: admin/returns-dashboard.php:699
 #, php-format
 msgid " (Includes %1$s %2$s restocking fee deduction.)"
-msgstr " (Enthält %1$s %2$s Abzug für Rücknahmegebühr.)"
+msgstr " (Enthält %1$s %2$s Abzug für Rücknahmegebühr.)"
 
 #. translators: 1: order ID, 2: currency, 3: formatted amount, 4: restock detail
 #: admin/returns-dashboard.php:706
 #, php-format
 msgid "Create a native WooCommerce refund for Order #%1$d (%2$s %3$s)? %4$s"
 msgstr ""
-"Native WooCommerce-Erstattung für Bestellung #%1$d (%2$s %3$s) erstellen? "
+"Native WooCommerce-Erstattung für Bestellung #%1$d (%2$s %3$s) erstellen? "
 "%4$s"
 
 #: admin/returns-dashboard.php:711
@@ -396,7 +396,7 @@ msgstr "Lagerbestände werden nicht geändert."
 #: admin/returns-dashboard.php:774
 #, php-format
 msgid "Issue %d%% Credit"
-msgstr "%d %% Guthaben ausstellen"
+msgstr "%d %% Guthaben ausstellen"
 
 #: admin/returns-dashboard.php:787
 msgid "Refund & Restock"
@@ -629,8 +629,8 @@ msgid ""
 msgid_plural ""
 "%d open EU withdrawal requests are past the 14-day reference clock — verify "
 "return receipt / Art. 13(3) status."
-msgstr[0] "%d offene EU-Widerrufsanfrage liegt über der 14-Tage-Referenzfrist – bitte Rücksendeeingang / Art. 13 Abs. 3 prüfen."
-msgstr[1] "%d offene EU-Widerrufsanfragen liegen über der 14-Tage-Referenzfrist – bitte Rücksendeeingang / Art. 13 Abs. 3 prüfen."
+msgstr[0] "%d offene EU-Widerrufsanfrage liegt über der 14-Tage-Referenzfrist – bitte Rücksendeeingang / Art. 13 Abs. 3 prüfen."
+msgstr[1] "%d offene EU-Widerrufsanfragen liegen über der 14-Tage-Referenzfrist – bitte Rücksendeeingang / Art. 13 Abs. 3 prüfen."
 
 #: admin/settings-page.php:345 admin/settings-page.php:408
 msgid "Open Kintlora Returns"
@@ -687,7 +687,7 @@ msgstr "EU-Widerrufsseite"
 
 #: admin/settings-page.php:425
 msgid "— Disabled (manual shortcode only) —"
-msgstr "– Deaktiviert (nur manueller Shortcode) –"
+msgstr "– Deaktiviert (nur manueller Shortcode) –"
 
 #: admin/settings-page.php:430
 msgid ""
@@ -743,7 +743,7 @@ msgid ""
 "widerrufen\" · FR: \"Résilier le contrat\" · IT: \"Recedere dal "
 "contratto\" · ES: \"Desistir del contrato\" · NL: \"Overeenkomst herroepen\""
 msgstr ""
-"Gesetzliche Beispiele – EN: „Withdraw from contract here“ · DE: „Vertrag "
+"Gesetzliche Beispiele – EN: „Withdraw from contract here“ · DE: „Vertrag "
 "widerrufen“ · FR: „Résilier le contrat“ · IT: „Recedere dal contratto“ · ES: "
 "„Desistir del contrato“ · NL: „Overeenkomst herroepen“"
 
@@ -757,7 +757,7 @@ msgid ""
 "bestätigen\" · FR: \"Confirmer la résiliation\" · IT: \"Conferma il "
 "recesso\" · ES: \"Confirmar desistimiento\""
 msgstr ""
-"Gesetzliche Beispiele – EN: „Confirm withdrawal“ · DE: „Widerruf "
+"Gesetzliche Beispiele – EN: „Confirm withdrawal“ · DE: „Widerruf "
 "bestätigen“ · FR: „Confirmer la résiliation“ · IT: „Conferma il recesso“ · "
 "ES: „Confirmar desistimiento“"
 
@@ -817,7 +817,7 @@ msgid ""
 "Leave both fields blank to keep public forms 100% local with no Cloudflare "
 "network requests."
 msgstr ""
-"Lass beide Felder leer, damit öffentliche Formulare zu 100 % lokal ohne "
+"Lass beide Felder leer, damit öffentliche Formulare zu 100 % lokal ohne "
 "Cloudflare-Netzwerkanfragen laufen."
 
 #: admin/settings-page.php:507
@@ -832,7 +832,7 @@ msgstr "Laufzeitstatus:"
 msgid ""
 "Active — Kintlora read-only abilities registered for WordPress MCP Adapter."
 msgstr ""
-"Aktiv – schreibgeschützte Kintlora-Abilities für den WordPress MCP Adapter "
+"Aktiv – schreibgeschützte Kintlora-Fähigkeiten (Abilities) für den WordPress MCP Adapter "
 "registriert."
 
 #: admin/settings-page.php:514
@@ -847,7 +847,7 @@ msgid ""
 "Registered least-privilege abilities (require manage_woocommerce; read-only "
 "with deterministic guardrails):"
 msgstr ""
-"Registrierte Abilities mit minimalen Rechten (erfordern manage_woocommerce; "
+"Registrierte Fähigkeiten (Abilities) nach dem Minimalprinzip (erfordern manage_woocommerce; "
 "schreibgeschützt mit deterministischen Leitplanken):"
 
 #: admin/settings-page.php:526
@@ -973,7 +973,7 @@ msgstr "Mit Kintlora-Cloud-Shop „%1$s“ verbunden%2$s."
 #: includes/class-kintlora-cloud-bridge.php:148
 #, php-format
 msgid "Cloud rejected credentials: %s"
-msgstr "Cloud hat Zugangsdaten abgelehnt: %s"
+msgstr "Zugangsdaten für die Cloud sind ungültig: %s"
 
 #. translators: 1: coupon code, 2: currency code, 3: formatted credit total
 #: includes/class-kintlora-credit-issuer.php:92
@@ -981,7 +981,7 @@ msgstr "Cloud hat Zugangsdaten abgelehnt: %s"
 msgid ""
 "Kintlora issued store credit coupon %1$s (%2$s %3$s) to retain order revenue."
 msgstr ""
-"Kintlora hat den Shop-Guthaben-Gutschein %1$s (%2$s %3$s) zur "
+"Kintlora hat den Shop-Guthaben-Gutschein %1$s (%2$s %3$s) zur "
 "Umsatzsicherung ausgestellt."
 
 #. translators: %d: WooCommerce order ID
@@ -1004,7 +1004,7 @@ msgstr ""
 "Hallo,\n"
 "\n"
 "vielen Dank, dass du dich für Shop-Guthaben entschieden hast! Verwende den "
-"Code %1$s an der Kasse für %2$s %3$s (inklusive %4$d %% Bonus).\n"
+"Code %1$s an der Kasse für %2$s %3$s (inklusive %4$d %% Bonus).\n"
 "\n"
 "Dieser Code ist einmalig einlösbar und an deine E-Mail-Adresse gebunden."
 
@@ -1034,13 +1034,13 @@ msgstr "Kintlora-Retoure #%1$d (%2$s)"
 #: includes/class-kintlora-credit-issuer.php:396
 #, php-format
 msgid "Less restocking fee %1$s %2$s"
-msgstr "Abzgl. Rücknahmegebühr %1$s %2$s"
+msgstr "Abzgl. Rücknahmegebühr %1$s %2$s"
 
 #. translators: 1: currency code, 2: formatted shipping amount
 #: includes/class-kintlora-credit-issuer.php:404
 #, php-format
 msgid "Includes EU outbound shipping %1$s %2$s"
-msgstr "Inkl. EU-Hinsendekosten %1$s %2$s"
+msgstr "Inkl. EU-Hinsendekosten %1$s %2$s"
 
 #. translators: %s: WooCommerce refund error message
 #: includes/class-kintlora-credit-issuer.php:426
@@ -1053,7 +1053,7 @@ msgstr "WooCommerce-Erstattung fehlgeschlagen: %s"
 #, php-format
 msgid "Kintlora created WooCommerce Refund #%1$d (%2$s %3$s). %4$s %5$s"
 msgstr ""
-"Kintlora hat WooCommerce-Erstattung #%1$d (%2$s %3$s) erstellt. %4$s %5$s"
+"Kintlora hat WooCommerce-Erstattung #%1$d (%2$s %3$s) erstellt. %4$s %5$s"
 
 #: includes/class-kintlora-credit-issuer.php:476
 msgid "Returned items restocked."
@@ -1076,7 +1076,7 @@ msgstr ""
 #: includes/class-kintlora-credit-issuer.php:494
 #, php-format
 msgid "Created WooCommerce Refund #%1$d (%2$s %3$s). %4$s %5$s"
-msgstr "WooCommerce-Erstattung #%1$d (%2$s %3$s) erstellt. %4$s %5$s"
+msgstr "WooCommerce-Erstattung #%1$d (%2$s %3$s) erstellt. %4$s %5$s"
 
 #: includes/class-kintlora-credit-issuer.php:499
 msgid "Items restocked."
@@ -1094,7 +1094,7 @@ msgstr "Als manuelle WooCommerce-Erstattung verbucht."
 #: includes/class-kintlora-credit-issuer.php:527
 #, php-format
 msgid "[%1$s] New Return Request #%2$d — Order #%3$d"
-msgstr "[%1$s] Neue Retourenanfrage #%2$d – Bestellung #%3$d"
+msgstr "[%1$s] Neue Retourenanfrage #%2$d – Bestellung #%3$d"
 
 #. translators: 1: return ID, 2: order ID, 3: customer email, 4: reason, 5: items summary, 6: currency, 7: formatted amount, 8: admin dashboard URL
 #: includes/class-kintlora-credit-issuer.php:536
@@ -1119,7 +1119,7 @@ msgstr ""
 "Kunde: %3$s\n"
 "Grund: %4$s\n"
 "Artikel: %5$s\n"
-"Retourenwert: %6$s %7$s\n"
+"Retourenwert: %6$s %7$s\n"
 "\n"
 "Prüfe und verwalte diese Anfrage in WooCommerce:\n"
 "%8$s"
@@ -1177,7 +1177,7 @@ msgid ""
 msgstr ""
 "Hallo,\n"
 "\n"
-"deine Rückerstattung in Höhe von %1$s %2$s für Bestellung #%3$d wurde in "
+"deine Rückerstattung in Höhe von %1$s %2$s für Bestellung #%3$d wurde in "
 "WooCommerce verarbeitet.\n"
 "\n"
 "Je nach Zahlungsanbieter erscheint der Betrag in der Regel innerhalb von 3–"
@@ -1213,7 +1213,7 @@ msgstr ""
 "gemäß unserer aktuellen Rückgaberichtlinie leider nicht genehmigen.\n"
 "\n"
 "Falls du Fragen hast oder weitere Details teilen möchtest, antworte einfach "
-"auf diese E-Mail – unser Support-Team hilft dir gerne weiter.\n"
+"auf diese E-Mail – unser Support-Team hilft dir gerne weiter.\n"
 "\n"
 "Viele Grüße\n"
 "%2$s"
@@ -1324,7 +1324,7 @@ msgstr ""
 #: includes/class-kintlora-eu-withdrawal.php:564
 #, php-format
 msgid "[%1$s] Confirmation of Contract Withdrawal — Order #%2$d"
-msgstr "[%1$s] Bestätigung des Vertragswiderrufs – Bestellung #%2$d"
+msgstr "[%1$s] Bestätigung des Vertragswiderrufs – Bestellung #%2$d"
 
 #. translators: 1: customer name, 2: reference ID, 3: order ID, 4: items summary, 5: currency, 6: formatted amount, 7: UTC timestamp, 8: audit hash, 9: site name
 #: includes/class-kintlora-eu-withdrawal.php:570
@@ -1357,7 +1357,7 @@ msgstr ""
 "Referenz-ID: #%2$d\n"
 "Bestellnummer: #%3$d\n"
 "Widerrufene Artikel: %4$s\n"
-"Geschätzter Wert: %5$s %6$s\n"
+"Geschätzter Wert: %5$s %6$s\n"
 "Eingangsdatum und -uhrzeit: %7$s\n"
 "Prüfhash (SHA-256): %8$s\n"
 "\n"
@@ -1427,7 +1427,7 @@ msgid ""
 "Verified order link detected — enter your full name and billing email to "
 "continue."
 msgstr ""
-"Verifizierter Bestelllink erkannt – gib deinen vollständigen Namen und deine "
+"Verifizierter Bestelllink erkannt – gib deinen vollständigen Namen und deine "
 "Rechnungs-E-Mail-Adresse ein, um fortzufahren."
 
 #: includes/class-kintlora-eu-withdrawal.php:668
@@ -1580,7 +1580,7 @@ msgid ""
 "has also been emailed to you."
 msgstr ""
 "Sofortiges Shop-Guthaben ausgestellt! Verwende den Code %1$s an der Kasse "
-"für %2$s %3$s. Eine Kopie wurde dir außerdem per E-Mail gesendet."
+"für %2$s %3$s. Eine Kopie wurde dir außerdem per E-Mail gesendet."
 
 #: includes/class-kintlora-security.php:81
 msgid "Website"
@@ -1654,7 +1654,7 @@ msgstr ""
 "Dieser Code ist einmalig gültig und läuft in %4$d Minuten ab.\n"
 "\n"
 "Falls du diesen Code nicht angefordert hast, kannst du diese E-Mail einfach "
-"ignorieren – an deiner Bestellung wurden keine Änderungen vorgenommen.\n"
+"ignorieren – an deiner Bestellung wurden keine Änderungen vorgenommen.\n"
 "\n"
 "Viele Grüße\n"
 "%5$s"
@@ -1724,7 +1724,7 @@ msgstr "Sendungsnummer"
 
 #: includes/class-kintlora-tracking.php:77
 msgid "Custom Tracking URL (Optional)"
-msgstr "Eigene Tracking-URL (optional)"
+msgstr "Individuelle Tracking-URL (optional)"
 
 #: includes/class-kintlora-tracking.php:81
 msgid "Shipped Date (Optional)"
@@ -1771,7 +1771,7 @@ msgstr ""
 #: public/shortcode-portal.php:97
 msgid "Verified order link detected — enter your billing email to continue."
 msgstr ""
-"Verifizierter Bestelllink erkannt – gib deine Rechnungs-E-Mail-Adresse ein, "
+"Verifizierter Bestelllink erkannt – gib deine Rechnungs-E-Mail-Adresse ein, "
 "um fortzufahren."
 
 #: public/shortcode-portal.php:133

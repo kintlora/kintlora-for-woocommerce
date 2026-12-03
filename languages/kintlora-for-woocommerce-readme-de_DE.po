@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - Kintlora for WooCommerce - Stable Readme (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-12-03 02:30+0000\n"
+"PO-Revision-Date: 2026-12-03 03:07+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -37,7 +37,7 @@ msgstr "Kintlora liest Sendungsnummern automatisch aus WooCommerce Shipment Trac
 
 #. Found in faq paragraph.
 msgid "No. By default, Kintlora runs 100% locally on your WordPress database with zero external network calls. Connecting Kintlora Cloud is completely optional."
-msgstr "Nein. Standardmäßig läuft Kintlora zu 100 % lokal in deiner WordPress-Datenbank ohne externe Netzwerkaufrufe. Die Verbindung mit Kintlora Cloud ist vollkommen optional."
+msgstr "Nein. Standardmäßig läuft Kintlora zu 100 % lokal in deiner WordPress-Datenbank ohne externe Netzwerkaufrufe. Die Verbindung mit Kintlora Cloud ist vollkommen optional."
 
 #. Found in faq header.
 msgid "Is it compatible with WooCommerce HPOS?"
@@ -81,7 +81,7 @@ msgstr "<strong>Kintlora Cloud (optional)</strong>: Wird nur genutzt, wenn sowoh
 
 #. Found in description paragraph.
 msgid "This plugin works 100% locally by default and makes no external requests unless you explicitly opt in to one of the optional services below under <strong>WooCommerce &gt; Kintlora</strong>:"
-msgstr "Dieses Plugin arbeitet standardmäßig zu 100 % lokal und sendet keinerlei externe Anfragen, sofern du nicht ausdrücklich einen der folgenden optionalen Dienste unter <strong>WooCommerce &gt; Kintlora</strong> aktivierst:"
+msgstr "Dieses Plugin arbeitet standardmäßig zu 100 % lokal und sendet keinerlei externe Anfragen, sofern du nicht ausdrücklich einen der folgenden optionalen Dienste unter <strong>WooCommerce &gt; Kintlora</strong> aktivierst:"
 
 #. Found in description paragraph.
 msgid "On the upcoming roadmap at https://kintlora.com/products/woocommerce-returns#roadmap:"
@@ -93,7 +93,7 @@ msgstr "Enthalten in v0.2.5:"
 
 #. Found in description paragraph.
 msgid "Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees and zero plugin bloat (no Action Scheduler cron spam). Turn cash refunds into 110% store credit to keep both order revenue and non-refundable Stripe/PayPal processing fees."
-msgstr "Kintlora for WooCommerce bietet unabhängigen Online-Shops einen schlanken, lokalen Post-Purchase- und Retouren-Workflow ohne Ticketgebühren und ohne Plugin-Ballast (kein Action-Scheduler-Cron-Spam). Wandle Geld-Rückerstattungen in 110 % Shop-Guthaben um und behalte sowohl den Umsatz als auch nicht erstattbare Stripe-/PayPal-Transaktionsgebühren."
+msgstr "Kintlora for WooCommerce bietet unabhängigen Online-Shops einen schlanken, lokalen Post-Purchase- und Retouren-Workflow ohne Ticketgebühren und ohne Plugin-Ballast (kein Action-Scheduler-Cron-Spam). Wandle Geld-Rückerstattungen in 110 % Shop-Guthaben um und behalte sowohl den Umsatz als auch nicht erstattbare Stripe-/PayPal-Transaktionsgebühren."
 
 #. Found in description list item.
 msgid "Privacy Policy: https://www.cloudflare.com/privacypolicy/"
@@ -129,7 +129,7 @@ msgstr "Kunden-Foto-Uploads und multimodale KI-Schadensprüfung (Cloud Pro)"
 
 #. Found in description list item.
 msgid "<strong>Optional Kintlora Cloud Connector</strong>: Works 100% locally by default. Optionally connect to Kintlora Cloud with HMAC-SHA256 signing, one-click <strong>Test Cloud Connection</strong>, and local auto-approve amount guardrails."
-msgstr "<strong>Optionaler Kintlora-Cloud-Connector</strong>: Arbeitet standardmäßig zu 100 % lokal. Verbinde dich optional per HMAC-SHA256-Signatur, 1-Klick-<strong>Cloud-Verbindungstest</strong> und lokalen Betragsgrenzen mit Kintlora Cloud."
+msgstr "<strong>Optionaler Kintlora-Cloud-Connector</strong>: Arbeitet standardmäßig zu 100 % lokal. Verbinde dich optional per HMAC-SHA256-Signatur, 1-Klick-<strong>Cloud-Verbindungstest</strong> und lokalen Betragsgrenzen mit Kintlora Cloud."
 
 #. Found in description list item.
 msgid "<strong>WooCommerce HPOS, Free CSV Export &amp; Open REST API</strong>: Officially declares High-Performance Order Storage (<code>custom_order_tables</code>) compatibility, isolates storefront/email hooks against runtime exceptions (WC 11.2.2+ safe), exports full CSV reports for free, and exposes <code>GET /wp-json/kintlora/v1/returns</code>."
@@ -137,7 +137,7 @@ msgstr "<strong>WooCommerce HPOS, kostenloser CSV-Export und offene REST-API</st
 
 #. Found in description list item.
 msgid "<strong>WordPress Abilities API (WooCommerce 11.3+ MCP Standard)</strong>: Registers read-only, least-privilege (<code>manage_woocommerce</code>) schema-validated abilities (<code>kintlora/lookup-order-tracking</code>, <code>kintlora/list-returns</code>, <code>kintlora/check-return-eligibility</code>) compatible with the official WordPress MCP Adapter."
-msgstr "<strong>WordPress Abilities API (WooCommerce 11.3+ MCP-Standard)</strong>: Registriert schreibgeschützte, schemavalidierte Abilities nach dem Minimalprinzip (<code>manage_woocommerce</code>: <code>kintlora/lookup-order-tracking</code>, <code>kintlora/list-returns</code>, <code>kintlora/check-return-eligibility</code>), kompatibel mit dem offiziellen WordPress MCP Adapter."
+msgstr "<strong>WordPress Abilities API (WooCommerce 11.3+ MCP-Standard)</strong>: Registriert schreibgeschützte, schemavalidierte Fähigkeiten (Abilities) nach dem Minimalprinzip (<code>manage_woocommerce</code>: <code>kintlora/lookup-order-tracking</code>, <code>kintlora/list-returns</code>, <code>kintlora/check-return-eligibility</code>), kompatibel mit dem offiziellen WordPress MCP Adapter."
 
 #. Found in description list item.
 msgid "<strong>Built-In Anti-Bot Protection &amp; Return Insights</strong>: Always-on local IP rate limiting and hidden honeypot fields on all public endpoints, optional Cloudflare Turnstile verification, and lightweight dashboard analytics showing top return reasons and most-returned items."
@@ -145,11 +145,11 @@ msgstr "<strong>Integrierter Bot-Schutz und Retouren-Insights</strong>: Immer ak
 
 #. Found in description list item.
 msgid "<strong>Native WooCommerce Refund &amp; Restock (<code>wc_create_refund()</code>) — WooCommerce 11.3 Hardened</strong>: Process full or partial native WooCommerce refunds directly from <strong>WooCommerce -&gt; Kintlora Returns</strong>, with strict per-line remaining refundable amount clamping for WooCommerce 11.3, automatic inventory restocking, optional full-order EU outbound shipping refund, optional payment-gateway refunds (Stripe, PayPal, etc.), confirmation emails, and WC Refund ID tracking."
-msgstr "<strong>Natives WooCommerce Erstatten und wieder einlagern (<code>wc_create_refund()</code>) – gehärtet für WooCommerce 11.3</strong>: Verarbeite Voll- oder Teilerstattungen direkt unter <strong>WooCommerce &gt; Kintlora Retouren</strong> mit strikter Begrenzung erstattbarer Positionsbeträge für WooCommerce 11.3, automatischer Bestandseinlagerung, optionaler Hinsendekosten-Erstattung bei EU-Vollwiderruf, optionaler Zahlungsanbieter-Erstattung (Stripe, PayPal usw.), Bestätigungs-E-Mails und WC-Erstattungs-ID-Tracking."
+msgstr "<strong>Natives WooCommerce Erstatten und wieder einlagern (<code>wc_create_refund()</code>) – gehärtet für WooCommerce 11.3</strong>: Verarbeite Voll- oder Teilerstattungen direkt unter <strong>WooCommerce &gt; Kintlora Retouren</strong> mit strikter Begrenzung erstattbarer Positionsbeträge für WooCommerce 11.3, automatischer Bestandseinlagerung, optionaler Hinsendekosten-Erstattung bei EU-Vollwiderruf, optionaler Zahlungsanbieter-Erstattung (Stripe, PayPal usw.), Bestätigungs-E-Mails und WC-Erstattungs-ID-Tracking."
 
 #. Found in description list item.
 msgid "<strong>Instant Self-Service &amp; Admin Store Credit (<code>WC_Coupon</code>)</strong>: Eligible buyers (within your Max Auto-Approve Amount) can claim an instant single-use, email-locked bonus store credit coupon immediately, or merchants can issue it in one click from <strong>WooCommerce -&gt; Kintlora Returns</strong>."
-msgstr "<strong>Sofortiges Self-Service- und Admin-Shop-Guthaben (<code>WC_Coupon</code>)</strong>: Berechtigte Käufer (innerhalb deines maximalen Auto-Freigabe-Betrags) können sofort einen einmaligen, an ihre E-Mail-Adresse gebundenen Bonus-Gutschein abrufen – oder Händler stellen ihn mit einem Klick unter <strong>WooCommerce &gt; Kintlora Retouren</strong> aus."
+msgstr "<strong>Sofortiges Self-Service- und Admin-Shop-Guthaben (<code>WC_Coupon</code>)</strong>: Berechtigte Käufer (innerhalb deines maximalen Auto-Freigabe-Betrags) können sofort einen einmaligen, an ihre E-Mail-Adresse gebundenen Bonus-Gutschein abrufen – oder Händler stellen ihn mit einem Klick unter <strong>WooCommerce &gt; Kintlora Retouren</strong> aus."
 
 #. Found in description list item.
 msgid "<strong>Item-Level Partial Returns Portal (<code>[kintlora_portal]</code>)</strong>: Per-item and quantity selection with server-side pro-rated valuation, configurable return window counted from completion date, optional restocking/return fee on standard cash refunds (never applied to store credit or statutory EU withdrawals), automatic WooCommerce 11.3 Returns Policy page link, already-refunded quantity awareness, and duplicate-request protection."
@@ -157,7 +157,7 @@ msgstr "<strong>Artikelgenaues Teilretouren-Portal (<code>[kintlora_portal]</cod
 
 #. Found in description list item.
 msgid "<strong>Order Status &amp; Shipment Tracking Lookup (WISMO) inside <code>[kintlora_portal]</code></strong>: Buyers verify ownership via their logged-in account, verified order link, or a one-time 6-digit email code to see live order status, destination, carrier tracking numbers with clickable tracking links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, custom meta, or Kintlora's built-in HPOS order tracking metabox), and any existing return/refund status."
-msgstr "<strong>Bestellstatus und Sendungsverfolgung (WISMO) in <code>[kintlora_portal]</code></strong>: Käufer bestätigen ihre Bestellung über ihr Kundenkonto, einen verifizierten Bestelllink oder einen einmaligen 6-stelligen E-Mail-Code und sehen Live-Bestellstatus, Zielort, Sendungsnummern mit klickbaren Tracking-Links (liest automatisch WooCommerce Shipment Tracking, AST, AfterShip, benutzerdefinierte Metafelder oder Kintloras integrierter HPOS-Tracking-Metabox) sowie bestehende Retouren-/Erstattungsstatus."
+msgstr "<strong>Bestellstatus und Sendungsverfolgung (WISMO) in <code>[kintlora_portal]</code></strong>: Käufer bestätigen ihre Bestellung über ihr Kundenkonto, einen verifizierten Bestelllink oder einen einmaligen 6-stelligen E-Mail-Code und sehen Live-Bestellstatus, Zielort, Sendungsnummern mit klickbaren Tracking-Links (liest automatisch WooCommerce Shipment Tracking, AST, AfterShip, individuelle Metafelder oder Kintloras integrierter HPOS-Tracking-Metabox) sowie bestehende Retouren-/Erstattungsstatus."
 
 #. Found in description header.
 msgid "External services"
@@ -222,12 +222,12 @@ msgstr "Artikelgenaue Teilretouren-Auswahl in <code>[kintlora_portal]</code> mit
 #. Found in changelog list item.
 #, gp-priority: low
 msgid "Added optional native WooCommerce <strong>Refund &amp; Restock</strong> action (<code>wc_create_refund()</code>) in <strong>WooCommerce -&gt; Kintlora Returns</strong> with exact partial line-item tax/total calculation, automatic inventory restocking, optional payment-gateway refund opt-in, refund confirmation emails, and WC Refund ID tracking in the dashboard and CSV export."
-msgstr "Optionale native WooCommerce-Aktion <strong>Erstatten und wieder einlagern</strong> (<code>wc_create_refund()</code>) unter <strong>WooCommerce &gt; Kintlora Retouren</strong> hinzugefügt – mit exakter anteiliger Positions- und Steuerberechnung, automatischer Bestandseinlagerung, optionaler Gateway-Erstattung, Bestätigungs-E-Mails und WC-Erstattungs-ID im Dashboard und CSV-Export."
+msgstr "Optionale native WooCommerce-Aktion <strong>Erstatten und wieder einlagern</strong> (<code>wc_create_refund()</code>) unter <strong>WooCommerce &gt; Kintlora Retouren</strong> hinzugefügt – mit exakter anteiliger Positions- und Steuerberechnung, automatischer Bestandseinlagerung, optionaler Gateway-Erstattung, Bestätigungs-E-Mails und WC-Erstattungs-ID im Dashboard und CSV-Export."
 
 #. Found in changelog list item.
 #, gp-priority: low
 msgid "Added live Order Status &amp; Shipment Tracking lookup (WISMO) inside <code>[kintlora_portal]</code>, automatically reading WooCommerce Shipment Tracking, Advanced Shipment Tracking (AST), AfterShip, custom tracking meta, and a new built-in HPOS-compatible Order Tracking metabox, plus existing return/refund status display."
-msgstr "Live-Bestellstatus und Sendungsverfolgung (WISMO) in <code>[kintlora_portal]</code> hinzugefügt – liest automatisch WooCommerce Shipment Tracking, AST, AfterShip, eigene Tracking-Metafelder sowie eine neue HPOS-kompatible Tracking-Metabox aus und zeigt bestehende Retouren-/Erstattungsstatus an."
+msgstr "Live-Bestellstatus und Sendungsverfolgung (WISMO) in <code>[kintlora_portal]</code> hinzugefügt – liest automatisch WooCommerce Shipment Tracking, AST, AfterShip, individuelle Tracking-Metafelder sowie eine neue HPOS-kompatible Tracking-Metabox aus und zeigt bestehende Retouren-/Erstattungsstatus an."
 
 #. Found in changelog list item.
 #, gp-priority: low
@@ -242,7 +242,7 @@ msgstr "EU-Richtlinie 2023/2673 (Art. 11a) erweitert: Erstellt bei Aktivierung a
 #. Found in changelog list item.
 #, gp-priority: low
 msgid "Added WordPress Abilities API support (WooCommerce 11.3+ MCP Adapter standard), registering read-only least-privilege abilities (<code>kintlora/lookup-order-tracking</code>, <code>kintlora/list-returns</code>, <code>kintlora/check-return-eligibility</code>)."
-msgstr "Unterstützung für die WordPress Abilities API (WooCommerce 11.3+ MCP-Adapter-Standard) mit schreibgeschützten Abilities nach dem Minimalprinzip (<code>kintlora/lookup-order-tracking</code>, <code>kintlora/list-returns</code>, <code>kintlora/check-return-eligibility</code>) hinzugefügt."
+msgstr "Unterstützung für die WordPress Abilities API (WooCommerce 11.3+ MCP-Adapter-Standard) mit schreibgeschützten Fähigkeiten (Abilities) nach dem Minimalprinzip (<code>kintlora/lookup-order-tracking</code>, <code>kintlora/list-returns</code>, <code>kintlora/check-return-eligibility</code>) hinzugefügt."
 
 #. Found in changelog list item.
 #, gp-priority: low
@@ -272,7 +272,7 @@ msgstr "IP-Erkennung in <code>Kintlora_Security::get_client_ip()</code> strikt a
 #. Found in changelog list item.
 #, gp-priority: low
 msgid "Added <code>POST /kintlora/v1/verification/send</code> with uniform non-enumerating responses, per-IP rate limiting, per-order cooldowns, and hourly caps for guest email verification (keeping <code>[kintlora_portal]</code> and <code>[kintlora_eu_withdrawal]</code> 100% accessible without requiring account creation or login)."
-msgstr "<code>POST /kintlora/v1/verification/send</code> mit einheitlichen, nicht-enumerierbaren Antworten, IP-Rate-Limiting, Cooldown pro Bestellung und Stundenlimits für die Gast-E-Mail-Verifizierung hinzugefügt (<code>[kintlora_portal]</code> und <code>[kintlora_eu_withdrawal]</code> bleiben zu 100 % ohne Konto oder Anmeldung nutzbar)."
+msgstr "<code>POST /kintlora/v1/verification/send</code> mit einheitlichen, nicht-enumerierbaren Antworten, IP-Rate-Limiting, Cooldown pro Bestellung und Stundenlimits für die Gast-E-Mail-Verifizierung hinzugefügt (<code>[kintlora_portal]</code> und <code>[kintlora_eu_withdrawal]</code> bleiben zu 100 % ohne Konto oder Anmeldung nutzbar)."
 
 #. Found in changelog list item.
 #, gp-priority: low
