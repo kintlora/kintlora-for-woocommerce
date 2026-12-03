@@ -503,13 +503,9 @@ msgstr ""
 msgid "Instant Self-Service Credit"
 msgstr "Sofortiges Self-Service-Guthaben"
 
-#: admin/settings-page.php:267
-msgid ""
-"Allow eligible buyers (within Max Auto-Approve Amount) to accept an instant "
-"store credit coupon directly in [kintlora_portal]"
-msgstr ""
-"Berechtigten Käufern (innerhalb des maximalen Auto-Freigabe-Betrags) "
-"erlauben, direkt in [kintlora_portal] ein sofortiges Shop-Guthaben anzunehmen"
+#: admin/settings-page.php:286
+msgid "When Auto-Approve is on, let eligible buyers accept an instant store credit coupon in the returns portal."
+msgstr "Bei aktivierter automatischer Genehmigung können berechtigte Käufer im Retourenportal einen Gutschein für sofortiges Shop-Guthaben annehmen."
 
 #: admin/settings-page.php:272
 msgid "Native Refund & Restock"
@@ -990,23 +986,11 @@ msgstr ""
 msgid "Your Instant Store Credit for Order #%d"
 msgstr "Dein sofortiges Shop-Guthaben für Bestellung #%d"
 
-#. translators: 1: coupon code, 2: currency code, 3: formatted credit total, 4: bonus percentage
-#: includes/class-kintlora-credit-issuer.php:113
+#. translators: 1: coupon code, 2: currency code, 3: formatted credit total, 4: formatted bonus amount in the same currency
+#: includes/class-kintlora-credit-issuer.php:133
 #, php-format
-msgid ""
-"Hello,\n"
-"\n"
-"Thank you for choosing store credit! Use code %1$s at checkout for %2$s %3$s "
-"(includes your %4$d%% bonus).\n"
-"\n"
-"This code is single-use and linked to your email address."
-msgstr ""
-"Hallo,\n"
-"\n"
-"vielen Dank, dass du dich für Shop-Guthaben entschieden hast! Verwende den "
-"Code %1$s an der Kasse für %2$s %3$s (inklusive %4$d %% Bonus).\n"
-"\n"
-"Dieser Code ist einmalig einlösbar und an deine E-Mail-Adresse gebunden."
+msgid "Hello,\n\nThank you for choosing store credit! Use code %1$s at checkout for %2$s %3$s, including a bonus of %2$s %4$s.\n\nThis code is single-use and linked to your email address."
+msgstr "Hallo,\n\nvielen Dank, dass du dich für Shop-Guthaben entschieden hast! Löse den Code %1$s an der Kasse für %3$s %2$s ein. Darin ist ein Bonus von %4$s %2$s enthalten.\n\nDer Code ist einmalig einlösbar und an deine E-Mail-Adresse gebunden."
 
 #: includes/class-kintlora-credit-issuer.php:188
 msgid "This return request has already been refunded."
@@ -1130,30 +1114,10 @@ msgstr ""
 msgid "[%1$s] Your Return Request for Order #%2$d Has Been Approved"
 msgstr "[%1$s] Deine Retourenanfrage für Bestellung #%2$d wurde genehmigt"
 
-#. translators: 1: order ID, 2: site name
 #: includes/class-kintlora-credit-issuer.php:576
 #, php-format
-msgid ""
-"Hello,\n"
-"\n"
-"Good news! Your return request for Order #%1$d has been approved by our "
-"team.\n"
-"\n"
-"We will follow up shortly with return instructions and refund confirmation.\n"
-"\n"
-"Best regards,\n"
-"%2$s"
-msgstr ""
-"Hallo,\n"
-"\n"
-"gute Nachrichten! Deine Retourenanfrage für Bestellung #%1$d wurde von "
-"unserem Team genehmigt.\n"
-"\n"
-"Wir melden uns in Kürze mit den Rücksendehinweisen und der "
-"Erstattungsbestätigung.\n"
-"\n"
-"Viele Grüße\n"
-"%2$s"
+msgid "Your return request for order #%1$d has been approved. If you have questions about your return, reply to this email.\n\n%2$s"
+msgstr "Deine Retourenanfrage für Bestellung #%1$d wurde genehmigt. Bei Fragen zu deiner Retoure antworte auf diese E-Mail.\n\n%2$s"
 
 #. translators: 1: site name, 2: order ID
 #: includes/class-kintlora-credit-issuer.php:583
@@ -1798,9 +1762,9 @@ msgstr "Retourenanfrage absenden"
 msgid "Accept Instant Store Credit"
 msgstr "Sofortiges Shop-Guthaben annehmen"
 
-#: public/shortcode-portal.php:187
-msgid "No thanks, wait for standard review"
-msgstr "Nein danke, auf reguläre Prüfung warten"
+#: public/shortcode-portal.php:217
+msgid "Continue without store credit"
+msgstr "Ohne Shop-Guthaben fortfahren"
 
 #: public/shortcode-portal.php:193
 msgid "Your Instant Store Credit Code"
@@ -1809,3 +1773,223 @@ msgstr "Dein sofortiger Shop-Guthaben-Code"
 #: public/shortcode-portal.php:203
 msgid "View our Refund & Returns Policy"
 msgstr "Unsere Rückgabe- und Erstattungsrichtlinie ansehen"
+
+#: admin/returns-dashboard.php:56
+msgid "Order not found."
+msgstr "Bestellung nicht gefunden."
+
+#: admin/returns-dashboard.php:87
+msgid "Evidence pack could not be created."
+msgstr "Das Beweispaket konnte nicht erstellt werden."
+
+#: admin/returns-dashboard.php:849
+msgid "Dispute processor"
+msgstr "Zahlungsdienstleister für den Streitfall"
+
+#: admin/returns-dashboard.php:850
+msgid "Sync Cloud dispute PDF"
+msgstr "Belege mit der Cloud synchronisieren und PDF öffnen"
+
+#: includes/class-kintlora-cloud-bridge.php:15
+msgid "Cloud connection unavailable."
+msgstr "Die Cloud-Verbindung ist nicht verfügbar."
+
+#: includes/class-kintlora-cloud-bridge.php:36
+msgid "Cloud request failed."
+msgstr "Die Cloud-Anfrage ist fehlgeschlagen."
+
+#: includes/class-kintlora-cloud-bridge.php:59
+msgid "Photo verification is unavailable."
+msgstr "Die Fotoprüfung ist nicht verfügbar."
+
+#: includes/class-kintlora-cloud-bridge.php:67
+msgid "Your return was sent for merchant review. The AI service was unavailable."
+msgstr "Deine Rückgabe wurde zur Prüfung an den Shop gesendet. Der KI-Dienst war nicht verfügbar."
+
+#: includes/class-kintlora-cloud-bridge.php:75
+msgid "Photo checks are unavailable this month. Remove the photos to request a manual review."
+msgstr "Das Kontingent für Fotoprüfungen ist diesen Monat ausgeschöpft. Entferne die Fotos, um eine manuelle Prüfung anzufordern."
+
+#: includes/class-kintlora-return-photos.php:35
+msgid "Invalid image."
+msgstr "Ungültige Bilddatei."
+
+#: includes/class-kintlora-rest-api.php:414
+msgid "Your return could not be saved. Please retry."
+msgstr "Deine Rückgabe konnte nicht gespeichert werden. Bitte versuche es erneut."
+
+#: public/shortcode-portal.php:84
+msgid "The photo exceeds this store’s upload limit."
+msgstr "Das Foto überschreitet das Upload-Limit dieses Shops."
+
+#: public/shortcode-portal.php:81
+msgid "Could not read the photo."
+msgstr "Das Foto konnte nicht gelesen werden."
+
+#: public/shortcode-portal.php:177
+msgid "Damage photos (optional)"
+msgstr "Schadensfotos (optional)"
+
+#: includes/class-kintlora-rest-api.php
+msgid "This return is being processed. Please retry shortly."
+msgstr "Diese Rückgabe wird gerade verarbeitet. Bitte versuche es in Kürze erneut."
+
+#: public/shortcode-portal.php:87
+msgid "Remove photo"
+msgstr "Foto entfernen"
+
+#: admin/returns-dashboard.php:818
+msgid "AI photo assessment"
+msgstr "KI-Fotobewertung"
+
+#: admin/returns-dashboard.php:806
+msgid "Visible damage"
+msgstr "Sichtbarer Schaden"
+
+#: admin/returns-dashboard.php:807
+msgid "No visible damage"
+msgstr "Kein sichtbarer Schaden"
+
+#: admin/returns-dashboard.php:808
+msgid "Inconclusive"
+msgstr "Nicht eindeutig"
+
+#: includes/class-kintlora-return-photos.php:45
+#, php-format
+msgid "Up to 5 photos. JPEG, PNG or WebP. This store accepts up to %s per photo."
+msgstr "Bis zu 5 Fotos als JPEG, PNG oder WebP. Dieser Shop akzeptiert bis zu %s pro Foto."
+
+#: public/shortcode-portal.php:184
+msgid "Cloud AI reviews copies of your photos together and deletes them after processing. Unsubmitted photos expire after one hour."
+msgstr "Die Cloud-KI prüft Kopien deiner Fotos gemeinsam und löscht sie nach der Verarbeitung. Nicht eingereichte Fotos verfallen nach einer Stunde."
+
+#: public/shortcode-portal.php:185
+msgid "I agree that this store may keep my attached photos privately for up to 30 days so its returns team can review them."
+msgstr "Ich bin damit einverstanden, dass dieser Shop meine angehängten Fotos bis zu 30 Tage privat speichert, damit sein Retourenteam sie prüfen kann."
+
+#: public/shortcode-portal.php:85 includes/class-kintlora-return-photos.php:41
+msgid "To attach photos, agree to store review or remove them from your request."
+msgstr "Um Fotos anzuhängen, stimme der Prüfung durch den Shop zu oder entferne die Fotos aus deiner Anfrage."
+
+#: includes/class-kintlora-return-photos.php:52
+msgid "The store cannot save these photos right now. Please retry later or remove them."
+msgstr "Der Shop kann diese Fotos gerade nicht speichern. Versuche es später erneut oder entferne die Fotos."
+
+#: admin/returns-dashboard.php:835
+#, php-format
+msgid "View photo %d"
+msgstr "Foto %d ansehen"
+
+#: admin/returns-dashboard.php:825
+#, php-format
+msgid "Available until %s"
+msgstr "Verfügbar bis %s"
+
+#: admin/returns-dashboard.php:697
+msgid "The database update for private buyer photos is incomplete. Check the store database permissions."
+msgstr "Die Datenbankaktualisierung für private Kundenfotos ist unvollständig. Prüfe die Datenbankberechtigungen des Shops."
+
+#: public/shortcode-portal.php:86 includes/class-kintlora-return-photos.php:26
+msgid "Choose up to 5 photos per return."
+msgstr "Wähle bis zu 5 Fotos pro Rückgabe."
+
+#: includes/class-kintlora-return-photos.php:42
+msgid "Up to 5 photos. JPEG, PNG or WebP."
+msgstr "Bis zu 5 Fotos als JPEG, PNG oder WebP."
+
+#: includes/class-kintlora-return-photos.php:39
+msgid "This store currently has no upload space available."
+msgstr "In diesem Shop ist derzeit kein Speicherplatz für Uploads verfügbar."
+
+#: public/shortcode-portal.php:85
+#, php-format
+msgid "Uploading photo %1$d of %2$d…"
+msgstr "Foto %1$d von %2$d wird hochgeladen …"
+
+#: includes/class-kintlora-return-photos.php:57
+msgid "The photo selection has expired or changed. Please submit the selected photos again."
+msgstr "Die Fotoauswahl ist abgelaufen oder wurde geändert. Bitte reiche die ausgewählten Fotos erneut ein."
+
+#: includes/class-kintlora-return-photos.php:69
+msgid "A review copy could not be prepared. To submit the originals for manual review, agree to share them with the store."
+msgstr "Eine Prüfkopie konnte nicht erstellt werden. Stimme der Weitergabe der Originale an den Shop zu, um sie manuell prüfen zu lassen."
+
+#: includes/class-kintlora-return-photos.php:182
+msgid "The photo upload did not finish. Please try again."
+msgstr "Das Foto wurde nicht vollständig hochgeladen. Bitte versuche es erneut."
+
+#: includes/class-kintlora-rest-api.php:421
+msgid "Your original photos were sent to the store for manual review. An AI review copy could not be prepared."
+msgstr "Deine Originalfotos wurden dem Shop zur manuellen Prüfung übermittelt. Eine Prüfkopie für die KI konnte nicht erstellt werden."
+
+#: public/shortcode-portal.php:90
+msgid "Keep the photos already selected"
+msgstr "Bereits ausgewählte Fotos behalten"
+
+#: public/shortcode-portal.php:91
+msgid "Continue without photos"
+msgstr "Ohne Fotos fortfahren"
+
+#: admin/settings-page.php:258
+msgid "Auto-Approve"
+msgstr "Automatische Genehmigung"
+
+#: admin/settings-page.php:262
+msgid "Enable Auto-Approve"
+msgstr "Automatische Genehmigung aktivieren"
+
+#: admin/settings-page.php:264
+msgid "Leave off to review every return yourself. Turn on to automatically approve eligible returns on paid orders up to the amount below. You still issue cash refunds yourself."
+msgstr "Lass die Option ausgeschaltet, um jede Retoure selbst zu prüfen. Aktiviere sie, um berechtigte Retouren bezahlter Bestellungen bis zum eingestellten Betrag automatisch zu genehmigen. Rückzahlungen löst du weiterhin selbst aus."
+
+#: includes/class-kintlora-cloud-bridge.php:67 public/shortcode-portal.php:95
+msgid "Your return request has been approved."
+msgstr "Deine Retourenanfrage wurde genehmigt."
+
+#: includes/class-kintlora-rest-api.php:563
+msgid "Instant store credit is no longer available for this return. You can check its status in the returns portal."
+msgstr "Für diese Retoure ist kein sofortiges Shop-Guthaben mehr verfügbar. Den Status kannst du im Retourenportal prüfen."
+
+#: public/shortcode-portal.php:97
+#, php-format
+msgid "Store credit offer: %1$s %2$s (+%3$d%% bonus)"
+msgstr "Angebot für Shop-Guthaben: %2$s %1$s (+%3$d%% Bonus)"
+
+#. translators: 1: currency code, 2: credit amount, 3: bonus amount.
+#: public/shortcode-portal.php:98
+#, php-format
+msgid "Store credit offer: %1$s %2$s (includes %1$s %3$s bonus)"
+msgstr "Angebot für Shop-Guthaben: %2$s %1$s (einschließlich %3$s %1$s Bonus)"
+
+#: public/shortcode-portal.php:98
+msgid "Choose store credit to receive a single-use coupon for this shop."
+msgstr "Wähle Shop-Guthaben, um einen einmalig einlösbaren Gutschein für diesen Shop zu erhalten."
+
+#. translators: 1: order ID, 2: site name
+#: includes/class-kintlora-credit-issuer.php:579
+#, php-format
+msgid ""
+"Hello,\n"
+"\n"
+"Good news! Your return request for Order #%1$d has been approved by our "
+"team.\n"
+"\n"
+"We will follow up shortly with return instructions and refund confirmation.\n"
+"\n"
+"Best regards,\n"
+"%2$s"
+msgstr ""
+"Hallo,\n"
+"\n"
+"gute Nachrichten! Deine Retourenanfrage für Bestellung #%1$d wurde von "
+"unserem Team genehmigt.\n"
+"\n"
+"Wir melden uns in Kürze mit den Rücksendehinweisen und der "
+"Erstattungsbestätigung.\n"
+"\n"
+"Viele Grüße\n"
+"%2$s"
+
+#: public/shortcode-portal.php:100
+msgid "Store credit offers are exempt from this fee."
+msgstr "Für angebotenes Shop-Guthaben fällt diese Gebühr nicht an."

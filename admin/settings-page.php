@@ -8,8 +8,16 @@ class Kintlora_Admin_Settings {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_styles' ) );
+		add_filter( 'option_page_capability_kintlora_settings_group', static function () { return 'manage_woocommerce'; } );
 		add_action( 'admin_post_kintlora_test_connection', array( __CLASS__, 'handle_test_connection' ) );
 		add_action( 'admin_post_kintlora_repair_eu_page', array( __CLASS__, 'handle_repair_eu_page' ) );
+	}
+
+	public static function enqueue_styles( $hook ) {
+		if ( 'woocommerce_page_kintlora-settings' === $hook ) {
+			wp_enqueue_style( 'kintlora-settings', KINTLORA_PLUGIN_URL . 'assets/css/kintlora-settings.css', array(), KINTLORA_VERSION );
+		}
 	}
 
 	public static function add_menu() {
@@ -43,7 +51,8 @@ class Kintlora_Admin_Settings {
 
 	public static function register_settings() {
 		register_setting( 'kintlora_settings_group', 'kintlora_return_window_days', array( 'type' => 'integer', 'sanitize_callback' => 'absint' ) );
-		register_setting( 'kintlora_settings_group', 'kintlora_max_auto_amount', array( 'type' => 'number', 'sanitize_callback' => 'floatval' ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_auto_approve_enabled', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
+		register_setting( 'kintlora_settings_group', 'kintlora_max_auto_amount', array( 'type' => 'number', 'sanitize_callback' => array( __CLASS__, 'sanitize_non_negative_float' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_credit_bonus_pct', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_bonus_pct' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_allow_instant_credit', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
 		register_setting( 'kintlora_settings_group', 'kintlora_refund_restock', array( 'type' => 'integer', 'sanitize_callback' => array( __CLASS__, 'sanitize_checkbox' ) ) );
@@ -246,6 +255,16 @@ class Kintlora_Admin_Settings {
 						<td><input name="kintlora_return_window_days" id="kintlora_return_window_days" type="number" min="1" max="365" value="<?php echo esc_attr( get_option( 'kintlora_return_window_days', 30 ) ); ?>" class="small-text"></td>
 					</tr>
 					<tr>
+						<th scope="row" id="kintlora-auto-approve"><?php echo esc_html__( 'Auto-Approve', 'kintlora-for-woocommerce' ); ?></th>
+						<td>
+							<label>
+								<input name="kintlora_auto_approve_enabled" id="kintlora_auto_approve_enabled" type="checkbox" role="switch" value="1" <?php checked( Kintlora_Return_Policy::auto_approve_enabled() ); ?> aria-describedby="kintlora-auto-approve-help">
+								<?php echo esc_html__( 'Enable Auto-Approve', 'kintlora-for-woocommerce' ); ?>
+							</label>
+							<p class="description" id="kintlora-auto-approve-help"><?php echo esc_html__( 'Leave off to review every return yourself. Turn on to automatically approve eligible returns on paid orders up to the amount below. You still issue cash refunds yourself.', 'kintlora-for-woocommerce' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="kintlora_max_auto_amount"><?php echo esc_html__( 'Max Auto-Approve Amount', 'kintlora-for-woocommerce' ); ?></label></th>
 						<td>
 							<input name="kintlora_max_auto_amount" id="kintlora_max_auto_amount" type="number" min="0" step="0.01" value="<?php echo esc_attr( get_option( 'kintlora_max_auto_amount', 50 ) ); ?>" class="small-text">
@@ -264,7 +283,7 @@ class Kintlora_Admin_Settings {
 						<td>
 							<label for="kintlora_allow_instant_credit">
 								<input name="kintlora_allow_instant_credit" id="kintlora_allow_instant_credit" type="checkbox" value="1" <?php checked( 1, (int) get_option( 'kintlora_allow_instant_credit', 1 ) ); ?>>
-								<?php echo esc_html__( 'Allow eligible buyers (within Max Auto-Approve Amount) to accept an instant store credit coupon directly in [kintlora_portal]', 'kintlora-for-woocommerce' ); ?>
+								<?php echo esc_html__( 'When Auto-Approve is on, let eligible buyers accept an instant store credit coupon in the returns portal.', 'kintlora-for-woocommerce' ); ?>
 							</label>
 						</td>
 					</tr>

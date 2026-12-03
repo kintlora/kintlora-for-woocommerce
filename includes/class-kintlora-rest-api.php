@@ -10,6 +10,11 @@ class Kintlora_REST_API {
 	}
 
 	public static function register_routes() {
+		register_rest_route( 'kintlora/v1', '/returns/photos', array(
+			'methods' => WP_REST_Server::CREATABLE,
+			'callback' => array( __CLASS__, 'upload_photo' ),
+			'permission_callback' => array( 'Kintlora_Security', 'permission_check_photo_upload' ),
+		) );
 		register_rest_route(
 			'kintlora/v1',
 			'/returns',
@@ -106,7 +111,7 @@ class Kintlora_REST_API {
 		$table = $wpdb->prefix . 'kintlora_returns';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows  = $wpdb->get_results(
-			$wpdb->prepare( 'SELECT * FROM %i ORDER BY created_at DESC LIMIT %d', $table, 200 ),
+			$wpdb->prepare( 'SELECT ' . Kintlora_Installer::RETURN_COLUMNS . ' FROM %i ORDER BY created_at DESC LIMIT %d', $table, 200 ),
 			ARRAY_A
 		);
 
@@ -229,13 +234,18 @@ class Kintlora_REST_API {
 				'tracking_items'           => $tracking_items,
 				'existing_return'          => $existing_return,
 				'can_request_return'       => $can_request_return,
+				'photo_available'          => $can_request_return && Kintlora_Cloud_Bridge::photo_available(),
+				'merchant_photo_available' => $can_request_return && Kintlora_Installer::has_photo_storage(),
+				'photo_upload_limit'       => Kintlora_Return_Photos::upload_limit(),
+				'photo_upload_help'        => Kintlora_Return_Photos::upload_help(),
 				'return_ineligible_reason' => $return_ineligible_reason,
 				'currency'                 => $order->get_currency(),
 				'order_total'              => round( (float) $order->get_total(), 2 ),
 				'days_since'               => $days_since,
 				'return_window_days'       => $window_days,
 				'credit_bonus_pct'         => (int) get_option( 'kintlora_credit_bonus_pct', 10 ),
-				'allow_instant_credit'     => (bool) get_option( 'kintlora_allow_instant_credit', 1 ),
+				'auto_approve_enabled'     => Kintlora_Return_Policy::auto_approve_enabled(),
+				'allow_instant_credit'     => Kintlora_Return_Policy::instant_credit_enabled(),
 				'max_auto_amount'          => (float) get_option( 'kintlora_max_auto_amount', 50 ),
 				'restocking_fee_type'      => sanitize_key( (string) get_option( 'kintlora_restocking_fee_type', 'none' ) ),
 				'restocking_fee_value'     => max( 0.0, (float) get_option( 'kintlora_restocking_fee_value', 0 ) ),
@@ -249,6 +259,32 @@ class Kintlora_REST_API {
 	 * Step 2: Submit a full or item-level return request, run guardrails / cloud evaluation, and optionally offer instant credit.
 	 */
 	public static function submit_return( WP_REST_Request $request ) {
+		return self::with_order_lock( $request, array( __CLASS__, 'record_return' ) );
+	}
+
+	public static function upload_photo( WP_REST_Request $request ) {
+		return self::with_order_lock( $request, array( 'Kintlora_Return_Photos', 'stage_upload' ) );
+	}
+
+	private static function with_order_lock( WP_REST_Request $request, $callback ) {
+		global $wpdb;
+		$order_id = absint( $request->get_param( 'order_id' ) );
+		$lock = 'kl_return_' . substr( hash( 'sha256', DB_NAME . ':' . $wpdb->prefix . ':' . $order_id ), 0, 48 );
+		$acquired = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) );
+		if ( null === $acquired ) {
+			return new WP_Error( 'return_unavailable', __( 'Your return could not be saved. Please retry.', 'kintlora-for-woocommerce' ), array( 'status' => 503 ) );
+		}
+		if ( '1' !== (string) $acquired ) {
+			return new WP_Error( 'return_busy', __( 'This return is being processed. Please retry shortly.', 'kintlora-for-woocommerce' ), array( 'status' => 409 ) );
+		}
+		try {
+			return call_user_func( $callback, $request );
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+	}
+
+	private static function record_return( WP_REST_Request $request ) {
 		$order_id      = absint( $request->get_param( 'order_id' ) );
 		$email         = sanitize_email( (string) $request->get_param( 'email' ) );
 		$reason        = sanitize_text_field( (string) $request->get_param( 'reason' ) );
@@ -361,38 +397,74 @@ class Kintlora_REST_API {
 			$return_amount = round( $return_amount, 2 );
 		}
 
-		$eval = Kintlora_Cloud_Bridge::evaluate_return(
-			array(
-				'order_id'           => $order_id,
-				'order_total'        => $return_amount,
-				'currency'           => $order->get_currency(),
-				'days_since_order'   => $days_since,
-				'return_window_days' => $window_days,
-				'reason'             => $reason,
-				'customer_note'      => $note,
-			)
+		$payload = array(
+			'order_id' => $order_id, 'order_total' => $return_amount, 'original_order_total' => (float) $order->get_total(),
+			'currency' => $order->get_currency(), 'days_since_order' => $days_since, 'return_window_days' => $window_days,
+			'reason' => $reason, 'customer_note' => $note,
+			'locale' => substr( sanitize_text_field( (string) ( $request->get_param( 'locale' ) ?: get_locale() ) ), 0, 40 ),
 		);
+		$photos = Kintlora_Return_Photos::for_return( $request, $order_id );
+		if ( is_wp_error( $photos ) ) {
+			return $photos;
+		}
+		if ( $photos['cloud'] ) {
+			$payload['damage_photo'] = 1 === count( $photos['cloud'] ) ? $photos['cloud'][0] : $photos['cloud'];
+		}
+		// Only the verified order, stored shop settings and validated evidence determine eligibility.
+		$has_photos = ! empty( $photos['group'] ) || ! empty( $photos['merchant'] ) || ! empty( $photos['cloud'] );
+		$payload['auto_approve_allowed'] = ! $has_photos && Kintlora_Return_Policy::can_auto_approve( $order, $return_amount );
+		$payload['instant_credit_allowed'] = $payload['auto_approve_allowed'] && Kintlora_Return_Policy::instant_credit_enabled();
+		$identity = $payload;
+		if ( count( $photos['cloud'] ) > 1 ) {
+			// Fingerprint a gallery without allocating another request-sized JSON string.
+			$identity['damage_photo'] = array_map( static function ( $photo ) {
+				return array( 'mime' => $photo['mime'], 'sha256' => hash( 'sha256', $photo['data'] ) );
+			}, $photos['cloud'] );
+		}
+		$payload['request_id'] = hash( 'sha256', wp_json_encode( array( $identity, $selected_items ) ) );
+		$eval = ! empty( $photos['manual'] )
+			? array( 'mode' => 'photo_manual', 'billed' => false, 'resolution_type' => 'manual_review', 'message' => __( 'Your original photos were sent to the store for manual review. An AI review copy could not be prepared.', 'kintlora-for-woocommerce' ) )
+			: Kintlora_Cloud_Bridge::evaluate_return( $payload );
+		if ( is_wp_error( $eval ) ) {
+			if ( ! empty( $photos['group'] ) ) {
+				Kintlora_Return_Photos::discard_group( $photos['group'] );
+			}
+			return $eval;
+		}
+
+		if ( ! empty( $eval['evaluation_id'] ) ) {
+			$eval['cloud_store_id'] = (string) get_option( 'kintlora_cloud_store_id' );
+		}
 
 		$resolution_type = sanitize_text_field( (string) ( $eval['resolution_type'] ?? 'manual_review' ) );
+		$quote = null;
+		if ( $payload['instant_credit_allowed'] && in_array( $resolution_type, array( 'offer_store_credit', 'auto_approve_return' ), true ) ) {
+			$quote = Kintlora_Credit_Issuer::instant_quote( $return_amount, (int) get_option( 'kintlora_credit_bonus_pct', 10 ), $eval['recommended_credit_amount'] ?? null );
+			if ( null === $quote ) {
+				$resolution_type = 'manual_review';
+				$eval['resolution_type'] = $resolution_type;
+				$eval['recommended_credit_amount'] = null;
+				$eval['message'] = __( 'Return request received for merchant review.', 'kintlora-for-woocommerce' );
+			}
+		}
+		$approved = in_array( $resolution_type, array( 'auto_approve_return', 'auto_approve_exchange' ), true );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-		$wpdb->insert(
-			$table,
-			array(
-				'order_id'          => $order_id,
-				'customer_email'    => $email,
-				'reason'            => $reason,
-				'customer_note'     => $note,
-				'return_amount'     => $return_amount,
-				'items_json'        => wp_json_encode( $selected_items ),
-				'status'            => 'pending',
-				'resolution_type'   => $resolution_type,
-				'ai_recommendation' => wp_json_encode( $eval ),
-			),
-			array( '%d', '%s', '%s', '%s', '%f', '%s', '%s', '%s', '%s' )
+		$row = array(
+			'order_id'          => $order_id,
+			'customer_email'    => $email,
+			'reason'            => $reason,
+			'customer_note'     => $note,
+			'return_amount'     => $return_amount,
+			'items_json'        => wp_json_encode( $selected_items ),
+			'status'            => $approved ? 'approved' : 'pending',
+			'resolution_type'   => $resolution_type,
+			'ai_recommendation' => wp_json_encode( $eval ),
 		);
-
-		$return_id = (int) $wpdb->insert_id;
+		$formats = array( '%d', '%s', '%s', '%s', '%f', '%s', '%s', '%s', '%s' );
+		$return_id = Kintlora_Return_Photos::save_return( $table, $row, $formats, $photos );
+		if ( ! $return_id ) {
+			return new WP_Error( 'return_save_failed', __( 'Your return could not be saved. Please retry.', 'kintlora-for-woocommerce' ), array( 'status' => 503 ) );
+		}
 
 		// Revoke one-time session token once return request is recorded.
 		Kintlora_Security::revoke_request_session_token( $request );
@@ -402,24 +474,13 @@ class Kintlora_REST_API {
 			$summary_parts[] = $si['name'] . ' x' . $si['qty'];
 		}
 		Kintlora_Credit_Issuer::notify_merchant_new_return( $order, $return_id, $reason, $return_amount, implode( ', ', $summary_parts ) );
+		if ( $approved ) {
+			Kintlora_Credit_Issuer::notify_customer_status( $row, 'auto_approved' );
+		}
 
 		// Build optional instant self-service store credit offer when within merchant's auto-approve guardrail.
-		$credit_offer         = null;
-		$allow_instant_credit = (bool) get_option( 'kintlora_allow_instant_credit', 1 );
-		$max_auto_amount      = (float) get_option( 'kintlora_max_auto_amount', 50 );
-		$eval_mode            = (string) ( $eval['mode'] ?? 'local' );
-		$eligible_resolution  = ( 'offer_store_credit' === $resolution_type ) || ( 'local' === $eval_mode && 'escalate_human' !== $resolution_type );
-
-		if ( $allow_instant_credit && $return_amount > 0 && $return_amount <= $max_auto_amount && $eligible_resolution ) {
-			$bonus_pct     = (float) get_option( 'kintlora_credit_bonus_pct', 10 );
-			$credit_amount = isset( $eval['recommended_credit_amount'] ) && is_numeric( $eval['recommended_credit_amount'] )
-				? round( (float) $eval['recommended_credit_amount'], 2 )
-				: round( $return_amount * ( 1 + $bonus_pct / 100 ), 2 );
-
-			// Cap instant credit strictly at local bonus ceiling for safety.
-			$max_allowed_credit = round( $return_amount * ( 1 + $bonus_pct / 100 ), 2 );
-			$credit_amount      = ( 'local' === $eval_mode ) ? $max_allowed_credit : min( $credit_amount, $max_allowed_credit );
-
+		$credit_offer = null;
+		if ( null !== $quote ) {
 			try {
 				$accept_token = bin2hex( random_bytes( 32 ) );
 			} catch ( \Throwable $e ) {
@@ -427,19 +488,16 @@ class Kintlora_REST_API {
 			}
 			set_transient(
 				'kintlora_offer_' . $return_id,
-				array(
+				$quote + array(
 					'token_hash' => hash( 'sha256', $accept_token ),
 					'email'      => strtolower( $email ),
-					'bonus_pct'  => $bonus_pct,
 				),
 				HOUR_IN_SECONDS
 			);
 
-			$credit_offer = array(
+			$credit_offer = $quote + array(
 				'return_id'     => $return_id,
 				'return_amount' => $return_amount,
-				'credit_amount' => $credit_amount,
-				'bonus_pct'     => (int) round( $bonus_pct ),
 				'currency'      => $order->get_currency(),
 				'accept_token'  => $accept_token,
 			);
@@ -449,6 +507,7 @@ class Kintlora_REST_API {
 			array(
 				'return_id'       => $return_id,
 				'return_amount'   => $return_amount,
+				'status'          => $row['status'],
 				'resolution_type' => $resolution_type,
 				'message'         => $eval['message'] ?? __( 'Return request submitted successfully.', 'kintlora-for-woocommerce' ),
 				'credit_offer'    => $credit_offer,
@@ -477,19 +536,17 @@ class Kintlora_REST_API {
 			|| empty( $offer['email'] )
 			|| strtolower( $email ) !== (string) $offer['email']
 			|| ! hash_equals( (string) $offer['token_hash'], hash( 'sha256', $accept_token ) )
+			|| ! delete_transient( $transient_key )
 		) {
 			return new WP_Error( 'invalid_token', __( 'This instant store credit offer is invalid, expired, or was already used.', 'kintlora-for-woocommerce' ), array( 'status' => 403 ) );
 		}
 
-		// Delete transient immediately to guarantee single-use.
-		delete_transient( $transient_key );
-
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d LIMIT 1', $table, $return_id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT ' . Kintlora_Installer::RETURN_COLUMNS . ' FROM %i WHERE id = %d LIMIT 1', $table, $return_id ), ARRAY_A );
 
-		if ( ! $row || 'pending' !== $row['status'] ) {
+		if ( ! $row || ( 'pending' !== $row['status'] && ! ( 'approved' === $row['status'] && 'auto_approve_return' === $row['resolution_type'] ) ) ) {
 			return new WP_Error( 'already_processed', __( 'This return request has already been processed.', 'kintlora-for-woocommerce' ), array( 'status' => 409 ) );
 		}
 
@@ -497,8 +554,18 @@ class Kintlora_REST_API {
 		if ( ! $order ) {
 			return new WP_Error( 'order_not_found', __( 'Associated order could not be found.', 'kintlora-for-woocommerce' ), array( 'status' => 404 ) );
 		}
+		$quote = $offer;
+		if ( ! isset( $quote['credit_amount'] ) ) {
+			// Offers made before the exact amount was stored retain their original local bonus and Cloud decision.
+			$evaluation = json_decode( (string) $row['ai_recommendation'], true );
+			$cloud_amount = 'local' === ( $evaluation['mode'] ?? 'local' ) ? null : ( $evaluation['recommended_credit_amount'] ?? null );
+			$quote = Kintlora_Credit_Issuer::instant_quote( (float) $row['return_amount'], $offer['bonus_pct'] ?? (int) get_option( 'kintlora_credit_bonus_pct', 10 ), $cloud_amount );
+		}
+		if ( null === $quote || ! Kintlora_Return_Policy::instant_credit_enabled() || ! Kintlora_Return_Policy::can_auto_approve( $order, (float) $row['return_amount'] ) ) {
+			return new WP_Error( 'credit_offer_unavailable', __( 'Instant store credit is no longer available for this return. You can check its status in the returns portal.', 'kintlora-for-woocommerce' ), array( 'status' => 409 ) );
+		}
 
-		$issued = Kintlora_Credit_Issuer::issue_coupon( $row, $order, isset( $offer['bonus_pct'] ) ? (float) $offer['bonus_pct'] : null );
+		$issued = Kintlora_Credit_Issuer::issue_coupon( $row, $order, $quote['bonus_pct'], $quote['credit_amount'] );
 
 		return rest_ensure_response(
 			array(

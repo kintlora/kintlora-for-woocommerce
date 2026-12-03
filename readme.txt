@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 8.0
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.2.5
+Stable tag: 0.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,11 +16,11 @@ Open-source returns portal, WISMO tracking, EU 2023/2673 withdrawal & PDF audit 
 
 Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees and zero plugin bloat (no Action Scheduler cron spam). Turn cash refunds into 110% store credit to keep both order revenue and non-refundable Stripe/PayPal processing fees.
 
-Included in v0.2.5:
+Included in v0.2.6:
 
 * **Order Status & Shipment Tracking Lookup (WISMO) inside `[kintlora_portal]`**: Buyers verify ownership via their logged-in account, verified order link, or a one-time 6-digit email code to see live order status, destination, carrier tracking numbers with clickable tracking links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, custom meta, or Kintlora's built-in HPOS order tracking metabox), and any existing return/refund status.
 * **Item-Level Partial Returns Portal (`[kintlora_portal]`)**: Per-item and quantity selection with server-side pro-rated valuation, configurable return window counted from completion date, optional restocking/return fee on standard cash refunds (never applied to store credit or statutory EU withdrawals), automatic WooCommerce 11.3 Returns Policy page link, already-refunded quantity awareness, and duplicate-request protection.
-* **Instant Self-Service & Admin Store Credit (`WC_Coupon`)**: Eligible buyers (within your Max Auto-Approve Amount) can claim an instant single-use, email-locked bonus store credit coupon immediately, or merchants can issue it in one click from **WooCommerce -> Kintlora Returns**.
+* **Instant Self-Service & Admin Store Credit (`WC_Coupon`)**: Enable Auto-Approve and Instant Self-Service Credit to let eligible buyers claim a single-use, email-locked coupon within your amount limit. Merchants can also issue credit from **WooCommerce -> Kintlora Returns**.
 * **Native WooCommerce Refund & Restock (`wc_create_refund()`) — WooCommerce 11.3 Hardened**: Process full or partial native WooCommerce refunds directly from **WooCommerce -> Kintlora Returns**, with strict per-line remaining refundable amount clamping for WooCommerce 11.3, automatic inventory restocking, optional full-order EU outbound shipping refund, optional payment-gateway refunds (Stripe, PayPal, etc.), confirmation emails, and WC Refund ID tracking.
 * **Full EU Directive 2023/2673 (Article 11a / § 356a BGB) Withdrawal Button (`[kintlora_eu_withdrawal]`)**: Auto-creates a dedicated withdrawal page on activation, adds prominent entry points in the storefront footer bar, customer order emails, and My Account / Thank-You pages, includes a built-in Technical Readiness Check card (with one-click page creation/repair) and UTC 14-day reference refund clock badges (Art. 13(3) / § 357 Abs. 4 BGB retention-right aware), supports guest no-login partial-item withdrawals, customizable localized statutory button labels (EN / DE / FR / IT / ES / NL), Article 16 exemptions, SHA-256 audit hashes, durable-medium confirmation emails, and **one-click printable / Save-as-PDF Audit Receipts** (with coupon code and refund settlement breakdown).
 * **Built-In Anti-Bot Protection & Return Insights**: Always-on local IP rate limiting and hidden honeypot fields on all public endpoints, optional Cloudflare Turnstile verification, and lightweight dashboard analytics showing top return reasons and most-returned items.
@@ -28,10 +28,7 @@ Included in v0.2.5:
 * **WooCommerce HPOS, Free CSV Export & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility, isolates storefront/email hooks against runtime exceptions (WC 11.2.2+ safe), exports full CSV reports for free, and exposes `GET /wp-json/kintlora/v1/returns`.
 * **Optional Kintlora Cloud Connector**: Works 100% locally by default. Optionally connect to Kintlora Cloud with HMAC-SHA256 signing, one-click **Test Cloud Connection**, and local auto-approve amount guardrails.
 
-On the upcoming roadmap at https://kintlora.com/products/woocommerce-returns#roadmap:
-
-* Customer photo / evidence uploads and multimodal AI damage verification (Cloud Pro)
-* Chargeback Evidence PDF packs and multi-platform Shopify support
+Buyers can attach up to 5 JPEG, PNG or WebP photos per return. Each photo uses the upload limit configured for the WordPress site. With the buyer's consent, the store saves the original files privately for its returns team for up to 30 days. Under WooCommerce → Kintlora Returns, select a numbered photo to open the original. Access expires after 30 days. WordPress clears expired copies during scheduled cleanup or when the returns dashboard opens. Deactivating the plugin removes stored photos. Connected paid stores receive one Cloud AI assessment for the full set of photos. From WooCommerce → Kintlora Returns, select Stripe or PayPal and choose Sync Cloud dispute PDF to review the dispute evidence.
 
 == Installation ==
 
@@ -60,6 +57,7 @@ Yes. Kintlora declares compatibility with WooCommerce High-Performance Order Sto
 This plugin works 100% locally by default and makes no external requests unless you explicitly opt in to one of the optional services below under **WooCommerce -> Kintlora**:
 
 1. **Kintlora Cloud (Optional)**: Only used when you enter both a Store ID and Secret. Sanitized return metadata (order ID, order total, currency, days since order, return window, reason, and customer note) is sent via HTTPS with HMAC-SHA256 signing to `https://api.kintlora.com/v1/agent/evaluate-return` to evaluate return policy recommendations, and clicking **Test Cloud Connection** sends a signed ping request to `https://api.kintlora.com/v1/agent/ping` to verify credentials.
+   When Cloud AI photo review is available, the buyer portal identifies it before upload. The store prepares review copies for Cloud and clears unfinished selections during scheduled cleanup after one hour. Cloud uses private temporary R2 storage and hosted Cloudflare Workers AI, Gemini or OpenAI inference, then deletes its copies. Buyer consent to store review applies separately to the photos in the store database. A merchant-initiated dispute sync sends the buyer, order, tracking, policy and return records to the connected Cloud account.
    * Service: Kintlora Cloud (https://kintlora.com)
    * Terms of Service: https://kintlora.com/terms
    * Privacy Policy: https://kintlora.com/privacy
@@ -77,6 +75,14 @@ This plugin works 100% locally by default and makes no external requests unless 
 4. WooCommerce Admin Kintlora settings page for return window, max auto-approve amount, optional restocking fee, native refund/restock, anti-bot Turnstile protection, WordPress Abilities API status, and optional Kintlora Cloud credentials.
 
 == Changelog ==
+
+= 0.2.6 =
+* Adds a merchant Auto-Approve switch under WooCommerce -> Kintlora. It defaults to off. When enabled, eligible paid returns can be approved within the configured amount limit. Photo claims go to the merchant for review.
+* Supports up to five photos per return, with private 30-day previews in WooCommerce when the buyer agrees to share them with the store.
+* Adds buyer-language Cloud replies and optional damage-photo assessments on paid connected stores.
+* Adds merchant-initiated WooCommerce order and return evidence sync to Cloud dispute PDFs.
+* Preserves manual returns when hosted text evaluation is unavailable and surfaces photo review errors.
+
 
 = 0.2.5 =
 * Added EU Directive 2023/2673 & Art. 13 14-day reference refund clock badges on unresolved EU withdrawal requests in **WooCommerce -> Kintlora Returns** (calculated from UTC `declared_at` with Art. 13(3) / § 357 Abs. 4 BGB physical-goods retention guidance).

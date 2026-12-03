@@ -68,6 +68,7 @@
 		var verifyUrl = root.getAttribute('data-verify-endpoint');
 		var lookupUrl = root.getAttribute('data-lookup-endpoint');
 		var submitUrl = root.getAttribute('data-submit-endpoint');
+		var uploadUrl = root.getAttribute('data-photo-endpoint');
 		var acceptUrl = root.getAttribute('data-accept-endpoint');
 		var wpNonce = root.getAttribute('data-wp-nonce') || '';
 		var isLoggedIn = root.getAttribute('data-logged-in') === '1';
@@ -142,6 +143,8 @@
 		}
 
 		function resetToLookup() {
+			selectedPhotos = [];
+			renderPhotos();
 			orderPanel.style.display = 'none';
 			returnForm.style.display = 'none';
 			ineligibleBox.style.display = 'none';
@@ -265,10 +268,10 @@
 			}
 			if (fee > 0) {
 				var netCash = Math.max(0, sum - fee);
-				var bonusPct = parseInt(currentOrder.credit_bonus_pct, 10) || 0;
-				var creditVal = +(sum * (1 + bonusPct / 100)).toFixed(2);
-				text += ' · Est. Cash Refund after fee: ' + currentOrder.currency + ' ' + netCash.toFixed(2)
-					+ ' (or ' + currentOrder.currency + ' ' + creditVal.toFixed(2) + ' in 0-fee Store Credit)';
+				text += ' · Est. Cash Refund after fee: ' + currentOrder.currency + ' ' + netCash.toFixed(2);
+				if (currentOrder.allow_instant_credit && sum <= currentOrder.max_auto_amount) {
+					text += ' · ' + (root.dataset.creditFeeNote || 'Store credit offers are exempt from this fee.');
+				}
 			}
 			selectedTotalEl.textContent = text;
 		}
@@ -457,6 +460,14 @@
 						return;
 					}
 					currentOrder = res.data;
+					if (photoField && photoInput) {
+						photoField.hidden = !currentOrder.photo_available && !(currentOrder.merchant_photo_available && sharePhoto);
+						selectedPhotos = [];
+						if (cloudPhotoNote) cloudPhotoNote.hidden = !currentOrder.photo_available;
+						var photoHelp = root.querySelector('#kl-photo-help');
+						if (photoHelp && currentOrder.photo_upload_help) photoHelp.textContent = currentOrder.photo_upload_help;
+						renderPhotos();
+					}
 					accessToken = (res.data && res.data.access_token) || '';
 					feedback.textContent = '';
 					renderWismo(currentOrder);
@@ -485,9 +496,103 @@
 			backIneligibleBtn.addEventListener('click', resetToLookup);
 		}
 
-		returnForm.addEventListener('submit', function (e) {
+		var photoField = root.querySelector('#kl-photo-field');
+		var photoInput = root.querySelector('#kl-damage-photo');
+		var photoList = root.querySelector('#kl-photo-list');
+		var photoError = root.querySelector('#kl-photo-error');
+		var dismissPhotoError = root.querySelector('#kl-dismiss-photo-error');
+		var selectedPhotos = [];
+		var submitting = false;
+		var sharePhoto = root.querySelector('#kl-share-photo');
+		var photoSharing = root.querySelector('#kl-photo-sharing');
+		var cloudPhotoNote = root.querySelector('#kl-photo-cloud-note');
+		function renderPhotos() {
+			if (!photoList || !photoInput) return;
+			photoInput.value = '';
+			photoError.textContent = '';
+			if (dismissPhotoError) dismissPhotoError.hidden = true;
+			photoList.textContent = '';
+			photoList.hidden = selectedPhotos.length === 0;
+			selectedPhotos.forEach(function (file, index) {
+				var row = document.createElement('li');
+				var remove = document.createElement('button');
+				row.appendChild(document.createTextNode(file.name + ' '));
+				remove.type = 'button';
+				remove.textContent = root.dataset.photoRemove;
+				remove.setAttribute('aria-label', root.dataset.photoRemove + ' ' + file.name);
+				remove.addEventListener('click', function () {
+					selectedPhotos.splice(index, 1);
+					renderPhotos();
+					photoInput.focus();
+				});
+				row.appendChild(remove);
+				photoList.appendChild(row);
+			});
+			if (sharePhoto) sharePhoto.checked = false;
+			if (photoSharing) photoSharing.hidden = !selectedPhotos.length || !(currentOrder && currentOrder.merchant_photo_available);
+		}
+		if (dismissPhotoError) {
+			dismissPhotoError.addEventListener('click', function () {
+				photoError.textContent = '';
+				dismissPhotoError.hidden = true;
+				photoInput.focus();
+			});
+		}
+		if (photoInput && photoList) {
+			photoInput.addEventListener('change', function () {
+				var added = Array.from(photoInput.files);
+				photoInput.value = '';
+				if (!added.length) return;
+				if (selectedPhotos.length + added.length > Number(photoInput.dataset.maxFiles)) {
+					photoError.textContent = root.dataset.photoCountError;
+				} else if (added.some(function (file) { return typeof currentOrder.photo_upload_limit === 'number' && file.size > currentOrder.photo_upload_limit; })) {
+					photoError.textContent = root.dataset.photoSizeError;
+				} else {
+					selectedPhotos = selectedPhotos.concat(added);
+					renderPhotos();
+					return;
+				}
+				if (dismissPhotoError) {
+					dismissPhotoError.textContent = selectedPhotos.length ? root.dataset.photoKeep : root.dataset.photoSkip;
+					dismissPhotoError.hidden = false;
+				}
+			});
+		}
+
+		async function uploadSelection(files, storeReview, cloudReview) {
+			var group;
+			var headers = buildHeaders(wpNonce, accessToken);
+			delete headers['Content-Type']; // FormData supplies its own multipart boundary.
+			for (var i = 0; i < files.length; i++) {
+				feedback.textContent = root.dataset.photoProgress.replace('%1$d', String(i + 1)).replace('%2$d', String(files.length));
+				var form = new FormData();
+				form.append('order_id', currentOrder.order_id);
+				form.append('email', currentEmail);
+				form.append('order_key', orderKey);
+				form.append('access_token', accessToken);
+				form.append('kintlora_website', getHoneypotValue(returnForm));
+				form.append('position', String(i + 1));
+				form.append('share_with_store', storeReview ? '1' : '0');
+				form.append('cloud_review', cloudReview ? '1' : '0');
+				if (group) form.append('photo_group', group);
+				form.append('photo', files[i]);
+				var response = await fetch(uploadUrl, { method: 'POST', headers: headers, body: form });
+				var result = await response.json().catch(function () { return {}; });
+				if (!response.ok || !result.photo_group || result.position !== i + 1) {
+					throw new Error(result.message || (response.status === 413 ? root.dataset.photoSizeError : root.dataset.photoReadError));
+				}
+				group = result.photo_group;
+			}
+			return group;
+		}
+
+		returnForm.addEventListener('submit', async function (e) {
 			e.preventDefault();
-			if (!currentOrder) {
+			if (!currentOrder || submitting) {
+				return;
+			}
+			if (dismissPhotoError && !dismissPhotoError.hidden) {
+				dismissPhotoError.focus();
 				return;
 			}
 
@@ -508,46 +613,63 @@
 				return;
 			}
 
-			feedback.textContent = root.getAttribute('data-submitting') || 'Submitting return request...';
-
-			fetch(submitUrl, {
-				method: 'POST',
-				headers: buildHeaders(wpNonce, accessToken),
-				body: JSON.stringify({
-					order_id: currentOrder.order_id,
-					email: currentEmail,
-					order_key: orderKey,
-					access_token: accessToken,
-					reason: returnForm.reason.value,
-					note: returnForm.note.value,
-					items: selectedItems,
-					kintlora_website: getHoneypotValue(returnForm)
-				})
-			})
-				.then(function (r) {
-					return r.json().then(function (d) {
-						return { ok: r.ok, data: d };
-					});
-				})
-				.then(function (res) {
-					if (!res.ok) {
-						feedback.textContent = (res.data && res.data.message) || 'Unable to submit request.';
-						return;
-					}
-					returnForm.style.display = 'none';
-					feedback.textContent = res.data.message || 'Return request submitted.';
-
-					if (res.data.credit_offer && res.data.credit_offer.accept_token) {
-						activeOffer = res.data.credit_offer;
-						offerTitle.textContent = 'Skip the wait! Get ' + activeOffer.currency + ' ' + Number(activeOffer.credit_amount).toFixed(2) + ' instant store credit (+' + activeOffer.bonus_pct + '% bonus)';
-						offerDesc.textContent = 'Accept now to receive a single-use store credit coupon immediately — no waiting for manual review.';
-						acceptBtn.textContent = 'Accept ' + activeOffer.currency + ' ' + Number(activeOffer.credit_amount).toFixed(2) + ' Store Credit Now';
-						offerBox.style.display = 'block';
-					}
-				})
-				.catch(function () {
-					feedback.textContent = root.getAttribute('data-error') || 'Unable to submit request right now.';
+			var files = photoField && !photoField.hidden ? selectedPhotos.slice() : [];
+			var storeReview = Boolean(currentOrder.merchant_photo_available && sharePhoto && sharePhoto.checked);
+			var cloudReview = Boolean(currentOrder.photo_available);
+			if (files.length && !storeReview && !cloudReview) {
+				feedback.textContent = root.dataset.photoConsentError;
+				if (sharePhoto) sharePhoto.focus();
+				return;
+			}
+			submitting = true;
+			var controls = Array.from(returnForm.elements).filter(function (control) { return !control.disabled; });
+			controls.forEach(function (control) { control.disabled = true; });
+			try {
+				var group = files.length ? await uploadSelection(files, storeReview, cloudReview) : undefined;
+				feedback.textContent = root.getAttribute('data-submitting') || 'Submitting return request...';
+				var response = await fetch(submitUrl, {
+					method: 'POST',
+					headers: buildHeaders(wpNonce, accessToken),
+					body: JSON.stringify({
+						order_id: currentOrder.order_id,
+						email: currentEmail,
+						order_key: orderKey,
+						access_token: accessToken,
+						locale: navigator.language || document.documentElement.lang || 'en',
+						photo_group: group,
+						photo_count: group ? files.length : undefined,
+						reason: returnForm.reason.value,
+						note: returnForm.note.value,
+						items: selectedItems,
+						kintlora_website: getHoneypotValue(returnForm)
+					})
 				});
+				var data = await response.json();
+				if (!response.ok) throw new Error(data.message || root.dataset.error);
+				returnForm.style.display = 'none';
+				selectedPhotos = [];
+				renderPhotos();
+				feedback.textContent = data.message || 'Return request submitted.';
+
+				if (data.credit_offer && data.credit_offer.accept_token) {
+					activeOffer = data.credit_offer;
+					activeOffer.returnStatus = data.status;
+					var title = root.dataset.creditTitle || 'Store credit offer: %1$s %2$s (+%3$d%% bonus)';
+					if (activeOffer.bonus_amount != null) {
+						title = root.dataset.creditAmountTitle || 'Store credit offer: %1$s %2$s (includes %1$s %3$s bonus)';
+						title = title.replace('%3$s', Number(activeOffer.bonus_amount).toFixed(2));
+					}
+					offerTitle.textContent = title.replace(/%1\$s/g, activeOffer.currency).replace('%2$s', Number(activeOffer.credit_amount).toFixed(2)).replace('%3$d', activeOffer.bonus_pct).replace('%%', '%');
+					offerDesc.textContent = root.dataset.creditDescription || 'Choose store credit to receive a single-use coupon for this shop.';
+					acceptBtn.disabled = false;
+					offerBox.style.display = 'block';
+				}
+			} catch (err) {
+				feedback.textContent = err.message || root.dataset.error;
+			} finally {
+				submitting = false;
+				controls.forEach(function (control) { control.disabled = false; });
+			}
 		});
 
 		if (acceptBtn) {
@@ -574,6 +696,10 @@
 					})
 					.then(function (res) {
 						if (!res.ok) {
+							if (['credit_offer_unavailable', 'invalid_token', 'already_processed'].includes(res.data.code)) {
+								offerBox.style.display = 'none';
+								activeOffer = null;
+							}
 							acceptBtn.disabled = false;
 							feedback.textContent = (res.data && res.data.message) || 'Unable to issue credit right now.';
 							return;
@@ -594,7 +720,8 @@
 		if (declineBtn) {
 			declineBtn.addEventListener('click', function () {
 				offerBox.style.display = 'none';
-				feedback.textContent = 'Your return request remains queued for standard merchant review.';
+				feedback.textContent = activeOffer && activeOffer.returnStatus === 'approved' ? root.dataset.returnApproved : root.dataset.manualReview;
+				activeOffer = null;
 			});
 		}
 	}

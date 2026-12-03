@@ -5,59 +5,94 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Kintlora_Cloud_Bridge {
 
-	public static function evaluate_return( array $payload ) {
-		$store_id = trim( (string) get_option( 'kintlora_cloud_store_id', '' ) );
-		$secret   = trim( (string) get_option( 'kintlora_cloud_secret', '' ) );
+	public static function connected() {
+		return (bool) ( get_option( 'kintlora_cloud_store_id' ) && get_option( 'kintlora_cloud_secret' ) );
+	}
+
+	public static function post( $path, array $payload ) {
 		$endpoint = rtrim( (string) get_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' ), '/' );
-
-		if ( empty( $store_id ) || empty( $secret ) || ! wp_http_validate_url( $endpoint ) ) {
-			return array(
-				'mode'            => 'local',
-				'resolution_type' => 'manual_review',
-				'message'         => __( 'Return request received for merchant review.', 'kintlora-for-woocommerce' ),
-			);
+		if ( ! self::connected() || 'https' !== wp_parse_url( $endpoint, PHP_URL_SCHEME ) || ! wp_http_validate_url( $endpoint ) ) {
+			return new WP_Error( 'cloud_unavailable', __( 'Cloud connection unavailable.', 'kintlora-for-woocommerce' ) );
 		}
-
-		$body = wp_json_encode( $payload );
+		$body = wp_json_encode( $payload, JSON_UNESCAPED_SLASHES );
 		$ts   = (string) time();
-		$sig  = hash_hmac( 'sha256', $ts . '.' . $body, $secret );
-
-		$res = wp_safe_remote_post(
-			$endpoint . '/v1/agent/evaluate-return',
-			array(
-				'timeout' => 15,
-				'headers' => array(
-					'Content-Type'         => 'application/json',
-					'X-Kintlora-Store-Id'  => $store_id,
-					'X-Kintlora-Timestamp' => $ts,
-					'X-Kintlora-Signature' => $sig,
-				),
-				'body'    => $body,
-			)
-		);
-
+		$signature = hash_init( 'sha256', HASH_HMAC, (string) get_option( 'kintlora_cloud_secret' ) );
+		hash_update( $signature, $ts . '.' );
+		hash_update( $signature, $body );
+		$res  = wp_safe_remote_post( $endpoint . $path, array(
+			'timeout' => 35,
+			'redirection' => 0,
+			'headers' => array(
+				'Content-Type' => 'application/json',
+				'X-Kintlora-Store-Id' => (string) get_option( 'kintlora_cloud_store_id' ),
+				'X-Kintlora-Timestamp' => $ts,
+				'X-Kintlora-Signature' => hash_final( $signature ),
+			),
+			'body' => $body,
+		) );
 		if ( is_wp_error( $res ) ) {
-			return array(
-				'mode'            => 'fallback',
-				'resolution_type' => 'manual_review',
-				'message'         => __( 'Return request received for merchant review.', 'kintlora-for-woocommerce' ),
-			);
+			return $res;
 		}
-
 		$code = (int) wp_remote_retrieve_response_code( $res );
 		$data = json_decode( wp_remote_retrieve_body( $res ), true );
 		if ( $code < 200 || $code >= 300 || ! is_array( $data ) ) {
-			return array(
-				'mode'            => 'fallback',
-				'resolution_type' => 'manual_review',
-				'message'         => __( 'Return request received for merchant review.', 'kintlora-for-woocommerce' ),
-			);
+			return new WP_Error( 'cloud_request_failed', sanitize_text_field( $data['error'] ?? __( 'Cloud request failed.', 'kintlora-for-woocommerce' ) ), array( 'status' => $code >= 400 && $code <= 599 ? $code : 502 ) );
 		}
+		return $data;
+	}
 
-		if ( isset( $payload['order_total'] ) && (float) $payload['order_total'] > (float) get_option( 'kintlora_max_auto_amount', 50 ) ) {
-			$data['resolution_type'] = 'escalate_human';
+	public static function photo_available() {
+		if ( ! self::connected() ) {
+			return false;
 		}
+		$key = 'kintlora_photo_' . md5( get_option( 'kintlora_cloud_store_id' ) . get_option( 'kintlora_cloud_endpoint' ) );
+		$cached = get_transient( $key );
+		if ( false === $cached ) {
+			$ping = self::post( '/v1/agent/ping', array( 'ping' => true ) );
+			$cached = ! is_wp_error( $ping ) && ! empty( $ping['photo_verification_allowed'] ) ? 'yes' : 'no';
+			set_transient( $key, $cached, MINUTE_IN_SECONDS );
+		}
+		return 'yes' === $cached;
+	}
 
+	public static function evaluate_return( array $payload ) {
+		$manual = array( 'mode' => 'local', 'resolution_type' => 'manual_review', 'billed' => false,
+			'message' => __( 'Return request received for merchant review.', 'kintlora-for-woocommerce' ) );
+		if ( ! self::connected() ) {
+			if ( isset( $payload['damage_photo'] ) ) {
+				return new WP_Error( 'photo_unavailable', __( 'Photo verification is unavailable.', 'kintlora-for-woocommerce' ), array( 'status' => 503 ) );
+			}
+			if ( ! empty( $payload['auto_approve_allowed'] ) ) {
+				return array( 'mode' => 'local', 'resolution_type' => 'auto_approve_return', 'billed' => false,
+					'message' => __( 'Your return request has been approved.', 'kintlora-for-woocommerce' ) );
+			}
+			return $manual;
+		}
+		$data = self::post( '/v1/agent/evaluate-return', $payload );
+		if ( is_wp_error( $data ) ) {
+			if ( isset( $payload['damage_photo'] ) ) {
+				return $data;
+			}
+			$manual['mode'] = 'cloud_unavailable';
+			$manual['message'] = __( 'Your return was sent for merchant review. The AI service was unavailable.', 'kintlora-for-woocommerce' );
+			return $manual;
+		}
+		if ( ! empty( $data['quota_exceeded'] ) ) {
+			if ( isset( $payload['damage_photo'] ) ) {
+				return new WP_Error( 'photo_quota', __( 'Photo checks are unavailable this month. Remove the photos to request a manual review.', 'kintlora-for-woocommerce' ), array( 'status' => 422 ) );
+			}
+			$data['message'] = $manual['message'];
+		}
+		// Keep local policy authoritative even when connected to an older Cloud service.
+		$resolution = $data['resolution_type'] ?? '';
+		$allowed = in_array( $resolution, array( 'manual_review', 'escalate_human' ), true )
+			|| ( 'auto_approve_exchange' === $resolution && ! empty( $payload['auto_approve_allowed'] ) )
+			|| ( 'offer_store_credit' === $resolution && ! empty( $payload['instant_credit_allowed'] ) );
+		if ( ! $allowed || ! empty( $data['quota_exceeded'] ) ) {
+			$data['resolution_type'] = 'manual_review';
+			$data['recommended_credit_amount'] = null;
+			$data['message'] = $manual['message'];
+		}
 		return $data;
 	}
 

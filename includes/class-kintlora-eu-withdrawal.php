@@ -594,14 +594,7 @@ class Kintlora_EU_Withdrawal {
 	}
 
 	public static function render_shortcode() {
-		Kintlora_Security::enqueue_turnstile_if_enabled();
-		wp_enqueue_script(
-			'kintlora-frontend',
-			KINTLORA_PLUGIN_URL . 'assets/js/kintlora-frontend.js',
-			array(),
-			KINTLORA_VERSION,
-			true
-		);
+		Kintlora_Portal_Shortcode::enqueue_assets();
 
 		// Convenience prefill for logged-in users or ?kintlora_order=123&kintlora_key=... links (100% guest-accessible without login).
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended

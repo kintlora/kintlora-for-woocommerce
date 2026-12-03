@@ -15,6 +15,7 @@ class Kintlora_Returns_Dashboard {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_kintlora_return_action', array( __CLASS__, 'handle_return_action' ) );
 		add_action( 'admin_post_kintlora_export_csv', array( __CLASS__, 'handle_export_csv' ) );
+		add_action( 'admin_post_kintlora_cloud_dispute', array( __CLASS__, 'handle_cloud_dispute' ) );
 		add_action( 'admin_post_kintlora_audit_receipt', array( __CLASS__, 'handle_audit_receipt' ) );
 	}
 
@@ -42,6 +43,70 @@ class Kintlora_Returns_Dashboard {
 		);
 	}
 
+	public static function handle_cloud_dispute() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'Unauthorized.', 'kintlora-for-woocommerce' ) );
+		}
+		$id = absint( $_POST['return_id'] ?? 0 );
+		check_admin_referer( 'kintlora_cloud_dispute_' . $id );
+		global $wpdb;
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT ' . Kintlora_Installer::RETURN_COLUMNS . ' FROM %i WHERE id=%d', $wpdb->prefix . 'kintlora_returns', $id ), ARRAY_A );
+		$order = $row ? wc_get_order( (int) $row['order_id'] ) : null;
+		if ( ! $order ) {
+			wp_die( esc_html__( 'Order not found.', 'kintlora-for-woocommerce' ) );
+		}
+		$meta = json_decode( (string) $row['ai_recommendation'], true ) ?: array();
+		$tracks = Kintlora_Tracking::get_order_tracking( $order );
+		$policy = Kintlora_Portal_Shortcode::get_wc_returns_policy_url();
+		$policy_id = $policy ? url_to_postid( $policy ) : 0;
+		$note = trim( (string) $row['customer_note'] );
+		$merchant_note = sprintf( 'WooCommerce return #%d recorded %s. Reason: %s.', $id, $row['created_at'], $row['reason'] );
+		$currency = $order->get_currency();
+		if ( isset( $row['return_amount'] ) ) {
+			$merchant_note .= sprintf( "\nReturn requested: %s %s.", $currency, $row['return_amount'] );
+		}
+		$items = json_decode( (string) $row['items_json'], true );
+		foreach ( (array) $items as $item ) {
+			if ( ! empty( $item['name'] ) && ! empty( $item['qty'] ) ) {
+				$merchant_note .= sprintf( "\n%s × %d", $item['name'], $item['qty'] );
+			}
+		}
+		$recorded_refund = $order->get_total_refunded();
+		if ( $recorded_refund > 0 ) {
+			$merchant_note .= sprintf( "\nTotal refunded on this WooCommerce order: %s %s.", $currency, $recorded_refund );
+		}
+		if ( ! empty( $meta['photo_verdict'] ) && ! empty( $meta['photo_observation'] ) ) {
+			$merchant_note .= "\nPhoto assessment (" . $meta['photo_verdict'] . '): ' . $meta['photo_observation'];
+		}
+		$processor = sanitize_key( wp_unslash( $_POST['processor'] ?? 'stripe' ) );
+		$payload = array(
+			'order_id' => (string) $row['order_id'], 'order_date' => $order->get_date_created() ? $order->get_date_created()->date( 'Y-m-d' ) : '',
+			'order_total' => (float) $order->get_total(), 'currency' => $order->get_currency(),
+			'customer_name' => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
+			'customer_email' => $row['customer_email'], 'processor' => $processor,
+			'evaluation_id' => ( $meta['cloud_store_id'] ?? '' ) === (string) get_option( 'kintlora_cloud_store_id' ) ? ( $meta['evaluation_id'] ?? null ) : null,
+			'return_policy_url' => $policy, 'return_window_days' => (int) get_option( 'kintlora_return_window_days', 30 ),
+			'policy_snapshot' => $policy_id ? wp_html_excerpt( (string) get_post_field( 'post_content', $policy_id ), 1800, '…' ) : '',
+			'shipping_carrier' => $tracks[0]['provider'] ?? '', 'tracking_number' => $tracks[0]['tracking_number'] ?? '',
+			'return_status' => (string) $row['status'], 'eu_withdrawal_hash' => $meta['audit_hash'] ?? '',
+			'store_credit_code' => $meta['credit_resolution']['coupon_code'] ?? '',
+			'refund_amount' => $meta['refund_resolution']['net_refund'] ?? null,
+			'customer_communication_summary' => wp_html_excerpt( trim( $note . "\n" . ( $meta['message'] ?? '' ) ), 2800, '…' ),
+			'merchant_rebuttal_notes' => wp_html_excerpt( $merchant_note, 2900, '…' ),
+			'dispute_reason' => 'eu_statutory_withdrawal' === $row['reason'] ? 'eu_withdrawal' : ( in_array( $row['reason'], array( 'damaged', 'wrong_size', 'wrong_item' ), true ) ? 'not_as_described' : 'credit_not_processed' ),
+			'white_label' => true,
+		);
+		$result = Kintlora_Cloud_Bridge::post( '/v1/chargeback-packs', $payload );
+		if ( ! is_wp_error( $result ) && ! empty( $result['pack']['id'] ) ) {
+			// The dashboard destination is fixed and read access requires a Cloud merchant session.
+			wp_redirect( 'https://kintlora.com/app/disputes/' . rawurlencode( $result['pack']['id'] ) );
+			exit;
+		}
+		self::set_admin_notice( false, is_wp_error( $result ) ? $result->get_error_message() : __( 'Evidence pack could not be created.', 'kintlora-for-woocommerce' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=kintlora-returns' ) );
+		exit;
+	}
+
 	private static function set_admin_notice( $ok, $message ) {
 		set_transient(
 			'kintlora_dash_notice_' . get_current_user_id(),
@@ -66,7 +131,7 @@ class Kintlora_Returns_Dashboard {
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $return_id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT ' . Kintlora_Installer::RETURN_COLUMNS . ' FROM %i WHERE id = %d', $table, $return_id ), ARRAY_A );
 
 		if ( ! $row ) {
 			wp_safe_redirect( admin_url( 'admin.php?page=kintlora-returns' ) );
@@ -270,7 +335,7 @@ class Kintlora_Returns_Dashboard {
 		global $wpdb;
 		$table = $wpdb->prefix . 'kintlora_returns';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d LIMIT 1', $table, $return_id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT ' . Kintlora_Installer::RETURN_COLUMNS . ' FROM %i WHERE id = %d LIMIT 1', $table, $return_id ), ARRAY_A );
 		if ( ! $row ) {
 			wp_die( esc_html__( 'Return or withdrawal record not found.', 'kintlora-for-woocommerce' ) );
 		}
@@ -551,9 +616,24 @@ class Kintlora_Returns_Dashboard {
 
 		global $wpdb;
 		$table      = $wpdb->prefix . 'kintlora_returns';
+		$photo_storage_ready = Kintlora_Installer::has_photo_storage();
+		$photo_expiry = 'NULL';
+		$photo_count = '0';
+		if ( Kintlora_Installer::has_photo_gallery() || '0.2.6' === get_option( 'kintlora_db_version' ) ) {
+			Kintlora_Return_Photos::delete_expired();
+			$photo_expiry = 'CASE WHEN merchant_photo_expires_at > UTC_TIMESTAMP() THEN merchant_photo_expires_at END';
+			$photo_count = '1';
+		}
+		if ( Kintlora_Installer::has_photo_gallery() ) {
+			$photo_count = $wpdb->prepare(
+				'CASE WHEN merchant_photo_expires_at IS NULL THEN 0 WHEN merchant_photo_group IS NULL THEN 1
+				 ELSE (SELECT COUNT(*) FROM %i AS p WHERE p.gallery_id=r.merchant_photo_group AND p.expires_at > UTC_TIMESTAMP()) END',
+				$wpdb->prefix . 'kintlora_return_photos'
+			);
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows       = $wpdb->get_results(
-			$wpdb->prepare( 'SELECT * FROM %i ORDER BY created_at DESC LIMIT %d', $table, 100 ),
+			$wpdb->prepare( 'SELECT ' . Kintlora_Installer::RETURN_COLUMNS . ', ' . $photo_expiry . ' AS buyer_photo_until, ' . $photo_count . ' AS buyer_photo_count FROM %i AS r ORDER BY created_at DESC, id DESC LIMIT %d', $table, 100 ),
 			ARRAY_A
 		);
 
@@ -622,6 +702,9 @@ class Kintlora_Returns_Dashboard {
 			<h1 class="wp-heading-inline"><?php echo esc_html__( 'Kintlora Returns & Retention', 'kintlora-for-woocommerce' ); ?></h1>
 			<a href="<?php echo esc_url( $csv_url ); ?>" class="page-title-action"><?php echo esc_html__( 'Export CSV (Free)', 'kintlora-for-woocommerce' ); ?></a>
 			<hr class="wp-header-end">
+			<?php if ( ! $photo_storage_ready ) : ?>
+				<div class="notice notice-error"><p><?php esc_html_e( 'The database update for private buyer photos is incomplete. Check the store database permissions.', 'kintlora-for-woocommerce' ); ?></p></div>
+			<?php endif; ?>
 
 			<?php if ( is_array( $notice ) && ! empty( $notice['message'] ) ) : ?>
 				<div class="notice <?php echo esc_attr( ! empty( $notice['ok'] ) ? 'notice-success' : 'notice-error' ); ?> is-dismissible">
@@ -716,7 +799,7 @@ class Kintlora_Returns_Dashboard {
 								'kintlora_audit_receipt'
 							);
 							?>
-							<tr>
+							<tr id="kintlora-return-<?php echo esc_attr( $r['id'] ); ?>">
 								<td>#<?php echo esc_html( $r['id'] ); ?></td>
 								<td>
 									<?php if ( ! empty( $order_edit_url ) ) : ?>
@@ -732,16 +815,56 @@ class Kintlora_Returns_Dashboard {
 										<small style="color:#4b5563;"><?php echo wp_kses_post( wc_price( (float) $r['return_amount'] ) ); ?></small>
 									<?php endif; ?>
 								</td>
-								<td><?php echo esc_html( self::format_reason_label( $r['reason'] ) ); ?></td>
+								<td>
+									<?php echo esc_html( self::format_reason_label( $r['reason'] ) ); ?>
+									<?php if ( ! empty( $r['buyer_photo_until'] ) && $r['buyer_photo_count'] > 0 ) : ?>
+										<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;">
+										<?php for ( $position = 1; $position <= (int) $r['buyer_photo_count']; $position++ ) : ?>
+										<?php
+										$photo_url = add_query_arg( array(
+											'action'    => 'kintlora_return_photo',
+											'return_id' => (int) $r['id'],
+											'photo'     => $position,
+											'_wpnonce'  => wp_create_nonce( 'kintlora_return_photo_' . $r['id'] ),
+										), admin_url( 'admin-post.php' ) );
+										?>
+										<a href="<?php echo esc_url( $photo_url ); ?>" target="_blank" rel="noopener">
+											<img src="<?php echo esc_url( add_query_arg( 'preview', 1, $photo_url ) ); ?>" alt="" loading="lazy" decoding="async" style="display:block;width:96px;max-width:100%;height:72px;object-fit:contain;">
+											<?php
+											/* translators: %d: position of a photo in the buyer's gallery. */
+											printf( esc_html__( 'View photo %d', 'kintlora-for-woocommerce' ), (int) $position );
+											?>
+										</a>
+										<?php endfor; ?>
+										</div>
+										<small><?php
+											/* translators: %s: photo expiry in the store's local date and time. */
+											printf( esc_html__( 'Available until %s', 'kintlora-for-woocommerce' ), esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $r['buyer_photo_until'] . ' UTC' ) ) ) );
+										?></small>
+									<?php endif; ?>
+								</td>
 								<td>
 									<?php
 									$row_meta   = ! empty( $r['ai_recommendation'] ) ? json_decode( (string) $r['ai_recommendation'], true ) : array();
+									$photo_verdict = is_string( $row_meta['photo_verdict'] ?? null ) ? $row_meta['photo_verdict'] : '';
+									$photo_labels  = array(
+										'visible_damage'    => __( 'Visible damage', 'kintlora-for-woocommerce' ),
+										'no_visible_damage' => __( 'No visible damage', 'kintlora-for-woocommerce' ),
+										'inconclusive'      => __( 'Inconclusive', 'kintlora-for-woocommerce' ),
+									);
 									$row_coupon = ( is_array( $row_meta ) && ! empty( $row_meta['credit_resolution']['coupon_code'] ) )
 										? (string) $row_meta['credit_resolution']['coupon_code']
 										: '';
 									$eu_sla     = self::get_eu_sla_info( $r );
 									?>
 									<strong><?php echo esc_html( $r['status'] ); ?></strong>
+									<?php if ( isset( $photo_labels[ $photo_verdict ] ) && is_string( $row_meta['photo_observation'] ?? null ) && '' !== $row_meta['photo_observation'] ) : ?>
+										<details>
+											<summary><?php esc_html_e( 'AI photo assessment', 'kintlora-for-woocommerce' ); ?></summary>
+											<strong><?php echo esc_html( $photo_labels[ $photo_verdict ] ); ?></strong><br>
+											<?php echo esc_html( $row_meta['photo_observation'] ); ?>
+										</details>
+									<?php endif; ?>
 									<?php if ( ! empty( $r['refund_id'] ) ) : ?>
 										<div><small style="color:#047857;">WC Refund #<?php echo esc_html( $r['refund_id'] ); ?></small></div>
 									<?php endif; ?>
@@ -795,6 +918,14 @@ class Kintlora_Returns_Dashboard {
 										<span><?php echo esc_html( $r['resolution_type'] ); ?></span>
 									<?php endif; ?>
 										<a href="<?php echo esc_url( $receipt_url ); ?>" target="_blank" rel="noopener noreferrer" class="button button-small"><?php echo esc_html__( 'Audit PDF', 'kintlora-for-woocommerce' ); ?></a>
+										<?php if ( Kintlora_Cloud_Bridge::connected() ) : ?>
+											<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" target="_blank" rel="noopener">
+												<?php wp_nonce_field( 'kintlora_cloud_dispute_' . $r['id'] ); ?>
+												<input type="hidden" name="action" value="kintlora_cloud_dispute"><input type="hidden" name="return_id" value="<?php echo esc_attr( $r['id'] ); ?>">
+												<select aria-label="<?php esc_attr_e( 'Dispute processor', 'kintlora-for-woocommerce' ); ?>" name="processor"><option value="stripe">Stripe / WooPayments</option><option value="paypal">PayPal</option></select>
+												<button class="button button-small"><?php esc_html_e( 'Sync Cloud dispute PDF', 'kintlora-for-woocommerce' ); ?></button>
+											</form>
+										<?php endif; ?>
 									</div>
 								</td>
 							</tr>

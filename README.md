@@ -9,7 +9,10 @@ No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action 
 
 **[Install from WordPress.org →](https://wordpress.org/plugins/kintlora-for-woocommerce/)**
 
-## Included in v0.2.5
+## Included in v0.2.6
+
+- Buyers can attach up to five damage photos per return. Each file uses the store’s WordPress upload limit. With the buyer’s consent, the store keeps the original files privately for up to 30 days. Under **WooCommerce → Kintlora Returns**, select a numbered photo to open the original. Connected stores can sync return evidence to a Cloud dispute PDF. Paid connections can assess review copies together in one Cloud AI evaluation. Larger originals stay at full resolution in the store when the buyer agrees to share them.
+
 - **EU 2023/2673 14-Day Reference Clock & Technical Readiness Check**: Live UTC-based 14-day reference refund clock badges on unresolved EU withdrawals (Art. 13(3) / § 357 Abs. 4 BGB retention-right aware), plus an embedded compliance readiness checklist in **WooCommerce -> Kintlora** with one-click page creation/repair (and a neutral disabled state for non-EU stores).
 - **Enriched Printable Audit Receipts & German (`de_DE`) Localization**: Audit PDFs now include structured Store Credit coupon codes & bonus values as well as itemized WooCommerce Refund settlement breakdowns (items subtotal, EU outbound shipping refunded, restocking fee, net refund) with an explicit non-VAT-invoice disclaimer, alongside full `.pot` / `de_DE` translation bundles.
 - **Cryptographic REST API Order Ownership Verification**: All order lookup, return submission, instant store-credit, and EU withdrawal REST endpoints enforce ownership proof inside `permission_callback` (logged-in order owner / `manage_woocommerce`, WooCommerce secret `order_key` email link, or a single-use 6-digit email OTP exchanged for a short-lived scope-bound `access_token`), with zero account login required for guests.
@@ -17,19 +20,19 @@ No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action 
 - **Live Order Status & Shipment Tracking Lookup (WISMO) inside `[kintlora_portal]`**: Buyers verify ownership via their logged-in account, verified order link, or a one-time 6-digit email code to see order status, destination, carrier tracking numbers with clickable links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, generic meta, and Kintlora's built-in HPOS-compatible Order Tracking metabox), plus existing return/refund status.
 - **Item-Level Self-Service Returns Portal (`[kintlora_portal]`)**: Per-item & quantity partial return selection with server-side pro-rated value calculation, already-refunded quantity awareness, configurable return window (from completion date), optional standard-return restocking fee (always 0-fee on Store Credit and statutory EU withdrawals), automatic WooCommerce 11.3 Returns Policy page linking, and duplicate-request protection.
 - **Anti-Bot & Public Form Protection**: Always-on local IP rate limiting and invisible honeypot traps on all public REST endpoints, plus optional Cloudflare Turnstile support (zero external requests unless enabled).
-- **Instant Self-Service Store Credit Acceptance**: Eligible buyers (within your Max Auto-Approve Amount) can accept an instant bonus store credit coupon (`WC_Coupon` single-use, email-locked) directly inside `[kintlora_portal]` without waiting for manual review — retaining both product revenue and non-refundable Stripe/PayPal processing fees.
+- **Auto-Approve** is off by default. Enable it under **WooCommerce → Kintlora** to approve eligible paid returns within your amount limit. Photo claims go to the merchant for review. Enable **Instant Self-Service Credit** as well to let eligible buyers choose a single-use, email-locked store credit coupon. The merchant issues cash refunds separately.
 - **Native WooCommerce Refund & Restock (`wc_create_refund()`) — WooCommerce 11.3 Hardened**: Process partial or full native WooCommerce refunds directly from **WooCommerce -> Kintlora Returns**, with strict per-line remaining-amount clamping & proportional scaling for WooCommerce 11.3 validation, automatic SKU restocking, optional payment-gateway refunds (Stripe, PayPal, etc.), and refund confirmation emails.
 - **Return Insights Analytics**: Zero-bloat dashboard breakdown of top return reasons and most-returned items/SKUs directly under **WooCommerce -> Kintlora Returns**.
 - **WordPress Abilities API (WooCommerce 11.3+ MCP Standard)**: Registers read-only, least-privilege (`manage_woocommerce`) schema-validated abilities (`kintlora/lookup-order-tracking`, `kintlora/list-returns`, `kintlora/check-return-eligibility`) for the official WordPress MCP Adapter.
 - **WooCommerce HPOS, Free CSV Export & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility, isolates storefront/email hooks against exceptions (WC 11.2.2+ safe), exports full CSV reports for free, exposes `GET /wp-json/kintlora/v1/returns`, and includes a one-click **Test Cloud Connection** button under **WooCommerce -> Kintlora**.
 
 ## Roadmap / Upcoming
-- Customer photo/file uploads and multimodal AI damage verification (Kintlora Cloud Pro)
+- Shopify integration
 - One-click Chargeback Evidence PDF packs & Shopify multi-platform adapter
 
 ## Quick Start
 1. **Install from WordPress.org (Recommended):** Go to **Plugins -> Add New** in your WordPress admin, search for **Kintlora for WooCommerce**, and click **Install Now** → **Activate** (or download from [wordpress.org/plugins/kintlora-for-woocommerce](https://wordpress.org/plugins/kintlora-for-woocommerce/)).
-2. Configure return window, max auto-approve amount, credit bonus %, native refund/restock preferences, and notification email under **WooCommerce -> Kintlora**.
+2. Configure the return window, Auto-Approve switch and amount limit, credit bonus, refund preferences, and notification email under **WooCommerce → Kintlora**.
 3. Add `[kintlora_portal]` to your Order Tracking / Returns page and/or `[kintlora_eu_withdrawal]` to your EU withdrawal page.
 4. Enter carrier tracking numbers in the **Kintlora Shipment Tracking (WISMO)** metabox on any WooCommerce order (or keep using WooCommerce Shipment Tracking / AST / AfterShip).
 5. Manage requests, issue store credit, or execute **Refund & Restock** under **WooCommerce -> Kintlora Returns**.

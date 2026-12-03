@@ -601,6 +601,14 @@ class Kintlora_Security {
 		return self::verify_order_request_permission( $request, 'portal', false, 'portal_submit', 10 );
 	}
 
+	public static function permission_check_photo_upload( WP_REST_Request $request ) {
+		$post_limit = wp_convert_hr_to_bytes( ini_get( 'post_max_size' ) );
+		if ( $post_limit > 0 && (int) $request->get_header( 'content_length' ) > $post_limit ) {
+			return Kintlora_Return_Photos::size_error();
+		}
+		return self::verify_order_request_permission( $request, 'portal', false, 'portal_photo', 10 * Kintlora_Return_Photos::MAX_FILES );
+	}
+
 	/**
 	 * REST permission_callback for POST /kintlora/v1/eu-withdrawal/lookup.
 	 *

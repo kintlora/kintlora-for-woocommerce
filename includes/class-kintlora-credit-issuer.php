@@ -31,21 +31,41 @@ class Kintlora_Credit_Issuer {
 		return (string) wp_json_encode( array_merge( $existing, $extra ) );
 	}
 
+	/** Apply the shop's bonus ceiling to an optional Cloud quote. Amounts are in the order currency. */
+	public static function instant_quote( $base, $store_bonus_pct, $cloud_amount ) {
+		$ceiling = round( $base * ( 1 + $store_bonus_pct / 100 ), 2 );
+		$local_quote = array( 'credit_amount' => $ceiling, 'bonus_pct' => $store_bonus_pct );
+		if ( null === $cloud_amount ) {
+			return $local_quote;
+		}
+		if ( ! is_numeric( $cloud_amount ) || ! is_finite( (float) $cloud_amount ) || round( (float) $cloud_amount, 2 ) < $base || $base <= 0 ) {
+			return null;
+		}
+		$total = round( (float) $cloud_amount, 2 );
+		if ( $total >= $ceiling ) {
+			return $local_quote;
+		}
+		// A rounded Cloud amount may correspond to several rates. Show the exact bonus in currency.
+		$bonus_amount = round( $total - $base, 2 );
+		return array( 'credit_amount' => $total, 'bonus_pct' => round( 100 * $bonus_amount / $base, 2 ), 'bonus_amount' => $bonus_amount );
+	}
+
 	/**
 	 * Issue a single-use, email-restricted WooCommerce store credit coupon for a return row.
 	 *
 	 * @param array      $row                Return database row.
 	 * @param WC_Order   $order              WooCommerce order.
 	 * @param float|null $override_bonus_pct Optional bonus percentage override.
+	 * @param float|null $quoted_amount      Exact amount previously offered to the buyer.
 	 * @return array
 	 */
-	public static function issue_coupon( array $row, WC_Order $order, $override_bonus_pct = null ) {
+	public static function issue_coupon( array $row, WC_Order $order, $override_bonus_pct = null, $quoted_amount = null ) {
 		$bonus_pct   = null !== $override_bonus_pct ? (float) $override_bonus_pct : (float) get_option( 'kintlora_credit_bonus_pct', 10 );
 		$base_amount = isset( $row['return_amount'] ) && (float) $row['return_amount'] > 0
 			? (float) $row['return_amount']
 			: (float) $order->get_total();
 
-		$credit_total = round( $base_amount * ( 1 + $bonus_pct / 100 ), 2 );
+		$credit_total = null === $quoted_amount ? round( $base_amount * ( 1 + $bonus_pct / 100 ), 2 ) : (float) $quoted_amount;
 		$coupon_code  = 'KL-CREDIT-' . (int) $row['order_id'] . '-' . strtoupper( wp_generate_password( 4, false, false ) );
 
 		$coupon = new WC_Coupon();
@@ -109,12 +129,12 @@ class Kintlora_Credit_Issuer {
 					(int) $row['order_id']
 				),
 				sprintf(
-					/* translators: 1: coupon code, 2: currency code, 3: formatted credit total, 4: bonus percentage */
-					__( "Hello,\n\nThank you for choosing store credit! Use code %1\$s at checkout for %2\$s %3\$s (includes your %4\$d%% bonus).\n\nThis code is single-use and linked to your email address.", 'kintlora-for-woocommerce' ),
+						/* translators: 1: coupon code, 2: currency code, 3: formatted credit total, 4: formatted bonus amount in the same currency */
+						__( "Hello,\n\nThank you for choosing store credit! Use code %1\$s at checkout for %2\$s %3\$s, including a bonus of %2\$s %4\$s.\n\nThis code is single-use and linked to your email address.", 'kintlora-for-woocommerce' ),
 					$coupon_code,
 					$order->get_currency(),
 					number_format( $credit_total, 2 ),
-					(int) round( $bonus_pct )
+						number_format( $credit_total - $base_amount, 2 )
 				)
 			);
 		}
@@ -123,7 +143,7 @@ class Kintlora_Credit_Issuer {
 			'coupon_code'  => $coupon_code,
 			'credit_total' => $credit_total,
 			'base_amount'  => $base_amount,
-			'bonus_pct'    => (int) round( $bonus_pct ),
+			'bonus_pct'    => $bonus_pct,
 			'currency'     => $order->get_currency(),
 		);
 	}
@@ -551,7 +571,7 @@ class Kintlora_Credit_Issuer {
 	 * Send a status update email to the customer when a merchant approves, refunds, or rejects a return.
 	 *
 	 * @param array  $row      Return database row.
-	 * @param string $status   New status ('approved', 'rejected', or 'refunded').
+	 * @param string $status   Notification event ('approved', 'auto_approved', 'rejected', or 'refunded').
 	 * @param string $currency Optional currency code for refund notifications.
 	 * @param float  $amount   Optional refund amount for refund notifications.
 	 */
@@ -564,7 +584,7 @@ class Kintlora_Credit_Issuer {
 		$site_name = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 		$order_id  = (int) ( $row['order_id'] ?? 0 );
 
-		if ( 'approved' === $status ) {
+		if ( 'approved' === $status || 'auto_approved' === $status ) {
 			$subject = sprintf(
 				/* translators: 1: site name, 2: order ID */
 				__( '[%1$s] Your Return Request for Order #%2$d Has Been Approved', 'kintlora-for-woocommerce' ),
@@ -572,8 +592,11 @@ class Kintlora_Credit_Issuer {
 				$order_id
 			);
 			$body = sprintf(
-				/* translators: 1: order ID, 2: site name */
-				__( "Hello,\n\nGood news! Your return request for Order #%1\$d has been approved by our team.\n\nWe will follow up shortly with return instructions and refund confirmation.\n\nBest regards,\n%2\$s", 'kintlora-for-woocommerce' ),
+				'auto_approved' === $status
+					/* translators: 1: order ID, 2: site name */
+					? __( "Your return request for order #%1\$d has been approved. If you have questions about your return, reply to this email.\n\n%2\$s", 'kintlora-for-woocommerce' )
+					/* translators: 1: order ID, 2: site name */
+					: __( "Hello,\n\nGood news! Your return request for Order #%1\$d has been approved by our team.\n\nWe will follow up shortly with return instructions and refund confirmation.\n\nBest regards,\n%2\$s", 'kintlora-for-woocommerce' ),
 				$order_id,
 				$site_name
 			);

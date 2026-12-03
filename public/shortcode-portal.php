@@ -32,16 +32,19 @@ class Kintlora_Portal_Shortcode {
 		return '';
 	}
 
-	public static function render() {
+	public static function enqueue_assets() {
 		Kintlora_Security::enqueue_turnstile_if_enabled();
 		wp_enqueue_script(
 			'kintlora-frontend',
 			KINTLORA_PLUGIN_URL . 'assets/js/kintlora-frontend.js',
 			array(),
-			KINTLORA_VERSION,
+			KINTLORA_VERSION . '.' . filemtime( KINTLORA_PLUGIN_DIR . 'assets/js/kintlora-frontend.js' ),
 			true
 		);
+	}
 
+	public static function render() {
+		self::enqueue_assets();
 		$policy_url = self::get_wc_returns_policy_url();
 
 		// Convenience prefill for logged-in customers or verified ?kintlora_order=123&kintlora_key=... links.
@@ -72,14 +75,29 @@ class Kintlora_Portal_Shortcode {
 			data-verify-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/verification/send' ) ); ?>"
 			data-lookup-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/orders/lookup' ) ); ?>"
 			data-submit-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/returns/submit' ) ); ?>"
+			data-photo-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/returns/photos' ) ); ?>"
 			data-accept-endpoint="<?php echo esc_url( rest_url( 'kintlora/v1/returns/accept-credit' ) ); ?>"
 			data-wp-nonce="<?php echo esc_attr( $wp_nonce ); ?>"
 			data-logged-in="<?php echo esc_attr( $logged_in ? '1' : '0' ); ?>"
 			data-order-key="<?php echo esc_attr( $prefill_key ); ?>"
 			data-sending-code="<?php echo esc_attr__( 'Sending 6-digit verification code to your billing email...', 'kintlora-for-woocommerce' ); ?>"
+			data-photo-size-error="<?php echo esc_attr__( 'The photo exceeds this store’s upload limit.', 'kintlora-for-woocommerce' ); ?>"
+			data-photo-progress="<?php /* translators: 1: photo number, 2: total photos. */ echo esc_attr__( 'Uploading photo %1$d of %2$d…', 'kintlora-for-woocommerce' ); ?>"
+			data-photo-read-error="<?php echo esc_attr__( 'Could not read the photo.', 'kintlora-for-woocommerce' ); ?>"
+			data-photo-consent-error="<?php echo esc_attr__( 'To attach photos, agree to store review or remove them from your request.', 'kintlora-for-woocommerce' ); ?>"
+			data-photo-count-error="<?php echo esc_attr__( 'Choose up to 5 photos per return.', 'kintlora-for-woocommerce' ); ?>"
+			data-photo-remove="<?php echo esc_attr__( 'Remove photo', 'kintlora-for-woocommerce' ); ?>"
+			data-photo-keep="<?php echo esc_attr__( 'Keep the photos already selected', 'kintlora-for-woocommerce' ); ?>"
+			data-photo-skip="<?php echo esc_attr__( 'Continue without photos', 'kintlora-for-woocommerce' ); ?>"
 			data-looking-up="<?php echo esc_attr__( 'Looking up your order & shipment status...', 'kintlora-for-woocommerce' ); ?>"
 			data-submitting="<?php echo esc_attr__( 'Submitting return request...', 'kintlora-for-woocommerce' ); ?>"
 			data-issuing="<?php echo esc_attr__( 'Issuing your instant store credit coupon...', 'kintlora-for-woocommerce' ); ?>"
+			data-return-approved="<?php echo esc_attr__( 'Your return request has been approved.', 'kintlora-for-woocommerce' ); ?>"
+			data-manual-review="<?php echo esc_attr__( 'Return request received for merchant review.', 'kintlora-for-woocommerce' ); ?>"
+			data-credit-title="<?php /* translators: 1: currency code, 2: credit amount, 3: bonus percentage. */ echo esc_attr__( 'Store credit offer: %1$s %2$s (+%3$d%% bonus)', 'kintlora-for-woocommerce' ); ?>"
+			data-credit-amount-title="<?php /* translators: 1: currency code, 2: credit amount, 3: bonus amount. */ echo esc_attr__( 'Store credit offer: %1$s %2$s (includes %1$s %3$s bonus)', 'kintlora-for-woocommerce' ); ?>"
+			data-credit-description="<?php echo esc_attr__( 'Choose store credit to receive a single-use coupon for this shop.', 'kintlora-for-woocommerce' ); ?>"
+			data-credit-fee-note="<?php echo esc_attr__( 'Store credit offers are exempt from this fee.', 'kintlora-for-woocommerce' ); ?>"
 			data-label-send="<?php echo esc_attr( $label_send ); ?>"
 			data-label-verify="<?php echo esc_attr( $label_verify ); ?>"
 			data-label-lookup="<?php echo esc_attr( $label_lookup ); ?>"
@@ -165,6 +183,20 @@ class Kintlora_Portal_Shortcode {
 						<label for="kl-note"><?php echo esc_html__( 'Details (optional)', 'kintlora-for-woocommerce' ); ?></label><br>
 						<textarea id="kl-note" name="note" rows="3" style="width:100%;padding:8px;"></textarea>
 					</p>
+					<div id="kl-photo-field" hidden style="margin-bottom:1em;">
+						<label for="kl-damage-photo"><?php esc_html_e( 'Damage photos (optional)', 'kintlora-for-woocommerce' ); ?></label><br>
+						<input id="kl-damage-photo" type="file" multiple accept="image/jpeg,image/png,image/webp" aria-describedby="kl-photo-help kl-photo-error" data-max-files="<?php echo (int) Kintlora_Return_Photos::MAX_FILES; ?>">
+						<br><small id="kl-photo-help"><?php echo esc_html( Kintlora_Return_Photos::upload_help() ); ?></small>
+						<span id="kl-photo-error" role="alert" style="display:block;"></span>
+						<button type="button" id="kl-dismiss-photo-error" hidden></button>
+						<ol id="kl-photo-list" hidden></ol>
+						<small id="kl-photo-cloud-note" hidden><?php esc_html_e( 'Cloud AI reviews copies of your photos together and deletes them after processing. Unsubmitted photos expire after one hour.', 'kintlora-for-woocommerce' ); ?></small>
+						<span id="kl-photo-sharing" hidden><br>
+							<label><input id="kl-share-photo" type="checkbox">
+								<?php esc_html_e( 'I agree that this store may keep my attached photos privately for up to 30 days so its returns team can review them.', 'kintlora-for-woocommerce' ); ?>
+							</label>
+						</span>
+					</div>
 					<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
 						<button type="submit" style="padding:10px 18px;background:#111827;color:#ffffff;border:none;border-radius:6px;cursor:pointer;">
 							<?php echo esc_html__( 'Submit Return Request', 'kintlora-for-woocommerce' ); ?>
@@ -184,7 +216,7 @@ class Kintlora_Portal_Shortcode {
 						<?php echo esc_html__( 'Accept Instant Store Credit', 'kintlora-for-woocommerce' ); ?>
 					</button>
 					<button type="button" id="kl-decline-credit-btn" style="padding:8px 12px;background:transparent;color:#374151;border:none;text-decoration:underline;cursor:pointer;">
-						<?php echo esc_html__( 'No thanks, wait for standard review', 'kintlora-for-woocommerce' ); ?>
+						<?php echo esc_html__( 'Continue without store credit', 'kintlora-for-woocommerce' ); ?>
 					</button>
 				</div>
 			</div>

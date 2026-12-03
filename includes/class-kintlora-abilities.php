@@ -183,6 +183,7 @@ class Kintlora_Abilities {
 						'standard_return_eligible'       => array( 'type' => 'boolean' ),
 						'eu_withdrawal_eligible'         => array( 'type' => 'boolean' ),
 						'instant_store_credit_eligible'  => array( 'type' => 'boolean' ),
+						'auto_approve_enabled'           => array( 'type' => 'boolean' ),
 						'max_auto_amount'                => array( 'type' => 'number' ),
 						'credit_bonus_pct'               => array( 'type' => 'integer' ),
 						'remaining_refundable_amount'    => array( 'type' => 'number' ),
@@ -398,11 +399,10 @@ class Kintlora_Abilities {
 		$std_eligible      = $no_active && $has_returnable && $days_since <= $window_days;
 		$eu_eligible       = $no_active && $eu_eligible_item && ! in_array( $status, array( 'cancelled', 'refunded', 'failed' ), true ) && $days_since <= 14;
 		$max_auto_amount   = (float) get_option( 'kintlora_max_auto_amount', 50 );
-		$allow_instant     = (bool) get_option( 'kintlora_allow_instant_credit', 1 );
 		$bonus_pct         = (int) get_option( 'kintlora_credit_bonus_pct', 10 );
 		$remaining         = round( (float) $order->get_remaining_refund_amount(), 2 );
 		$fee_info          = Kintlora_Credit_Issuer::calculate_restocking_fee( round( $items_total, 2 ), 'standard_return', 'manual_review' );
-		$instant_eligible  = $std_eligible && $allow_instant && $items_total > 0 && $items_total <= $max_auto_amount;
+		$instant_eligible  = $std_eligible && Kintlora_Return_Policy::instant_credit_enabled() && Kintlora_Return_Policy::can_auto_approve( $order, $items_total );
 
 		return array(
 			'order_id'                      => $order_id,
@@ -412,6 +412,7 @@ class Kintlora_Abilities {
 			'standard_return_eligible'      => $std_eligible,
 			'eu_withdrawal_eligible'        => $eu_eligible,
 			'instant_store_credit_eligible' => $instant_eligible,
+			'auto_approve_enabled'          => Kintlora_Return_Policy::auto_approve_enabled(),
 			'max_auto_amount'               => $max_auto_amount,
 			'credit_bonus_pct'              => $bonus_pct,
 			'remaining_refundable_amount'   => $remaining,

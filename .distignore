@@ -7,6 +7,7 @@
 /README.md
 /node_modules
 /vendor
+/tests
 /.env
 *.zip
 /languages/*-readme-*.po
