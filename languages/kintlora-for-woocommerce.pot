@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Kintlora for WooCommerce 0.2.6\n"
+"Project-Id-Version: Kintlora for WooCommerce 0.2.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/kintlora-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1514,8 +1514,8 @@ msgstr ""
 msgid "Up to 5 photos. JPEG, PNG or WebP. This store accepts up to %s per photo."
 msgstr ""
 
-#: public/shortcode-portal.php:184
-msgid "Cloud AI reviews copies of your photos together and deletes them after processing. Unsubmitted photos expire after one hour."
+#: public/shortcode-portal.php:193
+msgid "Cloud AI reviews copies of your photos and keeps private copies for up to 30 days for merchant review and dispute evidence. Unsubmitted photos expire after one hour."
 msgstr ""
 
 #: public/shortcode-portal.php:185

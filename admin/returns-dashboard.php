@@ -834,8 +834,8 @@ class Kintlora_Returns_Dashboard {
 											'_wpnonce'  => wp_create_nonce( 'kintlora_return_photo_' . $r['id'] ),
 										), admin_url( 'admin-post.php' ) );
 										?>
-										<a href="<?php echo esc_url( $photo_url ); ?>" target="_blank" rel="noopener">
-											<img src="<?php echo esc_url( add_query_arg( 'preview', 1, $photo_url ) ); ?>" alt="" loading="lazy" decoding="async" style="display:block;width:96px;max-width:100%;height:72px;object-fit:contain;">
+										<a href="<?php echo esc_url( $photo_url ); ?>" target="_blank" rel="noopener" style="display:inline-flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border:1px solid #d1d5db;border-radius:6px;background:#f9fafb;text-decoration:none;font-size:11px;">
+											<img src="<?php echo esc_url( add_query_arg( 'preview', 1, $photo_url ) ); ?>" alt="" loading="lazy" decoding="async" style="display:block;width:96px;max-width:100%;height:72px;object-fit:contain;border-radius:3px;background:#ffffff;">
 											<?php
 											/* translators: %d: position of a photo in the buyer's gallery. */
 											printf( esc_html__( 'View photo %d', 'kintlora-for-woocommerce' ), (int) $position );

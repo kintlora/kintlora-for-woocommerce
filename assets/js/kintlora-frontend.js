@@ -461,7 +461,7 @@
 					}
 					currentOrder = res.data;
 					if (photoField && photoInput) {
-						photoField.hidden = !currentOrder.photo_available && !(currentOrder.merchant_photo_available && sharePhoto);
+						photoField.hidden = !(currentOrder.merchant_photo_available && sharePhoto);
 						selectedPhotos = [];
 						if (cloudPhotoNote) cloudPhotoNote.hidden = !currentOrder.photo_available;
 						var photoHelp = root.querySelector('#kl-photo-help');
@@ -528,7 +528,7 @@
 				row.appendChild(remove);
 				photoList.appendChild(row);
 			});
-			if (sharePhoto) sharePhoto.checked = false;
+			if (sharePhoto && !selectedPhotos.length) sharePhoto.checked = false;
 			if (photoSharing) photoSharing.hidden = !selectedPhotos.length || !(currentOrder && currentOrder.merchant_photo_available);
 		}
 		if (dismissPhotoError) {
@@ -616,7 +616,7 @@
 			var files = photoField && !photoField.hidden ? selectedPhotos.slice() : [];
 			var storeReview = Boolean(currentOrder.merchant_photo_available && sharePhoto && sharePhoto.checked);
 			var cloudReview = Boolean(currentOrder.photo_available);
-			if (files.length && !storeReview && !cloudReview) {
+			if (files.length && !storeReview) {
 				feedback.textContent = root.dataset.photoConsentError;
 				if (sharePhoto) sharePhoto.focus();
 				return;

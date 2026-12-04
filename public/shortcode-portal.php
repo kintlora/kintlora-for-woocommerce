@@ -190,7 +190,7 @@ class Kintlora_Portal_Shortcode {
 						<span id="kl-photo-error" role="alert" style="display:block;"></span>
 						<button type="button" id="kl-dismiss-photo-error" hidden></button>
 						<ol id="kl-photo-list" hidden></ol>
-						<small id="kl-photo-cloud-note" hidden><?php esc_html_e( 'Cloud AI reviews copies of your photos together and deletes them after processing. Unsubmitted photos expire after one hour.', 'kintlora-for-woocommerce' ); ?></small>
+						<small id="kl-photo-cloud-note" hidden><?php esc_html_e( 'Cloud AI reviews copies of your photos and keeps private copies for up to 30 days for merchant review and dispute evidence. Unsubmitted photos expire after one hour.', 'kintlora-for-woocommerce' ); ?></small>
 						<span id="kl-photo-sharing" hidden><br>
 							<label><input id="kl-share-photo" type="checkbox">
 								<?php esc_html_e( 'I agree that this store may keep my attached photos privately for up to 30 days so its returns team can review them.', 'kintlora-for-woocommerce' ); ?>

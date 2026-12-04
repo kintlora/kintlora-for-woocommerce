@@ -34,6 +34,8 @@ if ( 'cli' !== PHP_SAPI || ! defined( 'ABSPATH' ) ) {
 		$error = Kintlora_Return_Photos::parse_uploads( $input );
 		$check( is_wp_error( $error ) && 'photo_too_large' === $error->get_error_code(), 'Reject one byte over the site limit.' );
 		$input['data'] = base64_encode( $png );
+		$consent_err = Kintlora_Return_Photos::parse_uploads( array( 'data' => base64_encode( $png ), 'share_with_store' => false, 'cloud_review' => true ) );
+		$check( is_wp_error( $consent_err ) && 'photo_consent_required' === $consent_err->get_error_code(), 'Require store-review consent even when Cloud AI review is enabled.' );
 		$photos = Kintlora_Return_Photos::parse_uploads( $input );
 		$check( ! is_wp_error( $photos ) && empty( $photos['cloud'] ), 'Accept at the site limit for private storage.' );
 		$row = array( 'order_id' => 1, 'customer_email' => 'test@example.test', 'reason' => 'damaged' );

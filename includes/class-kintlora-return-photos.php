@@ -195,7 +195,7 @@ class Kintlora_Return_Photos {
 		}
 		$share = '1' === $request->get_param( 'share_with_store' );
 		$ai = '1' === $request->get_param( 'cloud_review' );
-		if ( ! $share && ! $ai ) {
+		if ( ! $share ) {
 			return self::consent_error();
 		}
 		$table = $wpdb->prefix . 'kintlora_return_photos';
@@ -314,8 +314,8 @@ class Kintlora_Return_Photos {
 				return self::invalid_photo();
 			}
 			$share = $photo['share_with_store'] ?? false;
-			$ai = array_key_exists( 'cloud_review', $photo ) ? $photo['cloud_review'] : ! $share;
-			if ( ! is_bool( $share ) || ! is_bool( $ai ) || ( ! $share && ! $ai ) ) {
+			$ai = array_key_exists( 'cloud_review', $photo ) ? $photo['cloud_review'] : false;
+			if ( ! is_bool( $share ) || ! is_bool( $ai ) || ! $share ) {
 				return self::consent_error();
 			}
 			$file = tmpfile();

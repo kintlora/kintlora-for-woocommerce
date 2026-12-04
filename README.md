@@ -9,7 +9,7 @@ No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action 
 
 **[Install from WordPress.org →](https://wordpress.org/plugins/kintlora-for-woocommerce/)**
 
-## Included in v0.2.6
+## Included in v0.2.7
 
 - Buyers can attach up to five damage photos per return. Each file uses the store’s WordPress upload limit. With the buyer’s consent, the store keeps the original files privately for up to 30 days. Under **WooCommerce → Kintlora Returns**, select a numbered photo to open the original. Connected stores can sync return evidence to a Cloud dispute PDF. Paid connections can assess review copies together in one Cloud AI evaluation. Larger originals stay at full resolution in the store when the buyer agrees to share them.
 

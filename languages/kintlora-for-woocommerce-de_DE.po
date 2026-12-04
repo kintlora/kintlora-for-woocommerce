@@ -1859,9 +1859,9 @@ msgstr "Nicht eindeutig"
 msgid "Up to 5 photos. JPEG, PNG or WebP. This store accepts up to %s per photo."
 msgstr "Bis zu 5 Fotos als JPEG, PNG oder WebP. Dieser Shop akzeptiert bis zu %s pro Foto."
 
-#: public/shortcode-portal.php:184
-msgid "Cloud AI reviews copies of your photos together and deletes them after processing. Unsubmitted photos expire after one hour."
-msgstr "Die Cloud-KI prüft Kopien deiner Fotos gemeinsam und löscht sie nach der Verarbeitung. Nicht eingereichte Fotos verfallen nach einer Stunde."
+#: public/shortcode-portal.php:193
+msgid "Cloud AI reviews copies of your photos and keeps private copies for up to 30 days for merchant review and dispute evidence. Unsubmitted photos expire after one hour."
+msgstr "Die Cloud-KI prüft Kopien deiner Fotos und speichert private Kopien bis zu 30 Tage zur Prüfung durch den Shop und als Streitfallbeleg. Nicht eingereichte Fotos verfallen nach einer Stunde."
 
 #: public/shortcode-portal.php:185
 msgid "I agree that this store may keep my attached photos privately for up to 30 days so its returns team can review them."
