@@ -7,13 +7,7 @@
 **Open-Source Order Tracking (WISMO), Self-Service Returns Portal, EU 2023/2673 Withdrawal Compliance, Store-Credit Retention, Native Refund/Restock & WordPress Abilities API (WC 11.3 MCP) for WooCommerce.**
 No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action Scheduler cron spam). 100% own your customer data — and stop losing non-refundable Stripe/PayPal processing fees on avoidable cash refunds.
 
-**[Install from WordPress.org →](https://wordpress.org/plugins/kintlora-for-woocommerce/)** · **[Live Interactive Demo (No Signup) →](https://wp.demo.kintlora.com/returns/)** · **[Watch 60s Walkthrough →](https://youtu.be/Ob0hb_lUpAg)**
-
-<p>
-  <a href="https://youtu.be/Ob0hb_lUpAg">
-    <img src="https://img.youtube.com/vi/Ob0hb_lUpAg/maxresdefault.jpg" alt="Watch the 60-second Kintlora for WooCommerce walkthrough" width="680" />
-  </a>
-</p>
+**[Install from WordPress.org →](https://wordpress.org/plugins/kintlora-for-woocommerce/)** · **[Live Interactive Demo (No Signup) →](https://wp.demo.kintlora.com/returns/)**
 
 ## Included in v0.2.8
 
