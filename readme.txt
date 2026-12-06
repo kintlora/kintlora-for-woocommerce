@@ -16,6 +16,8 @@ Open-source returns portal, WISMO tracking, EU 2023/2673 withdrawal & PDF audit 
 
 Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees and zero plugin bloat (no Action Scheduler cron spam). Turn cash refunds into 110% store credit to keep both order revenue and non-refundable Stripe/PayPal processing fees.
 
+https://www.youtube.com/watch?v=Ob0hb_lUpAg
+
 Included in v0.2.8:
 
 * **Order Status & Shipment Tracking Lookup (WISMO) inside `[kintlora_portal]`**: Buyers verify ownership via their logged-in account, verified order link, or a one-time 6-digit email code to see live order status, destination, carrier tracking numbers with clickable tracking links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, custom meta, or Kintlora's built-in HPOS order tracking metabox), and any existing return/refund status.
@@ -69,10 +71,12 @@ This plugin works 100% locally by default and makes no external requests unless 
 
 == Screenshots ==
 
-1. WooCommerce Admin Returns & Retention dashboard with retained cash flow summary, Return Insights (top reasons & most-returned items), one-click 110% Store Credit coupon issuance, native Refund & Restock, printable Audit PDF receipts, Approve/Reject actions, and free CSV export.
-2. Guest self-service Order Tracking (WISMO) and Returns Portal rendered with the [kintlora_portal] shortcode.
-3. EU Directive 2023/2673 no-login two-step electronic withdrawal form rendered with the [kintlora_eu_withdrawal] shortcode.
-4. WooCommerce Admin Kintlora settings page for return window, max auto-approve amount, optional restocking fee, native refund/restock, anti-bot Turnstile protection, WordPress Abilities API status, and optional Kintlora Cloud credentials.
+1. WooCommerce Admin Returns & Retention dashboard with retained cash flow summary, Return Insights (top reasons & most-returned items), private 30-day buyer photo previews, optional AI damage assessment, EU 14-day UTC clock badges, one-click 110% Store Credit issuance, native Refund & Restock, Audit PDF receipts, and Cloud dispute PDF sync.
+2. Guest self-service Order Tracking (WISMO), item-level partial return selection with pro-rated value, and up to 5 private buyer damage photo uploads rendered via `[kintlora_portal]`.
+3. Instant single-use, email-locked 110% Store Credit coupon issued inside WooCommerce to preserve cash flow and save non-refundable Stripe/PayPal processing fees.
+4. EU Directive 2023/2673 (Art. 11a / § 356a BGB) no-login two-step electronic withdrawal flow rendered via `[kintlora_eu_withdrawal]`.
+5. Durable-medium EU withdrawal confirmation displaying the immutable SHA-256 audit hash and exact UTC timestamp.
+6. Optional Kintlora Cloud 1-click white-label Stripe & PayPal Chargeback Evidence PDF dossier embedding buyer damage photos, delivery proof, decision logs, and a verified SHA-256 seal.
 
 == Changelog ==
 
