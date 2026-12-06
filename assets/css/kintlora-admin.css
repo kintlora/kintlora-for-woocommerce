@@ -1,0 +1,83 @@
+.kintlora-retained-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px 12px;
+	margin: 16px 0;
+	padding: 16px 20px;
+	background: #ffffff;
+	border: 1px solid #d1d5db;
+	border-left: 4px solid #0d9488;
+}
+
+.kintlora-insights-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+	gap: 16px;
+	margin: 0 0 18px;
+}
+
+.kintlora-returns-table-wrap {
+	max-width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	background: #ffffff;
+	border: 1px solid #c3c4c7;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.kintlora-returns-table {
+	width: 100%;
+	min-width: 1040px;
+	table-layout: auto;
+	border: 0;
+	box-shadow: none;
+}
+
+.kintlora-returns-table th,
+.kintlora-returns-table td {
+	vertical-align: top;
+}
+
+.kintlora-returns-table .kintlora-col-id {
+	width: 56px;
+	white-space: nowrap;
+}
+
+.kintlora-returns-table .kintlora-col-order {
+	width: 78px;
+	white-space: nowrap;
+}
+
+.kintlora-returns-table .kintlora-col-customer {
+	min-width: 180px;
+	overflow-wrap: anywhere;
+}
+
+.kintlora-returns-table .kintlora-col-items {
+	min-width: 185px;
+}
+
+.kintlora-returns-table .kintlora-col-reason {
+	min-width: 145px;
+}
+
+.kintlora-returns-table .kintlora-col-status {
+	min-width: 160px;
+}
+
+.kintlora-returns-table .kintlora-col-actions {
+	min-width: 245px;
+}
+
+.kintlora-dispute-form {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	margin: 0;
+}
+
+.kintlora-dispute-form select {
+	max-width: 100%;
+}

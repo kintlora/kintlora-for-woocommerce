@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 8.0
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.2.7
+Stable tag: 0.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Open-source returns portal, WISMO tracking, EU 2023/2673 withdrawal & PDF audit 
 
 Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees and zero plugin bloat (no Action Scheduler cron spam). Turn cash refunds into 110% store credit to keep both order revenue and non-refundable Stripe/PayPal processing fees.
 
-Included in v0.2.7:
+Included in v0.2.8:
 
 * **Order Status & Shipment Tracking Lookup (WISMO) inside `[kintlora_portal]`**: Buyers verify ownership via their logged-in account, verified order link, or a one-time 6-digit email code to see live order status, destination, carrier tracking numbers with clickable tracking links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, custom meta, or Kintlora's built-in HPOS order tracking metabox), and any existing return/refund status.
 * **Item-Level Partial Returns Portal (`[kintlora_portal]`)**: Per-item and quantity selection with server-side pro-rated valuation, configurable return window counted from completion date, optional restocking/return fee on standard cash refunds (never applied to store credit or statutory EU withdrawals), automatic WooCommerce 11.3 Returns Policy page link, already-refunded quantity awareness, and duplicate-request protection.
@@ -75,6 +75,9 @@ This plugin works 100% locally by default and makes no external requests unless 
 4. WooCommerce Admin Kintlora settings page for return window, max auto-approve amount, optional restocking fee, native refund/restock, anti-bot Turnstile protection, WordPress Abilities API status, and optional Kintlora Cloud credentials.
 
 == Changelog ==
+
+= 0.2.8 =
+* Fixes responsive layout of the WooCommerce -> Kintlora Returns admin dashboard on narrow desktop and split-screen viewports (783px–1180px) by removing fixed table-column crushing, wrapping the table in a horizontal scroll container with explicit column minimums, and making the retained-revenue banner, Return Insights grid, and Cloud dispute sync form wrap cleanly.
 
 = 0.2.7 =
 * Requires buyer consent to store photo review whenever photos are attached, so merchants always receive viewable photo evidence in WooCommerce -> Kintlora Returns (even on connected paid Cloud stores).

@@ -23,6 +23,12 @@ class Kintlora_Returns_Dashboard {
 		if ( 'woocommerce_page_kintlora-returns' !== $hook ) {
 			return;
 		}
+		wp_enqueue_style(
+			'kintlora-admin',
+			KINTLORA_PLUGIN_URL . 'assets/css/kintlora-admin.css',
+			array(),
+			KINTLORA_VERSION
+		);
 		wp_enqueue_script(
 			'kintlora-admin',
 			KINTLORA_PLUGIN_URL . 'assets/js/kintlora-admin.js',
@@ -718,14 +724,14 @@ class Kintlora_Returns_Dashboard {
 				</div>
 			<?php endif; ?>
 
-			<div style="margin:16px 0;padding:16px 20px;background:#ffffff;border:1px solid #d1d5db;border-left:4px solid #0d9488;">
+			<div class="kintlora-retained-banner">
 				<strong><?php echo esc_html__( 'Cash Flow Retained via Store Credit:', 'kintlora-for-woocommerce' ); ?></strong>
-				<span style="font-size:18px;margin-left:8px;"><?php echo wp_kses_post( wc_price( $retained ) ); ?></span>
-				<span style="margin-left:12px;color:#4b5563;font-size:12px;"><?php echo esc_html__( '(Plus saved non-refundable Stripe/PayPal processing fees)', 'kintlora-for-woocommerce' ); ?></span>
+				<span style="font-size:18px;"><?php echo wp_kses_post( wc_price( $retained ) ); ?></span>
+				<span style="color:#4b5563;font-size:12px;"><?php echo esc_html__( '(Plus saved non-refundable Stripe/PayPal processing fees)', 'kintlora-for-woocommerce' ); ?></span>
 			</div>
 
 			<?php if ( $total_requests > 0 ) : ?>
-				<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:0 0 18px;">
+				<div class="kintlora-insights-grid">
 					<div style="padding:14px 18px;background:#ffffff;border:1px solid #d1d5db;border-radius:4px;">
 						<h3 style="margin:0 0 10px;font-size:14px;"><?php echo esc_html__( 'Return Insights — Top Reasons', 'kintlora-for-woocommerce' ); ?></h3>
 						<ul style="margin:0;padding:0;list-style:none;">
@@ -756,16 +762,17 @@ class Kintlora_Returns_Dashboard {
 				</div>
 			<?php endif; ?>
 
-			<table class="widefat fixed striped">
+			<div class="kintlora-returns-table-wrap">
+			<table class="widefat striped kintlora-returns-table">
 				<thead>
 					<tr>
-						<th style="width:52px;"><?php echo esc_html__( 'ID', 'kintlora-for-woocommerce' ); ?></th>
-						<th style="width:82px;"><?php echo esc_html__( 'Order', 'kintlora-for-woocommerce' ); ?></th>
-						<th><?php echo esc_html__( 'Customer', 'kintlora-for-woocommerce' ); ?></th>
-						<th><?php echo esc_html__( 'Items & Value', 'kintlora-for-woocommerce' ); ?></th>
-						<th style="width:130px;"><?php echo esc_html__( 'Reason', 'kintlora-for-woocommerce' ); ?></th>
-						<th style="width:135px;"><?php echo esc_html__( 'Status', 'kintlora-for-woocommerce' ); ?></th>
-						<th style="width:340px;"><?php echo esc_html__( 'Actions', 'kintlora-for-woocommerce' ); ?></th>
+						<th class="kintlora-col-id"><?php echo esc_html__( 'ID', 'kintlora-for-woocommerce' ); ?></th>
+						<th class="kintlora-col-order"><?php echo esc_html__( 'Order', 'kintlora-for-woocommerce' ); ?></th>
+						<th class="kintlora-col-customer"><?php echo esc_html__( 'Customer', 'kintlora-for-woocommerce' ); ?></th>
+						<th class="kintlora-col-items"><?php echo esc_html__( 'Items & Value', 'kintlora-for-woocommerce' ); ?></th>
+						<th class="kintlora-col-reason"><?php echo esc_html__( 'Reason', 'kintlora-for-woocommerce' ); ?></th>
+						<th class="kintlora-col-status"><?php echo esc_html__( 'Status', 'kintlora-for-woocommerce' ); ?></th>
+						<th class="kintlora-col-actions"><?php echo esc_html__( 'Actions', 'kintlora-for-woocommerce' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -925,7 +932,7 @@ class Kintlora_Returns_Dashboard {
 									<?php endif; ?>
 										<a href="<?php echo esc_url( $receipt_url ); ?>" target="_blank" rel="noopener noreferrer" class="button button-small"><?php echo esc_html__( 'Audit PDF', 'kintlora-for-woocommerce' ); ?></a>
 										<?php if ( Kintlora_Cloud_Bridge::connected() ) : ?>
-											<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" target="_blank" rel="noopener">
+											<form class="kintlora-dispute-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" target="_blank" rel="noopener">
 												<?php wp_nonce_field( 'kintlora_cloud_dispute_' . $r['id'] ); ?>
 												<input type="hidden" name="action" value="kintlora_cloud_dispute"><input type="hidden" name="return_id" value="<?php echo esc_attr( $r['id'] ); ?>">
 												<select aria-label="<?php esc_attr_e( 'Dispute processor', 'kintlora-for-woocommerce' ); ?>" name="processor"><option value="stripe">Stripe / WooPayments</option><option value="paypal">PayPal</option></select>
@@ -939,6 +946,7 @@ class Kintlora_Returns_Dashboard {
 					<?php endif; ?>
 				</tbody>
 			</table>
+			</div>
 		</div>
 		<?php
 	}

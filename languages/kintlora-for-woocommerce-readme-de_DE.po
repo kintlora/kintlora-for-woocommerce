@@ -84,8 +84,8 @@ msgid "This plugin works 100% locally by default and makes no external requests 
 msgstr "Dieses Plugin arbeitet standardmäßig zu 100 % lokal und sendet keinerlei externe Anfragen, sofern du nicht ausdrücklich einen der folgenden optionalen Dienste unter <strong>WooCommerce &gt; Kintlora</strong> aktivierst:"
 
 #. Found in description paragraph.
-msgid "Included in v0.2.7:"
-msgstr "Enthalten in v0.2.7:"
+msgid "Included in v0.2.8:"
+msgstr "Enthalten in v0.2.8:"
 
 #. Found in description paragraph.
 msgid "Kintlora for WooCommerce gives independent stores a lightweight, local-first post-purchase and returns workflow with zero per-ticket fees and zero plugin bloat (no Action Scheduler cron spam). Turn cash refunds into 110% store credit to keep both order revenue and non-refundable Stripe/PayPal processing fees."
