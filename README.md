@@ -7,7 +7,13 @@
 **Open-Source Order Tracking (WISMO), Self-Service Returns Portal, EU 2023/2673 Withdrawal Compliance, Store-Credit Retention, Native Refund/Restock & WordPress Abilities API (WC 11.3 MCP) for WooCommerce.**
 No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action Scheduler cron spam). 100% own your customer data — and stop losing non-refundable Stripe/PayPal processing fees on avoidable cash refunds.
 
-**[Install from WordPress.org →](https://wordpress.org/plugins/kintlora-for-woocommerce/)**
+**[Install from WordPress.org →](https://wordpress.org/plugins/kintlora-for-woocommerce/)** · **[Live Interactive Demo (No Signup) →](https://wp.demo.kintlora.com/returns/)** · **[Watch 60s Walkthrough →](https://youtu.be/Ob0hb_lUpAg)**
+
+<p>
+  <a href="https://youtu.be/Ob0hb_lUpAg">
+    <img src="https://img.youtube.com/vi/Ob0hb_lUpAg/maxresdefault.jpg" alt="Watch the 60-second Kintlora for WooCommerce walkthrough" width="680" />
+  </a>
+</p>
 
 ## Included in v0.2.8
 
@@ -26,9 +32,9 @@ No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action 
 - **WordPress Abilities API (WooCommerce 11.3+ MCP Standard)**: Registers read-only, least-privilege (`manage_woocommerce`) schema-validated abilities (`kintlora/lookup-order-tracking`, `kintlora/list-returns`, `kintlora/check-return-eligibility`) for the official WordPress MCP Adapter.
 - **WooCommerce HPOS, Free CSV Export & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility, isolates storefront/email hooks against exceptions (WC 11.2.2+ safe), exports full CSV reports for free, exposes `GET /wp-json/kintlora/v1/returns`, and includes a one-click **Test Cloud Connection** button under **WooCommerce -> Kintlora**.
 
-## Roadmap / Upcoming
-- Shopify integration
-- One-click Chargeback Evidence PDF packs & Shopify multi-platform adapter
+## Optional Kintlora Cloud & Roadmap
+- **Live on [Kintlora Cloud](https://kintlora.com/products/woocommerce-returns)**: Hosted AI damage-photo triage, 30-day private Cloud photo inspection, and 1-click white-label Stripe / WooPayments / PayPal Chargeback Evidence PDFs with embedded buyer photos (Free tier includes 10 monthly evaluations + 1 watermark-free dispute PDF).
+- **Upcoming**: Shopify multi-platform adapter & cross-store return abuse risk signals.
 
 ## Quick Start
 1. **Install from WordPress.org (Recommended):** Go to **Plugins -> Add New** in your WordPress admin, search for **Kintlora for WooCommerce**, and click **Install Now** → **Activate** (or download from [wordpress.org/plugins/kintlora-for-woocommerce](https://wordpress.org/plugins/kintlora-for-woocommerce/)).
