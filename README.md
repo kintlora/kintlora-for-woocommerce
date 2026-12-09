@@ -9,7 +9,7 @@ No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action 
 
 **[Install from WordPress.org →](https://wordpress.org/plugins/kintlora-for-woocommerce/)** · **[Live Interactive Demo (No Signup) →](https://wp.demo.kintlora.com/returns/)**
 
-## Included in v0.2.8
+## Included in v0.2.9
 
 - Buyers can attach up to five damage photos per return. Each file uses the store’s WordPress upload limit. With the buyer’s consent, the store keeps the original files privately for up to 30 days. Under **WooCommerce → Kintlora Returns**, select a numbered photo to open the original. Connected stores can sync return evidence to a Cloud dispute PDF. Paid connections can assess review copies together in one Cloud AI evaluation. Larger originals stay at full resolution in the store when the buyer agrees to share them.
 
@@ -24,7 +24,7 @@ No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action 
 - **Native WooCommerce Refund & Restock (`wc_create_refund()`) — WooCommerce 11.3 Hardened**: Process partial or full native WooCommerce refunds directly from **WooCommerce -> Kintlora Returns**, with strict per-line remaining-amount clamping & proportional scaling for WooCommerce 11.3 validation, automatic SKU restocking, optional payment-gateway refunds (Stripe, PayPal, etc.), and refund confirmation emails.
 - **Return Insights Analytics**: Zero-bloat dashboard breakdown of top return reasons and most-returned items/SKUs directly under **WooCommerce -> Kintlora Returns**.
 - **WordPress Abilities API (WooCommerce 11.3+ MCP Standard)**: Registers read-only, least-privilege (`manage_woocommerce`) schema-validated abilities (`kintlora/lookup-order-tracking`, `kintlora/list-returns`, `kintlora/check-return-eligibility`) for the official WordPress MCP Adapter.
-- **WooCommerce HPOS, Free CSV Export & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility, isolates storefront/email hooks against exceptions (WC 11.2.2+ safe), exports full CSV reports for free, exposes `GET /wp-json/kintlora/v1/returns`, and includes a one-click **Test Cloud Connection** button under **WooCommerce -> Kintlora**.
+- **WooCommerce HPOS, Free CSV Export & Open REST API**: Officially declares High-Performance Order Storage (`custom_order_tables`) compatibility, isolates storefront/email hooks against exceptions (WC 11.2.2+ safe), exports full CSV reports for free, exposes `GET /wp-json/kintlora/v1/returns`, and connects via **WooCommerce → Kintlora connection** with one-click **Test Cloud Connection** under **WooCommerce → Kintlora**.
 
 ## Optional Kintlora Cloud & Roadmap
 - **Live on [Kintlora Cloud](https://kintlora.com/products/woocommerce-returns)**: Hosted AI damage-photo triage, 30-day private Cloud photo inspection, and 1-click white-label Stripe / WooPayments / PayPal Chargeback Evidence PDFs with embedded buyer photos (Free tier includes 10 monthly evaluations + 1 watermark-free dispute PDF).

@@ -321,14 +321,18 @@ class Kintlora_Admin_Settings {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><?php esc_html_e( 'WooCommerce store connection', 'kintlora-for-woocommerce' ); ?></th>
+						<td><a href="<?php echo esc_url( admin_url( 'admin.php?page=kintlora-store-connection' ) ); ?>"><?php esc_html_e( 'Connect this site to Kintlora', 'kintlora-for-woocommerce' ); ?></a></td>
+					</tr>
+					<tr <?php echo Kintlora_Store_Connection::configured() ? 'hidden' : ''; ?>>
 						<th scope="row"><label for="kintlora_cloud_endpoint"><?php echo esc_html__( 'Kintlora Cloud Endpoint (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>
 						<td><input name="kintlora_cloud_endpoint" id="kintlora_cloud_endpoint" type="url" value="<?php echo esc_attr( get_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' ) ); ?>" class="regular-text"></td>
 					</tr>
-					<tr>
+					<tr <?php echo Kintlora_Store_Connection::configured() ? 'hidden' : ''; ?>>
 						<th scope="row"><label for="kintlora_cloud_store_id"><?php echo esc_html__( 'Kintlora Cloud Store ID (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>
 						<td><input name="kintlora_cloud_store_id" id="kintlora_cloud_store_id" type="text" value="<?php echo esc_attr( get_option( 'kintlora_cloud_store_id', '' ) ); ?>" class="regular-text"></td>
 					</tr>
-					<tr>
+					<tr <?php echo Kintlora_Store_Connection::configured() ? 'hidden' : ''; ?>>
 						<th scope="row"><label for="kintlora_cloud_secret"><?php echo esc_html__( 'Kintlora Cloud Secret (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>
 						<td><input name="kintlora_cloud_secret" id="kintlora_cloud_secret" type="password" value="<?php echo esc_attr( get_option( 'kintlora_cloud_secret', '' ) ); ?>" class="regular-text"></td>
 					</tr>
@@ -543,7 +547,7 @@ class Kintlora_Admin_Settings {
 
 			<hr style="margin:24px 0;">
 			<h2><?php echo esc_html__( 'Cloud Connection Check', 'kintlora-for-woocommerce' ); ?></h2>
-			<p><?php echo esc_html__( 'Verify your Kintlora Cloud Store ID and Secret without using any monthly evaluation quota.', 'kintlora-for-woocommerce' ); ?></p>
+			<p><?php echo esc_html__( 'Verify your Kintlora Cloud store connection without using any monthly evaluation quota.', 'kintlora-for-woocommerce' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php wp_nonce_field( 'kintlora_test_connection' ); ?>
 				<input type="hidden" name="action" value="kintlora_test_connection">

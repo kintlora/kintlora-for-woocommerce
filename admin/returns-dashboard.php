@@ -90,7 +90,7 @@ class Kintlora_Returns_Dashboard {
 			'order_total' => (float) $order->get_total(), 'currency' => $order->get_currency(),
 			'customer_name' => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
 			'customer_email' => $row['customer_email'], 'processor' => $processor,
-			'evaluation_id' => ( $meta['cloud_store_id'] ?? '' ) === (string) get_option( 'kintlora_cloud_store_id' ) ? ( $meta['evaluation_id'] ?? null ) : null,
+			'evaluation_id' => ( $meta['cloud_store_id'] ?? '' ) === Kintlora_Cloud_Bridge::store_id() ? ( $meta['evaluation_id'] ?? null ) : null,
 			'return_policy_url' => $policy, 'return_window_days' => (int) get_option( 'kintlora_return_window_days', 30 ),
 			'policy_snapshot' => $policy_id ? wp_html_excerpt( (string) get_post_field( 'post_content', $policy_id ), 1800, '…' ) : '',
 			'shipping_carrier' => $tracks[0]['provider'] ?? '', 'tracking_number' => $tracks[0]['tracking_number'] ?? '',
@@ -110,7 +110,7 @@ class Kintlora_Returns_Dashboard {
 				return $hosts;
 			};
 			add_filter( 'allowed_redirect_hosts', $allow_kintlora_host );
-			wp_safe_redirect( 'https://kintlora.com/app/disputes/' . rawurlencode( $result['pack']['id'] ) );
+			wp_safe_redirect( 'https://kintlora.com/console/returns/disputes/' . rawurlencode( $result['pack']['id'] ) );
 			remove_filter( 'allowed_redirect_hosts', $allow_kintlora_host );
 			exit;
 		}

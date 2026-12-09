@@ -5,18 +5,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Kintlora_Cloud_Bridge {
 
+	private static function credentials( $refresh = false ) {
+		$shared = Kintlora_Store_Connection::credentials( 'returns', $refresh );
+		if ( null !== $shared ) {
+			return array( $shared['id'] ?? '', $shared['secret'] ?? '', 'https://api.kintlora.com' );
+		}
+		return array( (string) get_option( 'kintlora_cloud_store_id', '' ), (string) get_option( 'kintlora_cloud_secret', '' ),
+			rtrim( (string) get_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' ), '/' ) );
+	}
+
+	public static function store_id() {
+		return self::credentials()[0];
+	}
+
 	public static function connected() {
-		return (bool) ( get_option( 'kintlora_cloud_store_id' ) && get_option( 'kintlora_cloud_secret' ) );
+		list( $id, $secret ) = self::credentials();
+		return '' !== $id && '' !== $secret;
 	}
 
 	public static function post( $path, array $payload ) {
-		$endpoint = rtrim( (string) get_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' ), '/' );
-		if ( ! self::connected() || 'https' !== wp_parse_url( $endpoint, PHP_URL_SCHEME ) || ! wp_http_validate_url( $endpoint ) ) {
+		list( $store_id, $secret, $endpoint ) = self::credentials();
+		if ( '' === $store_id || '' === $secret || 'https' !== wp_parse_url( $endpoint, PHP_URL_SCHEME ) || ! wp_http_validate_url( $endpoint ) ) {
 			return new WP_Error( 'cloud_unavailable', __( 'Cloud connection unavailable.', 'kintlora-for-woocommerce' ) );
 		}
 		$body = wp_json_encode( $payload, JSON_UNESCAPED_SLASHES );
 		$ts   = (string) time();
-		$signature = hash_init( 'sha256', HASH_HMAC, (string) get_option( 'kintlora_cloud_secret' ) );
+		$signature = hash_init( 'sha256', HASH_HMAC, $secret );
 		hash_update( $signature, $ts . '.' );
 		hash_update( $signature, $body );
 		$res  = wp_safe_remote_post( $endpoint . $path, array(
@@ -24,7 +38,7 @@ class Kintlora_Cloud_Bridge {
 			'redirection' => 0,
 			'headers' => array(
 				'Content-Type' => 'application/json',
-				'X-Kintlora-Store-Id' => (string) get_option( 'kintlora_cloud_store_id' ),
+				'X-Kintlora-Store-Id' => $store_id,
 				'X-Kintlora-Timestamp' => $ts,
 				'X-Kintlora-Signature' => hash_final( $signature ),
 			),
@@ -45,7 +59,7 @@ class Kintlora_Cloud_Bridge {
 		if ( ! self::connected() ) {
 			return false;
 		}
-		$key = 'kintlora_photo_' . md5( get_option( 'kintlora_cloud_store_id' ) . get_option( 'kintlora_cloud_endpoint' ) );
+		$key = 'kintlora_photo_' . md5( self::store_id() );
 		$cached = get_transient( $key );
 		if ( false === $cached ) {
 			$ping = self::post( '/v1/agent/ping', array( 'ping' => true ) );
@@ -102,14 +116,14 @@ class Kintlora_Cloud_Bridge {
 	 * @return array{ok:bool,message:string}
 	 */
 	public static function test_connection() {
-		$store_id = trim( (string) get_option( 'kintlora_cloud_store_id', '' ) );
-		$secret   = trim( (string) get_option( 'kintlora_cloud_secret', '' ) );
-		$endpoint = rtrim( (string) get_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' ), '/' );
+		list( $store_id, $secret, $endpoint ) = self::credentials( true );
 
 		if ( empty( $store_id ) || empty( $secret ) ) {
 			return array(
 				'ok'      => false,
-				'message' => __( 'Please enter and save both Store ID and Secret before testing the connection.', 'kintlora-for-woocommerce' ),
+				'message' => Kintlora_Store_Connection::configured()
+					? __( 'Check the connection under WooCommerce → Kintlora connection and confirm Returns is enabled for this store in Kintlora Cloud.', 'kintlora-for-woocommerce' )
+					: __( 'Connect this site under WooCommerce → Kintlora connection, or save a Store ID and Secret for manual setup.', 'kintlora-for-woocommerce' ),
 			);
 		}
 

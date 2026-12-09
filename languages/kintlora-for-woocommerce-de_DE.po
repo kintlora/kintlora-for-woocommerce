@@ -850,12 +850,12 @@ msgstr ""
 msgid "Cloud Connection Check"
 msgstr "Cloud-Verbindungsprüfung"
 
-#: admin/settings-page.php:527
+#: admin/settings-page.php:550
 msgid ""
-"Verify your Kintlora Cloud Store ID and Secret without using any monthly "
+"Verify your Kintlora Cloud store connection without using any monthly "
 "evaluation quota."
 msgstr ""
-"Überprüfe deine Kintlora-Cloud-Store-ID und dein Secret, ohne monatliche "
+"Überprüfe deine Kintlora-Cloud-Shop-Verbindung, ohne monatliche "
 "Auswertungen zu verbrauchen."
 
 #: admin/settings-page.php:531
@@ -936,12 +936,21 @@ msgstr ""
 msgid "Return request received for merchant review."
 msgstr "Retourenanfrage zur Händlerprüfung eingegangen."
 
-#: includes/class-kintlora-cloud-bridge.php:77
+#: includes/class-kintlora-cloud-bridge.php:125
 msgid ""
-"Please enter and save both Store ID and Secret before testing the connection."
+"Check the connection under WooCommerce → Kintlora connection and confirm "
+"Returns is enabled for this store in Kintlora Cloud."
 msgstr ""
-"Bitte gib sowohl die Store-ID als auch das Secret ein und speichere, bevor du die "
-"Verbindung testest."
+"Prüfe die Verbindung unter WooCommerce → Kintlora-Verbindung und bestätige, "
+"dass Returns für diesen Shop in Kintlora Cloud aktiviert ist."
+
+#: includes/class-kintlora-cloud-bridge.php:126
+msgid ""
+"Connect this site under WooCommerce → Kintlora connection, or save a Store "
+"ID and Secret for manual setup."
+msgstr ""
+"Verbinde diese Website unter WooCommerce → Kintlora-Verbindung oder speichere "
+"für die manuelle Einrichtung eine Store-ID und ein Secret."
 
 #: includes/class-kintlora-cloud-bridge.php:84
 msgid "Please enter a valid HTTPS Cloud Endpoint URL."
@@ -1993,3 +2002,79 @@ msgstr ""
 #: public/shortcode-portal.php:100
 msgid "Store credit offers are exempt from this fee."
 msgstr "Für angebotenes Shop-Guthaben fällt diese Gebühr nicht an."
+
+#: admin/settings-page.php:324
+msgid "WooCommerce store connection"
+msgstr "WooCommerce-Shop-Verbindung"
+
+#: admin/settings-page.php:325
+msgid "Connect this site to Kintlora"
+msgstr "Diese Website mit Kintlora verbinden"
+
+#: includes/class-kintlora-store-connection.php:17
+msgid "WordPress could not encrypt the connection key."
+msgstr "WordPress konnte den Verbindungsschlüssel nicht verschlüsseln."
+
+#: includes/class-kintlora-store-connection.php:62
+msgid "Could not connect to Kintlora."
+msgstr "Verbindung zu Kintlora fehlgeschlagen."
+
+#: includes/class-kintlora-store-connection.php:71
+msgid "Kintlora returned an incomplete store configuration."
+msgstr "Kintlora hat eine unvollständige Shop-Konfiguration zurückgegeben."
+
+#: includes/class-kintlora-store-connection.php:115
+#: includes/class-kintlora-store-connection.php:116
+#: includes/class-kintlora-store-connection.php:161
+msgid "Kintlora connection"
+msgstr "Kintlora-Verbindung"
+
+#: includes/class-kintlora-store-connection.php:140
+msgid "Key removed from WordPress. Check the connection in Kintlora Cloud."
+msgstr "Schlüssel aus WordPress entfernt. Prüfe die Verbindung in Kintlora Cloud."
+
+#: includes/class-kintlora-store-connection.php:141
+msgid "WordPress disconnected."
+msgstr "WordPress getrennt."
+
+#: includes/class-kintlora-store-connection.php:149
+msgid "Enter the connection key from WooCommerce stores in Kintlora Cloud."
+msgstr "Gib den Verbindungsschlüssel aus den WooCommerce-Shops in Kintlora Cloud ein."
+
+#: includes/class-kintlora-store-connection.php:156
+msgid "WordPress connected. Enabled products can use this store connection."
+msgstr "WordPress verbunden. Aktivierte Produkte können diese Shop-Verbindung nutzen."
+
+#. translators: %s: link to Kintlora WooCommerce stores dashboard
+#: includes/class-kintlora-store-connection.php:168
+#, php-format
+msgid ""
+"Connect this WooCommerce site once for Kintlora Returns Cloud and Postlora "
+"Managed AI. Manage products in %s."
+msgstr ""
+"Verbinde diese WooCommerce-Website einmalig für Kintlora Returns Cloud und "
+"Postlora Managed AI. Produkte verwalten unter %s."
+
+#: includes/class-kintlora-store-connection.php:169
+msgid "WooCommerce stores"
+msgstr "WooCommerce-Shops"
+
+#: includes/class-kintlora-store-connection.php:183
+msgid "Store connection key"
+msgstr "Shop-Verbindungsschlüssel"
+
+#: includes/class-kintlora-store-connection.php:185
+msgid "A key is saved. Leave this field blank to refresh the connection."
+msgstr "Ein Schlüssel ist gespeichert. Lass dieses Feld leer, um die Verbindung zu aktualisieren."
+
+#: includes/class-kintlora-store-connection.php:186
+msgid "Refresh connection"
+msgstr "Verbindung aktualisieren"
+
+#: includes/class-kintlora-store-connection.php:186
+msgid "Connect store"
+msgstr "Shop verbinden"
+
+#: includes/class-kintlora-store-connection.php:189
+msgid "Disconnect WordPress"
+msgstr "WordPress trennen"

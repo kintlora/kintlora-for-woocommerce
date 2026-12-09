@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Kintlora for WooCommerce 0.2.7\n"
+"Project-Id-Version: Kintlora for WooCommerce 0.2.9\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/kintlora-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -708,8 +708,8 @@ msgstr ""
 msgid "Cloud Connection Check"
 msgstr ""
 
-#: admin/settings-page.php:527
-msgid "Verify your Kintlora Cloud Store ID and Secret without using any monthly evaluation quota."
+#: admin/settings-page.php:550
+msgid "Verify your Kintlora Cloud store connection without using any monthly evaluation quota."
 msgstr ""
 
 #: admin/settings-page.php:531
@@ -768,8 +768,12 @@ msgstr ""
 msgid "Return request received for merchant review."
 msgstr ""
 
-#: includes/class-kintlora-cloud-bridge.php:77
-msgid "Please enter and save both Store ID and Secret before testing the connection."
+#: includes/class-kintlora-cloud-bridge.php:125
+msgid "Check the connection under WooCommerce → Kintlora connection and confirm Returns is enabled for this store in Kintlora Cloud."
+msgstr ""
+
+#: includes/class-kintlora-cloud-bridge.php:126
+msgid "Connect this site under WooCommerce → Kintlora connection, or save a Store ID and Secret for manual setup."
 msgstr ""
 
 #: includes/class-kintlora-cloud-bridge.php:84
@@ -1636,4 +1640,76 @@ msgstr ""
 
 #: public/shortcode-portal.php:100
 msgid "Store credit offers are exempt from this fee."
+msgstr ""
+
+#: admin/settings-page.php:324
+msgid "WooCommerce store connection"
+msgstr ""
+
+#: admin/settings-page.php:325
+msgid "Connect this site to Kintlora"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:17
+msgid "WordPress could not encrypt the connection key."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:62
+msgid "Could not connect to Kintlora."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:71
+msgid "Kintlora returned an incomplete store configuration."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:115
+#: includes/class-kintlora-store-connection.php:116
+#: includes/class-kintlora-store-connection.php:161
+msgid "Kintlora connection"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:140
+msgid "Key removed from WordPress. Check the connection in Kintlora Cloud."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:141
+msgid "WordPress disconnected."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:149
+msgid "Enter the connection key from WooCommerce stores in Kintlora Cloud."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:156
+msgid "WordPress connected. Enabled products can use this store connection."
+msgstr ""
+
+#. translators: %s: link to Kintlora WooCommerce stores dashboard
+#: includes/class-kintlora-store-connection.php:168
+#, php-format
+msgid "Connect this WooCommerce site once for Kintlora Returns Cloud and Postlora Managed AI. Manage products in %s."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:169
+msgid "WooCommerce stores"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:183
+msgid "Store connection key"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:185
+msgid "A key is saved. Leave this field blank to refresh the connection."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:186
+msgid "Refresh connection"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:186
+msgid "Connect store"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:189
+msgid "Disconnect WordPress"
 msgstr ""

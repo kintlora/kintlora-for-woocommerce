@@ -433,7 +433,7 @@ class Kintlora_REST_API {
 		}
 
 		if ( ! empty( $eval['evaluation_id'] ) ) {
-			$eval['cloud_store_id'] = (string) get_option( 'kintlora_cloud_store_id' );
+			$eval['cloud_store_id'] = Kintlora_Cloud_Bridge::store_id();
 		}
 
 		$resolution_type = sanitize_text_field( (string) ( $eval['resolution_type'] ?? 'manual_review' ) );
