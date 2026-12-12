@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Kintlora_Cloud_Bridge {
 
 	private static function credentials( $refresh = false ) {
-		$shared = Kintlora_Store_Connection::credentials( 'returns', $refresh );
+		$shared = Kintlora_Returns_Store_Connection::credentials( 'returns', $refresh );
 		if ( null !== $shared ) {
 			return array( $shared['id'] ?? '', $shared['secret'] ?? '', 'https://api.kintlora.com' );
 		}
@@ -116,12 +116,18 @@ class Kintlora_Cloud_Bridge {
 	 * @return array{ok:bool,message:string}
 	 */
 	public static function test_connection() {
+		if ( Kintlora_Returns_Store_Connection::manual_paused() ) {
+			return array(
+				'ok'      => false,
+				'message' => __( 'WordPress is disconnected. Connect with a new key or resume manual connections under WooCommerce → Kintlora connection.', 'kintlora-for-woocommerce' ),
+			);
+		}
 		list( $store_id, $secret, $endpoint ) = self::credentials( true );
 
 		if ( empty( $store_id ) || empty( $secret ) ) {
 			return array(
 				'ok'      => false,
-				'message' => Kintlora_Store_Connection::configured()
+				'message' => Kintlora_Returns_Store_Connection::configured()
 					? __( 'Check the connection under WooCommerce → Kintlora connection and confirm Returns is enabled for this store in Kintlora Cloud.', 'kintlora-for-woocommerce' )
 					: __( 'Connect this site under WooCommerce → Kintlora connection, or save a Store ID and Secret for manual setup.', 'kintlora-for-woocommerce' ),
 			);

@@ -225,6 +225,8 @@ class Kintlora_Admin_Settings {
 		$wc_policy_url = Kintlora_Portal_Shortcode::get_wc_returns_policy_url();
 		$fee_type      = sanitize_key( (string) get_option( 'kintlora_restocking_fee_type', 'none' ) );
 		$fee_value     = (float) get_option( 'kintlora_restocking_fee_value', 0 );
+		$shared        = Kintlora_Returns_Store_Connection::configured();
+		$manual_paused = Kintlora_Returns_Store_Connection::manual_paused();
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html__( 'Kintlora for WooCommerce', 'kintlora-for-woocommerce' ); ?></h1>
@@ -322,19 +324,27 @@ class Kintlora_Admin_Settings {
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'WooCommerce store connection', 'kintlora-for-woocommerce' ); ?></th>
-						<td><a href="<?php echo esc_url( admin_url( 'admin.php?page=kintlora-store-connection' ) ); ?>"><?php esc_html_e( 'Connect this site to Kintlora', 'kintlora-for-woocommerce' ); ?></a></td>
-					</tr>
-					<tr <?php echo Kintlora_Store_Connection::configured() ? 'hidden' : ''; ?>>
-						<th scope="row"><label for="kintlora_cloud_endpoint"><?php echo esc_html__( 'Kintlora Cloud Endpoint (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>
-						<td><input name="kintlora_cloud_endpoint" id="kintlora_cloud_endpoint" type="url" value="<?php echo esc_attr( get_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' ) ); ?>" class="regular-text"></td>
-					</tr>
-					<tr <?php echo Kintlora_Store_Connection::configured() ? 'hidden' : ''; ?>>
-						<th scope="row"><label for="kintlora_cloud_store_id"><?php echo esc_html__( 'Kintlora Cloud Store ID (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>
-						<td><input name="kintlora_cloud_store_id" id="kintlora_cloud_store_id" type="text" value="<?php echo esc_attr( get_option( 'kintlora_cloud_store_id', '' ) ); ?>" class="regular-text"></td>
-					</tr>
-					<tr <?php echo Kintlora_Store_Connection::configured() ? 'hidden' : ''; ?>>
-						<th scope="row"><label for="kintlora_cloud_secret"><?php echo esc_html__( 'Kintlora Cloud Secret (Optional)', 'kintlora-for-woocommerce' ); ?></label></th>
-						<td><input name="kintlora_cloud_secret" id="kintlora_cloud_secret" type="password" value="<?php echo esc_attr( get_option( 'kintlora_cloud_secret', '' ) ); ?>" class="regular-text"></td>
+						<td>
+							<a href="<?php echo esc_url( admin_url( 'admin.php?page=kintlora-store-connection' ) ); ?>"><?php echo $shared || $manual_paused ? esc_html__( 'Manage Kintlora connection', 'kintlora-for-woocommerce' ) : esc_html__( 'Connect this site to Kintlora', 'kintlora-for-woocommerce' ); ?></a>
+							<p class="description">
+								<?php if ( $manual_paused ) : ?>
+									<?php esc_html_e( 'Manual connections are paused. Use a new key or choose Resume manual connections on the connection page.', 'kintlora-for-woocommerce' ); ?>
+								<?php elseif ( $shared ) : ?>
+									<?php esc_html_e( 'A shared key is saved. Check the connection page to see whether Returns is enabled for this store.', 'kintlora-for-woocommerce' ); ?>
+								<?php else : ?>
+									<?php esc_html_e( 'Local returns work without a Cloud account. For Cloud features, enable Returns in WooCommerce stores and connect WordPress with one key.', 'kintlora-for-woocommerce' ); ?>
+								<?php endif; ?>
+							</p>
+							<details>
+								<summary><?php esc_html_e( 'Manual credentials for older connections (optional)', 'kintlora-for-woocommerce' ); ?></summary>
+								<p><label for="kintlora_cloud_endpoint"><?php esc_html_e( 'Kintlora Cloud Endpoint (Optional)', 'kintlora-for-woocommerce' ); ?></label><br>
+									<input name="kintlora_cloud_endpoint" id="kintlora_cloud_endpoint" type="url" value="<?php echo esc_attr( get_option( 'kintlora_cloud_endpoint', 'https://api.kintlora.com' ) ); ?>" class="regular-text"></p>
+								<p><label for="kintlora_cloud_store_id"><?php esc_html_e( 'Kintlora Cloud Store ID (Optional)', 'kintlora-for-woocommerce' ); ?></label><br>
+									<input name="kintlora_cloud_store_id" id="kintlora_cloud_store_id" type="text" value="<?php echo esc_attr( get_option( 'kintlora_cloud_store_id', '' ) ); ?>" class="regular-text"></p>
+								<p><label for="kintlora_cloud_secret"><?php esc_html_e( 'Kintlora Cloud Secret (Optional)', 'kintlora-for-woocommerce' ); ?></label><br>
+									<input name="kintlora_cloud_secret" id="kintlora_cloud_secret" type="password" autocomplete="new-password" value="<?php echo esc_attr( get_option( 'kintlora_cloud_secret', '' ) ); ?>" class="regular-text"></p>
+							</details>
+						</td>
 					</tr>
 				</table>
 

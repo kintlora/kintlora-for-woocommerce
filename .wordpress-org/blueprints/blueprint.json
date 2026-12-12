@@ -2,7 +2,7 @@
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
   "meta": {
     "title": "Kintlora for WooCommerce — Live Preview",
-    "description": "Interactive sandbox with WooCommerce, Kintlora for WooCommerce v0.2.8, demo orders with WISMO tracking, pending returns, an EU 2023/2673 withdrawal record with 14-day clock, enriched Audit PDFs, and storefront buyer portals.",
+    "description": "Interactive sandbox with WooCommerce, Kintlora for WooCommerce, demo orders with WISMO tracking, pending returns, an EU 2023/2673 withdrawal record with 14-day clock, enriched Audit PDFs, and storefront buyer portals.",
     "author": "Kintlora"
   },
   "landingPage": "/wp-admin/admin.php?page=kintlora-returns",

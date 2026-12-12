@@ -9,14 +9,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T14:44:01+00:00\n"
+"POT-Creation-Date: 2026-12-12T08:39:46+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: kintlora-for-woocommerce\n"
 
 #. Plugin Name of the plugin
 #: kintlora-for-woocommerce.php
-#: admin/settings-page.php:221
+#: admin/settings-page.php:232
 msgid "Kintlora for WooCommerce"
 msgstr ""
 
@@ -27,12 +27,12 @@ msgstr ""
 
 #. Description of the plugin
 #: kintlora-for-woocommerce.php
-msgid "Open-source self-service returns portal, live order & shipment tracking (WISMO), EU 2023/2673 withdrawal compliance, 110% store-credit retention, native WooCommerce refund & restock, and WordPress Abilities API (WC 11.3 MCP) support."
+msgid "Self-service order tracking, item-level returns, store credit, EU withdrawals and refunds for WooCommerce. Optional Kintlora Returns Cloud prepares dispute evidence PDFs."
 msgstr ""
 
 #. Author of the plugin
 #: kintlora-for-woocommerce.php
-#: admin/settings-page.php:19
+#: admin/settings-page.php:27
 msgid "Kintlora"
 msgstr ""
 
@@ -41,678 +41,767 @@ msgstr ""
 msgid "https://kintlora.com"
 msgstr ""
 
-#: admin/returns-dashboard.php:37
-#: admin/returns-dashboard.php:38
+#: admin/returns-dashboard.php:44
+#: admin/returns-dashboard.php:45
 msgid "Kintlora Returns"
 msgstr ""
 
-#: admin/returns-dashboard.php:58
-#: admin/returns-dashboard.php:128
-#: admin/returns-dashboard.php:263
-#: admin/settings-page.php:72
-#: admin/settings-page.php:88
+#: admin/returns-dashboard.php:54
+#: admin/returns-dashboard.php:135
+#: admin/returns-dashboard.php:205
+#: admin/returns-dashboard.php:340
+#: admin/settings-page.php:81
+#: admin/settings-page.php:97
 msgid "Unauthorized."
 msgstr ""
 
+#: admin/returns-dashboard.php:62
+msgid "Order not found."
+msgstr ""
+
+#: admin/returns-dashboard.php:117
+msgid "Evidence pack could not be created."
+msgstr ""
+
 #. translators: 1: coupon code, 2: currency, 3: amount
-#: admin/returns-dashboard.php:85
+#: admin/returns-dashboard.php:162
 #, php-format
 msgid "Issued store credit coupon %1$s (%2$s %3$s) and emailed the customer."
 msgstr ""
 
-#: admin/returns-dashboard.php:94
+#: admin/returns-dashboard.php:171
 msgid "Refund request processed."
 msgstr ""
 
-#: admin/returns-dashboard.php:100
+#: admin/returns-dashboard.php:177
 msgid "Return request approved and customer notified. You can now click \"Refund & Restock\" once the returned package arrives."
 msgstr ""
 
-#: admin/returns-dashboard.php:106
+#: admin/returns-dashboard.php:183
 msgid "Return request rejected and customer notified."
 msgstr ""
 
-#: admin/returns-dashboard.php:154
-#: public/shortcode-portal.php:158
+#: admin/returns-dashboard.php:231
+#: public/shortcode-portal.php:176
 msgid "Wrong size / fit"
 msgstr ""
 
-#: admin/returns-dashboard.php:155
-#: public/shortcode-portal.php:159
+#: admin/returns-dashboard.php:232
+#: public/shortcode-portal.php:177
 msgid "Arrived damaged"
 msgstr ""
 
-#: admin/returns-dashboard.php:156
-#: public/shortcode-portal.php:160
+#: admin/returns-dashboard.php:233
+#: public/shortcode-portal.php:178
 msgid "Not as expected"
 msgstr ""
 
-#: admin/returns-dashboard.php:157
-#: public/shortcode-portal.php:161
+#: admin/returns-dashboard.php:234
+#: public/shortcode-portal.php:179
 msgid "Delayed / missing package"
 msgstr ""
 
-#: admin/returns-dashboard.php:158
+#: admin/returns-dashboard.php:235
 msgid "EU 2023/2673 Withdrawal"
 msgstr ""
 
 #. translators: %d: number of days elapsed past 14-day reference window
-#: admin/returns-dashboard.php:214
+#: admin/returns-dashboard.php:291
 #, php-format
 msgid "EU 14d elapsed (+%dd · check return proof)"
 msgstr ""
 
-#: admin/returns-dashboard.php:217
+#: admin/returns-dashboard.php:294
 msgid "14 days have passed since withdrawal declaration. Under EU Art. 13(3) / § 357 Abs. 4 BGB, refunds for physical goods may be withheld until returned items or return-shipment proof is received."
 msgstr ""
 
-#: admin/returns-dashboard.php:229
+#: admin/returns-dashboard.php:306
 msgid "EU 14d clock: Due today"
 msgstr ""
 
 #. translators: %d: remaining days in 14-day EU refund window
-#: admin/returns-dashboard.php:232
+#: admin/returns-dashboard.php:309
 #, php-format
 msgid "EU 14d clock: Due in %dd"
 msgstr ""
 
-#: admin/returns-dashboard.php:235
-#: admin/returns-dashboard.php:250
+#: admin/returns-dashboard.php:312
+#: admin/returns-dashboard.php:327
 msgid "EU Directive 2023/2673 & Art. 13 reference refund deadline (for physical goods, may be withheld under Art. 13(3) until goods or return-shipment proof is received)."
 msgstr ""
 
 #. translators: %d: remaining days in 14-day EU refund window
-#: admin/returns-dashboard.php:247
+#: admin/returns-dashboard.php:324
 #, php-format
 msgid "EU 14d clock: %dd left"
 msgstr ""
 
-#: admin/returns-dashboard.php:275
+#: admin/returns-dashboard.php:352
 msgid "Return or withdrawal record not found."
 msgstr ""
 
-#: admin/returns-dashboard.php:331
+#: admin/returns-dashboard.php:408
 msgid "EU Withdrawal Audit Receipt"
 msgstr ""
 
-#: admin/returns-dashboard.php:331
+#: admin/returns-dashboard.php:408
 msgid "Return Audit Receipt"
 msgstr ""
 
-#: admin/returns-dashboard.php:336
+#: admin/returns-dashboard.php:413
 msgid "Back to Returns"
 msgstr ""
 
-#: admin/returns-dashboard.php:337
+#: admin/returns-dashboard.php:414
 msgid "Print / Save as PDF"
 msgstr ""
 
-#: admin/returns-dashboard.php:343
+#: admin/returns-dashboard.php:420
 msgid "Statutory EU Contract Withdrawal Receipt"
 msgstr ""
 
-#: admin/returns-dashboard.php:343
+#: admin/returns-dashboard.php:420
 msgid "Return & Resolution Audit Receipt"
 msgstr ""
 
-#: admin/returns-dashboard.php:351
+#: admin/returns-dashboard.php:428
 msgid "Reference ID"
 msgstr ""
 
-#: admin/returns-dashboard.php:355
+#: admin/returns-dashboard.php:432
 msgid "WooCommerce Order"
 msgstr ""
 
-#: admin/returns-dashboard.php:359
-#: admin/returns-dashboard.php:675
+#: admin/returns-dashboard.php:436
+#: admin/returns-dashboard.php:771
 msgid "Customer"
 msgstr ""
 
-#: admin/returns-dashboard.php:363
+#: admin/returns-dashboard.php:440
 msgid "Declared / Submitted At"
 msgstr ""
 
-#: admin/returns-dashboard.php:367
+#: admin/returns-dashboard.php:444
 msgid "Reason / Classification"
 msgstr ""
 
-#: admin/returns-dashboard.php:371
+#: admin/returns-dashboard.php:448
 msgid "Current Status & Resolution"
 msgstr ""
 
-#: admin/returns-dashboard.php:384
+#: admin/returns-dashboard.php:461
 msgid "Item"
 msgstr ""
 
-#: admin/returns-dashboard.php:385
+#: admin/returns-dashboard.php:462
 msgid "Quantity"
 msgstr ""
 
-#: admin/returns-dashboard.php:386
+#: admin/returns-dashboard.php:463
 msgid "Estimated Value"
 msgstr ""
 
-#: admin/returns-dashboard.php:393
+#: admin/returns-dashboard.php:470
 msgid "Order Item"
 msgstr ""
 
-#: admin/returns-dashboard.php:400
-#: admin/returns-dashboard.php:539
-#: includes/class-kintlora-credit-issuer.php:533
+#: admin/returns-dashboard.php:477
+#: admin/returns-dashboard.php:616
+#: includes/class-kintlora-credit-issuer.php:553
 msgid "Full order"
 msgstr ""
 
-#: admin/returns-dashboard.php:419
+#: admin/returns-dashboard.php:496
 msgid "Store Credit Coupon Resolution"
 msgstr ""
 
-#: admin/returns-dashboard.php:420
+#: admin/returns-dashboard.php:497
 msgid "Coupon Code:"
 msgstr ""
 
-#: admin/returns-dashboard.php:422
+#: admin/returns-dashboard.php:499
 msgid "Issued Credit Value:"
 msgstr ""
 
 #. translators: %s: bonus percentage
-#: admin/returns-dashboard.php:428
+#: admin/returns-dashboard.php:505
 #, php-format
 msgid "includes +%s%% retention bonus"
 msgstr ""
 
-#: admin/returns-dashboard.php:436
+#: admin/returns-dashboard.php:513
 msgid "Issued At:"
 msgstr ""
 
-#: admin/returns-dashboard.php:450
+#: admin/returns-dashboard.php:527
 msgid "WooCommerce Refund Settlement Breakdown"
 msgstr ""
 
-#: admin/returns-dashboard.php:451
+#: admin/returns-dashboard.php:528
 msgid "WooCommerce Refund ID:"
 msgstr ""
 
-#: admin/returns-dashboard.php:453
+#: admin/returns-dashboard.php:530
 msgid "Items Subtotal:"
 msgstr ""
 
-#: admin/returns-dashboard.php:456
+#: admin/returns-dashboard.php:533
 msgid "EU Outbound Shipping Included:"
 msgstr ""
 
-#: admin/returns-dashboard.php:459
+#: admin/returns-dashboard.php:536
 msgid "Restocking Fee Deducted:"
 msgstr ""
 
-#: admin/returns-dashboard.php:461
+#: admin/returns-dashboard.php:538
 msgid "Net Refund Processed:"
 msgstr ""
 
-#: admin/returns-dashboard.php:463
+#: admin/returns-dashboard.php:540
 msgid "Processing Details:"
 msgstr ""
 
-#: admin/returns-dashboard.php:464
+#: admin/returns-dashboard.php:541
 msgid "Items restocked"
 msgstr ""
 
-#: admin/returns-dashboard.php:464
+#: admin/returns-dashboard.php:541
 msgid "Stock unchanged"
 msgstr ""
 
-#: admin/returns-dashboard.php:466
+#: admin/returns-dashboard.php:543
 msgid "Automatic payment-gateway refund"
 msgstr ""
 
-#: admin/returns-dashboard.php:466
+#: admin/returns-dashboard.php:543
 msgid "Manual WooCommerce refund record"
 msgstr ""
 
-#: admin/returns-dashboard.php:469
+#: admin/returns-dashboard.php:546
 msgid "Processed At:"
 msgstr ""
 
-#: admin/returns-dashboard.php:476
+#: admin/returns-dashboard.php:553
 msgid "Shipment Tracking Evidence (WISMO)"
 msgstr ""
 
-#: admin/returns-dashboard.php:491
+#: admin/returns-dashboard.php:568
 msgid "Declaration / Customer Note"
 msgstr ""
 
-#: admin/returns-dashboard.php:497
+#: admin/returns-dashboard.php:574
 msgid "Tamper-Evident Verification Hash (SHA-256)"
 msgstr ""
 
 #. translators: 1: UTC timestamp, 2: Kintlora version
-#: admin/returns-dashboard.php:507
+#: admin/returns-dashboard.php:584
 #, php-format
 msgid "Durable-medium audit record generated at %1$s by Kintlora for WooCommerce v%2$s."
 msgstr ""
 
-#: admin/returns-dashboard.php:515
+#: admin/returns-dashboard.php:592
 msgid "For internal order-resolution and audit documentation only — this receipt is not a formal VAT invoice or statutory credit note."
 msgstr ""
 
-#: admin/returns-dashboard.php:622
+#: admin/returns-dashboard.php:714
 msgid "Kintlora Returns & Retention"
 msgstr ""
 
-#: admin/returns-dashboard.php:623
+#: admin/returns-dashboard.php:715
 msgid "Export CSV (Free)"
 msgstr ""
 
-#: admin/returns-dashboard.php:633
+#: admin/returns-dashboard.php:718
+msgid "The database update for private buyer photos is incomplete. Check the store database permissions."
+msgstr ""
+
+#: admin/returns-dashboard.php:728
 msgid "Cash Flow Retained via Store Credit:"
 msgstr ""
 
-#: admin/returns-dashboard.php:635
+#: admin/returns-dashboard.php:730
 msgid "(Plus saved non-refundable Stripe/PayPal processing fees)"
 msgstr ""
 
-#: admin/returns-dashboard.php:641
+#: admin/returns-dashboard.php:736
 msgid "Return Insights — Top Reasons"
 msgstr ""
 
-#: admin/returns-dashboard.php:653
+#: admin/returns-dashboard.php:748
 msgid "Return Insights — Most Returned Items"
 msgstr ""
 
-#: admin/returns-dashboard.php:655
+#: admin/returns-dashboard.php:750
 msgid "Item-level breakdown will appear once itemized returns are recorded."
 msgstr ""
 
-#: admin/returns-dashboard.php:673
+#: admin/returns-dashboard.php:769
 msgid "ID"
 msgstr ""
 
-#: admin/returns-dashboard.php:674
+#: admin/returns-dashboard.php:770
 msgid "Order"
 msgstr ""
 
-#: admin/returns-dashboard.php:676
+#: admin/returns-dashboard.php:772
 msgid "Items & Value"
 msgstr ""
 
-#: admin/returns-dashboard.php:677
-#: public/shortcode-portal.php:156
+#: admin/returns-dashboard.php:773
+#: public/shortcode-portal.php:174
 msgid "Reason"
 msgstr ""
 
-#: admin/returns-dashboard.php:678
+#: admin/returns-dashboard.php:774
 msgid "Status"
 msgstr ""
 
-#: admin/returns-dashboard.php:679
+#: admin/returns-dashboard.php:775
 msgid "Actions"
 msgstr ""
 
-#: admin/returns-dashboard.php:684
+#: admin/returns-dashboard.php:780
 msgid "No return or EU withdrawal requests yet."
 msgstr ""
 
 #. translators: 1: currency, 2: fee amount
-#: admin/returns-dashboard.php:699
+#: admin/returns-dashboard.php:795
 #, php-format
 msgid " (Includes %1$s %2$s restocking fee deduction.)"
 msgstr ""
 
 #. translators: 1: order ID, 2: currency, 3: formatted amount, 4: restock detail
-#: admin/returns-dashboard.php:706
+#: admin/returns-dashboard.php:802
 #, php-format
 msgid "Create a native WooCommerce refund for Order #%1$d (%2$s %3$s)? %4$s"
 msgstr ""
 
-#: admin/returns-dashboard.php:711
+#: admin/returns-dashboard.php:807
 msgid "Returned item quantities will also be restocked."
 msgstr ""
 
-#: admin/returns-dashboard.php:712
+#: admin/returns-dashboard.php:808
 msgid "Stock levels will not be changed."
 msgstr ""
 
+#. translators: %d: position of a photo in the buyer's gallery.
+#: admin/returns-dashboard.php:848
+#, php-format
+msgid "View photo %d"
+msgstr ""
+
+#. translators: %s: photo expiry in the store's local date and time.
+#: admin/returns-dashboard.php:855
+#, php-format
+msgid "Available until %s"
+msgstr ""
+
+#: admin/returns-dashboard.php:864
+msgid "Visible damage"
+msgstr ""
+
+#: admin/returns-dashboard.php:865
+msgid "No visible damage"
+msgstr ""
+
+#: admin/returns-dashboard.php:866
+msgid "Inconclusive"
+msgstr ""
+
+#: admin/returns-dashboard.php:876
+msgid "AI photo assessment"
+msgstr ""
+
 #. translators: %d: total credit percentage such as 110
-#: admin/returns-dashboard.php:774
+#: admin/returns-dashboard.php:910
 #, php-format
 msgid "Issue %d%% Credit"
 msgstr ""
 
-#: admin/returns-dashboard.php:787
+#: admin/returns-dashboard.php:923
 msgid "Refund & Restock"
 msgstr ""
 
-#: admin/returns-dashboard.php:787
+#: admin/returns-dashboard.php:923
 msgid "Refund Order"
 msgstr ""
 
-#: admin/returns-dashboard.php:790
+#: admin/returns-dashboard.php:926
 msgid "Approve"
 msgstr ""
 
-#: admin/returns-dashboard.php:791
+#: admin/returns-dashboard.php:927
 msgid "Reject"
 msgstr ""
 
-#: admin/returns-dashboard.php:797
+#: admin/returns-dashboard.php:933
 msgid "Audit PDF"
 msgstr ""
 
-#: admin/settings-page.php:18
+#: admin/returns-dashboard.php:938
+msgid "Dispute processor"
+msgstr ""
+
+#: admin/returns-dashboard.php:939
+msgid "Sync Cloud dispute PDF"
+msgstr ""
+
+#: admin/settings-page.php:26
 msgid "Kintlora Settings"
 msgstr ""
 
-#: admin/settings-page.php:124
+#: admin/settings-page.php:133
 msgid "EU Withdrawal page is now published and linked with [kintlora_eu_withdrawal]."
 msgstr ""
 
-#: admin/settings-page.php:129
-#: includes/class-kintlora-installer.php:63
+#: admin/settings-page.php:138
+#: includes/class-kintlora-installer.php:80
 msgid "Withdraw from Contract"
 msgstr ""
 
-#: admin/settings-page.php:140
+#: admin/settings-page.php:149
 msgid "Created and published a new EU Withdrawal page with [kintlora_eu_withdrawal]."
 msgstr ""
 
-#: admin/settings-page.php:145
+#: admin/settings-page.php:154
 msgid "Could not create the EU Withdrawal page. Please create a page with [kintlora_eu_withdrawal] manually."
 msgstr ""
 
-#: admin/settings-page.php:222
+#: admin/settings-page.php:233
 msgid "Place [kintlora_portal] on your returns page and/or [kintlora_eu_withdrawal] on your EU statutory withdrawal page."
 msgstr ""
 
-#: admin/settings-page.php:225
+#: admin/settings-page.php:236
 msgid "WooCommerce 11.3 Returns Policy Page:"
 msgstr ""
 
-#: admin/settings-page.php:227
+#: admin/settings-page.php:238
 msgid "Detected and linked automatically at the bottom of [kintlora_portal]."
 msgstr ""
 
-#: admin/settings-page.php:228
+#: admin/settings-page.php:239
 msgid "View Policy Page"
 msgstr ""
 
-#: admin/settings-page.php:230
+#: admin/settings-page.php:241
 msgid "Not configured yet."
 msgstr ""
 
-#: admin/settings-page.php:231
+#: admin/settings-page.php:242
 msgid "Configure under WooCommerce -> Settings -> Advanced -> Page setup"
 msgstr ""
 
-#: admin/settings-page.php:245
+#: admin/settings-page.php:256
 msgid "Return Window (Days)"
 msgstr ""
 
-#: admin/settings-page.php:249
+#: admin/settings-page.php:260
+msgid "Auto-Approve"
+msgstr ""
+
+#: admin/settings-page.php:264
+msgid "Enable Auto-Approve"
+msgstr ""
+
+#: admin/settings-page.php:266
+msgid "Leave off to review every return yourself. Turn on to automatically approve eligible returns on paid orders up to the amount below. You still issue cash refunds yourself."
+msgstr ""
+
+#: admin/settings-page.php:270
 msgid "Max Auto-Approve Amount"
 msgstr ""
 
-#: admin/settings-page.php:252
+#: admin/settings-page.php:273
 msgid "Returns above this amount always require manual review and cannot receive instant self-service credit."
 msgstr ""
 
-#: admin/settings-page.php:256
+#: admin/settings-page.php:277
 msgid "Store Credit Bonus (%)"
 msgstr ""
 
-#: admin/settings-page.php:259
+#: admin/settings-page.php:280
 msgid "Example: 10 issues a 110% store credit coupon to retain cash flow."
 msgstr ""
 
-#: admin/settings-page.php:263
+#: admin/settings-page.php:284
 msgid "Instant Self-Service Credit"
 msgstr ""
 
-#: admin/settings-page.php:286
+#: admin/settings-page.php:288
 msgid "When Auto-Approve is on, let eligible buyers accept an instant store credit coupon in the returns portal."
 msgstr ""
 
-#: admin/settings-page.php:272
+#: admin/settings-page.php:293
 msgid "Native Refund & Restock"
 msgstr ""
 
-#: admin/settings-page.php:276
+#: admin/settings-page.php:297
 msgid "Automatically restock returned item quantities when clicking \"Refund & Restock\""
 msgstr ""
 
-#: admin/settings-page.php:280
+#: admin/settings-page.php:301
 msgid "Attempt automatic payment-gateway refund via WooCommerce (Stripe, PayPal, etc.)"
 msgstr ""
 
-#: admin/settings-page.php:282
+#: admin/settings-page.php:303
 msgid "When unchecked (default), \"Refund & Restock\" creates a native WooCommerce refund record and restocks items without charging your payment gateway API. Gateways that do not support API refunds automatically fall back to manual WooCommerce refund records."
 msgstr ""
 
-#: admin/settings-page.php:286
+#: admin/settings-page.php:307
 msgid "Restocking / Return Fee (Optional)"
 msgstr ""
 
-#: admin/settings-page.php:289
+#: admin/settings-page.php:310
 msgid "No fee (0)"
 msgstr ""
 
-#: admin/settings-page.php:290
+#: admin/settings-page.php:311
 msgid "Percentage of returned items (%)"
 msgstr ""
 
-#: admin/settings-page.php:291
+#: admin/settings-page.php:312
 msgid "Flat amount (store currency)"
 msgstr ""
 
-#: admin/settings-page.php:294
+#: admin/settings-page.php:315
 msgid "Applies to standard cash refunds only (helps offset non-refundable Stripe/PayPal processing fees or return handling). Store Credit offers remain 0-fee, and statutory EU 2023/2673 withdrawals are ALWAYS exempt from fees."
 msgstr ""
 
-#: admin/settings-page.php:298
+#: admin/settings-page.php:319
 msgid "Merchant Notification Email"
 msgstr ""
 
-#: admin/settings-page.php:301
+#: admin/settings-page.php:322
 msgid "Receives an email alert whenever a buyer submits a return or EU withdrawal. Leave blank to disable."
 msgstr ""
 
-#: admin/settings-page.php:305
+#: admin/settings-page.php:326
+msgid "WooCommerce store connection"
+msgstr ""
+
+#: admin/settings-page.php:328
+msgid "Manage Kintlora connection"
+msgstr ""
+
+#: admin/settings-page.php:328
+msgid "Connect this site to Kintlora"
+msgstr ""
+
+#: admin/settings-page.php:331
+msgid "Manual connections are paused. Use a new key or choose Resume manual connections on the connection page."
+msgstr ""
+
+#: admin/settings-page.php:333
+msgid "A shared key is saved. Check the connection page to see whether Returns is enabled for this store."
+msgstr ""
+
+#: admin/settings-page.php:335
+msgid "Local returns work without a Cloud account. For Cloud features, enable Returns in WooCommerce stores and connect WordPress with one key."
+msgstr ""
+
+#: admin/settings-page.php:339
+msgid "Manual credentials for older connections (optional)"
+msgstr ""
+
+#: admin/settings-page.php:340
 msgid "Kintlora Cloud Endpoint (Optional)"
 msgstr ""
 
-#: admin/settings-page.php:309
+#: admin/settings-page.php:342
 msgid "Kintlora Cloud Store ID (Optional)"
 msgstr ""
 
-#: admin/settings-page.php:313
+#: admin/settings-page.php:344
 msgid "Kintlora Cloud Secret (Optional)"
 msgstr ""
 
-#: admin/settings-page.php:319
+#: admin/settings-page.php:352
 msgid "EU Directive 2023/2673 Withdrawal Button (Article 11a)"
 msgstr ""
 
-#: admin/settings-page.php:320
+#: admin/settings-page.php:353
 msgid "Configure permanent visibility, localized statutory button labels, and Article 16 exemptions for EU consumers."
 msgstr ""
 
-#: admin/settings-page.php:325
+#: admin/settings-page.php:358
 msgid "EU Compliance Status:"
 msgstr ""
 
-#: admin/settings-page.php:326
+#: admin/settings-page.php:359
 msgid "Disabled (suitable for non-EU stores). If you sell to EU consumers, you can create and link the withdrawal page in one click:"
 msgstr ""
 
-#: admin/settings-page.php:327
+#: admin/settings-page.php:360
 msgid "Create EU Withdrawal Page"
 msgstr ""
 
 #. translators: %d: count of open EU withdrawals past 14 days
-#: admin/settings-page.php:335
-#: admin/settings-page.php:398
+#: admin/settings-page.php:368
+#: admin/settings-page.php:431
 #, php-format
 msgid "%d open EU withdrawal request is past the 14-day reference clock — verify return receipt / Art. 13(3) status."
 msgid_plural "%d open EU withdrawal requests are past the 14-day reference clock — verify return receipt / Art. 13(3) status."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/settings-page.php:345
-#: admin/settings-page.php:408
+#: admin/settings-page.php:378
+#: admin/settings-page.php:441
 msgid "Open Kintlora Returns"
 msgstr ""
 
-#: admin/settings-page.php:356
+#: admin/settings-page.php:389
 msgid "EU 2023/2673 (§ 356a BGB) Technical Readiness Check"
 msgstr ""
 
-#: admin/settings-page.php:362
+#: admin/settings-page.php:395
 msgid "Withdrawal page is published and contains [kintlora_eu_withdrawal]."
 msgstr ""
 
-#: admin/settings-page.php:363
+#: admin/settings-page.php:396
 msgid "View Page"
 msgstr ""
 
-#: admin/settings-page.php:366
+#: admin/settings-page.php:399
 msgid "Withdrawal page is missing, unpublished, or missing the [kintlora_eu_withdrawal] shortcode."
 msgstr ""
 
-#: admin/settings-page.php:367
+#: admin/settings-page.php:400
 msgid "Create / Repair Page"
 msgstr ""
 
-#: admin/settings-page.php:373
+#: admin/settings-page.php:406
 msgid "Storefront footer withdrawal bar is enabled."
 msgstr ""
 
-#: admin/settings-page.php:376
+#: admin/settings-page.php:409
 msgid "Storefront footer withdrawal bar is disabled (enable below for permanent EU / § 356a BGB visibility)."
 msgstr ""
 
-#: admin/settings-page.php:382
+#: admin/settings-page.php:415
 msgid "Direct withdrawal link in customer order emails is enabled."
 msgstr ""
 
-#: admin/settings-page.php:385
+#: admin/settings-page.php:418
 msgid "Order email withdrawal link is disabled (recommended for guest convenience)."
 msgstr ""
 
-#: admin/settings-page.php:391
+#: admin/settings-page.php:424
 msgid "No open EU withdrawal requests older than 14 days."
 msgstr ""
 
-#: admin/settings-page.php:417
+#: admin/settings-page.php:450
 msgid "EU Withdrawal Page"
 msgstr ""
 
-#: admin/settings-page.php:425
+#: admin/settings-page.php:458
 msgid "— Disabled (manual shortcode only) —"
 msgstr ""
 
-#: admin/settings-page.php:430
+#: admin/settings-page.php:463
 msgid "Select the published page containing [kintlora_eu_withdrawal]. Automatically created on activation."
 msgstr ""
 
-#: admin/settings-page.php:434
+#: admin/settings-page.php:467
 msgid "Prominent Entry Points"
 msgstr ""
 
-#: admin/settings-page.php:438
+#: admin/settings-page.php:471
 msgid "Display prominent withdrawal bar in the storefront footer (recommended for EU / German § 356a BGB compliance)"
 msgstr ""
 
-#: admin/settings-page.php:442
+#: admin/settings-page.php:475
 msgid "Include direct electronic withdrawal link in customer WooCommerce order emails"
 msgstr ""
 
-#: admin/settings-page.php:446
+#: admin/settings-page.php:479
 msgid "Show withdrawal button in My Account -> Orders and Thank-You order details (within 14 days)"
 msgstr ""
 
-#: admin/settings-page.php:450
+#: admin/settings-page.php:483
 msgid "Include original outbound shipping when executing \"Refund & Restock\" on a full-order EU statutory withdrawal"
 msgstr ""
 
-#: admin/settings-page.php:455
+#: admin/settings-page.php:488
 msgid "Step 1 Button Label"
 msgstr ""
 
-#: admin/settings-page.php:458
+#: admin/settings-page.php:491
 msgid "Statutory examples — EN: \"Withdraw from contract here\" · DE: \"Vertrag widerrufen\" · FR: \"Résilier le contrat\" · IT: \"Recedere dal contratto\" · ES: \"Desistir del contrato\" · NL: \"Overeenkomst herroepen\""
 msgstr ""
 
-#: admin/settings-page.php:462
+#: admin/settings-page.php:495
 msgid "Step 2 Confirmation Label"
 msgstr ""
 
-#: admin/settings-page.php:465
+#: admin/settings-page.php:498
 msgid "Statutory examples — EN: \"Confirm withdrawal\" · DE: \"Widerruf bestätigen\" · FR: \"Confirmer la résiliation\" · IT: \"Conferma il recesso\" · ES: \"Confirmar desistimiento\""
 msgstr ""
 
-#: admin/settings-page.php:469
+#: admin/settings-page.php:502
 msgid "Article 16 Exemptions"
 msgstr ""
 
-#: admin/settings-page.php:473
+#: admin/settings-page.php:506
 msgid "Exclude virtual & downloadable products (digital content waiver under Article 16(m))"
 msgstr ""
 
-#: admin/settings-page.php:475
+#: admin/settings-page.php:508
 msgid "Excluded Product Category Slugs (comma-separated)"
 msgstr ""
 
-#: admin/settings-page.php:477
+#: admin/settings-page.php:510
 msgid "Items in these categories will be shown as exempt under EU Directive Article 16 (e.g. bespoke, perishable, or sealed hygiene goods)."
 msgstr ""
 
-#: admin/settings-page.php:483
+#: admin/settings-page.php:516
 msgid "Order Verification & Anti-Bot Protection"
 msgstr ""
 
-#: admin/settings-page.php:484
+#: admin/settings-page.php:517
 msgid "All order lookups, returns, and EU withdrawals require cryptographic ownership proof (logged-in customer account, WooCommerce order key link, or a single-use 6-digit email verification code) plus built-in IP rate limiting and invisible honeypot traps. Optionally enable Cloudflare Turnstile below for high-traffic stores."
 msgstr ""
 
-#: admin/settings-page.php:487
+#: admin/settings-page.php:520
 msgid "Cloudflare Turnstile Site Key (Optional)"
 msgstr ""
 
-#: admin/settings-page.php:491
+#: admin/settings-page.php:524
 msgid "Cloudflare Turnstile Secret Key (Optional)"
 msgstr ""
 
-#: admin/settings-page.php:494
+#: admin/settings-page.php:527
 msgid "Leave both fields blank to keep public forms 100% local with no Cloudflare network requests."
 msgstr ""
 
-#: admin/settings-page.php:507
+#: admin/settings-page.php:540
 msgid "WordPress Abilities API (WooCommerce 11.3+ MCP Standard)"
 msgstr ""
 
-#: admin/settings-page.php:510
+#: admin/settings-page.php:543
 msgid "Runtime Status:"
 msgstr ""
 
-#: admin/settings-page.php:512
+#: admin/settings-page.php:545
 msgid "Active — Kintlora read-only abilities registered for WordPress MCP Adapter."
 msgstr ""
 
-#: admin/settings-page.php:514
+#: admin/settings-page.php:547
 msgid "Waiting for WordPress 6.9+ Abilities API (plugin runs normally without it)."
 msgstr ""
 
-#: admin/settings-page.php:517
+#: admin/settings-page.php:550
 msgid "Registered least-privilege abilities (require manage_woocommerce; read-only with deterministic guardrails):"
 msgstr ""
 
-#: admin/settings-page.php:526
+#: admin/settings-page.php:559
 msgid "Cloud Connection Check"
 msgstr ""
 
-#: admin/settings-page.php:550
+#: admin/settings-page.php:560
 msgid "Verify your Kintlora Cloud store connection without using any monthly evaluation quota."
 msgstr ""
 
-#: admin/settings-page.php:531
+#: admin/settings-page.php:564
 msgid "Test Cloud Connection"
 msgstr ""
 
@@ -748,70 +837,100 @@ msgstr ""
 msgid "Evaluates a WooCommerce order against merchant return windows, EU 14-day statutory withdrawal rules, Article 16 exemptions, restocking fees, and instant store-credit guardrails without modifying store data."
 msgstr ""
 
-#: includes/class-kintlora-abilities.php:212
-#: includes/class-kintlora-abilities.php:362
+#: includes/class-kintlora-abilities.php:213
+#: includes/class-kintlora-abilities.php:363
 msgid "A valid order_id is required."
 msgstr ""
 
-#: includes/class-kintlora-abilities.php:217
-#: includes/class-kintlora-abilities.php:367
+#: includes/class-kintlora-abilities.php:218
+#: includes/class-kintlora-abilities.php:368
 msgid "WooCommerce order not found."
 msgstr ""
 
-#: includes/class-kintlora-abilities.php:221
+#: includes/class-kintlora-abilities.php:222
 msgid "Billing email does not match this order."
 msgstr ""
 
-#: includes/class-kintlora-cloud-bridge.php:17
-#: includes/class-kintlora-cloud-bridge.php:43
+#: includes/class-kintlora-cloud-bridge.php:29
+msgid "Cloud connection unavailable."
+msgstr ""
+
 #: includes/class-kintlora-cloud-bridge.php:53
+msgid "Cloud request failed."
+msgstr ""
+
+#: includes/class-kintlora-cloud-bridge.php:74
+#: includes/class-kintlora-rest-api.php:447
+#: public/shortcode-portal.php:96
 msgid "Return request received for merchant review."
 msgstr ""
 
-#: includes/class-kintlora-cloud-bridge.php:125
+#: includes/class-kintlora-cloud-bridge.php:77
+#: includes/class-kintlora-return-photos.php:217
+msgid "Photo verification is unavailable."
+msgstr ""
+
+#: includes/class-kintlora-cloud-bridge.php:81
+#: public/shortcode-portal.php:95
+msgid "Your return request has been approved."
+msgstr ""
+
+#: includes/class-kintlora-cloud-bridge.php:91
+msgid "Your return was sent for merchant review. The AI service was unavailable."
+msgstr ""
+
+#: includes/class-kintlora-cloud-bridge.php:96
+msgid "Photo checks are unavailable this month. Remove the photos to request a manual review."
+msgstr ""
+
+#: includes/class-kintlora-cloud-bridge.php:122
+msgid "WordPress is disconnected. Connect with a new key or resume manual connections under WooCommerce → Kintlora connection."
+msgstr ""
+
+#: includes/class-kintlora-cloud-bridge.php:131
 msgid "Check the connection under WooCommerce → Kintlora connection and confirm Returns is enabled for this store in Kintlora Cloud."
 msgstr ""
 
-#: includes/class-kintlora-cloud-bridge.php:126
+#: includes/class-kintlora-cloud-bridge.php:132
 msgid "Connect this site under WooCommerce → Kintlora connection, or save a Store ID and Secret for manual setup."
 msgstr ""
 
-#: includes/class-kintlora-cloud-bridge.php:84
+#: includes/class-kintlora-cloud-bridge.php:139
 msgid "Please enter a valid HTTPS Cloud Endpoint URL."
 msgstr ""
 
 #. translators: %s: error message
-#: includes/class-kintlora-cloud-bridge.php:111
+#: includes/class-kintlora-cloud-bridge.php:166
 #, php-format
 msgid "Connection failed: %s"
 msgstr ""
 
 #. translators: 1: monthly used count, 2: monthly limit
-#: includes/class-kintlora-cloud-bridge.php:126
+#: includes/class-kintlora-cloud-bridge.php:181
 #, php-format
 msgid " (%1$d / %2$d evaluations used this month)"
 msgstr ""
 
 #. translators: 1: connected store name, 2: optional usage string
-#: includes/class-kintlora-cloud-bridge.php:136
+#: includes/class-kintlora-cloud-bridge.php:191
 #, php-format
 msgid "Connected to Kintlora Cloud store \"%1$s\"%2$s."
 msgstr ""
 
 #. translators: %s: API error message
-#: includes/class-kintlora-cloud-bridge.php:148
+#: includes/class-kintlora-cloud-bridge.php:203
 #, php-format
 msgid "Cloud rejected credentials: %s"
 msgstr ""
 
 #. translators: 1: coupon code, 2: currency code, 3: formatted credit total
-#: includes/class-kintlora-credit-issuer.php:92
+#: includes/class-kintlora-credit-issuer.php:112
 #, php-format
 msgid "Kintlora issued store credit coupon %1$s (%2$s %3$s) to retain order revenue."
 msgstr ""
 
 #. translators: %d: WooCommerce order ID
-#: includes/class-kintlora-credit-issuer.php:108
+#: includes/class-kintlora-credit-issuer.php:128
 #, php-format
 msgid "Your Instant Store Credit for Order #%d"
 msgstr ""
@@ -819,93 +938,98 @@ msgstr ""
 #. translators: 1: coupon code, 2: currency code, 3: formatted credit total, 4: formatted bonus amount in the same currency
 #: includes/class-kintlora-credit-issuer.php:133
 #, php-format
-msgid "Hello,\n\nThank you for choosing store credit! Use code %1$s at checkout for %2$s %3$s, including a bonus of %2$s %4$s.\n\nThis code is single-use and linked to your email address."
+msgid ""
+"Hello,\n"
+"\n"
+"Thank you for choosing store credit! Use code %1$s at checkout for %2$s %3$s, including a bonus of %2$s %4$s.\n"
+"\n"
+"This code is single-use and linked to your email address."
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:188
+#: includes/class-kintlora-credit-issuer.php:208
 msgid "This return request has already been refunded."
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:197
+#: includes/class-kintlora-credit-issuer.php:217
 msgid "This WooCommerce order has no remaining refundable balance."
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:324
+#: includes/class-kintlora-credit-issuer.php:344
 msgid "Calculated refund amount after deductions is zero or negative. Please review your restocking fee or order balance."
 msgstr ""
 
 #. translators: 1: Kintlora return ID, 2: return reason
-#: includes/class-kintlora-credit-issuer.php:388
+#: includes/class-kintlora-credit-issuer.php:408
 #, php-format
 msgid "Kintlora Return #%1$d (%2$s)"
 msgstr ""
 
 #. translators: 1: currency code, 2: formatted fee amount
-#: includes/class-kintlora-credit-issuer.php:396
+#: includes/class-kintlora-credit-issuer.php:416
 #, php-format
 msgid "Less restocking fee %1$s %2$s"
 msgstr ""
 
 #. translators: 1: currency code, 2: formatted shipping amount
-#: includes/class-kintlora-credit-issuer.php:404
+#: includes/class-kintlora-credit-issuer.php:424
 #, php-format
 msgid "Includes EU outbound shipping %1$s %2$s"
 msgstr ""
 
 #. translators: %s: WooCommerce refund error message
-#: includes/class-kintlora-credit-issuer.php:426
+#: includes/class-kintlora-credit-issuer.php:446
 #, php-format
 msgid "WooCommerce refund failed: %s"
 msgstr ""
 
 #. translators: 1: refund ID, 2: currency, 3: amount, 4: restock detail, 5: gateway detail
-#: includes/class-kintlora-credit-issuer.php:471
+#: includes/class-kintlora-credit-issuer.php:491
 #, php-format
 msgid "Kintlora created WooCommerce Refund #%1$d (%2$s %3$s). %4$s %5$s"
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:476
+#: includes/class-kintlora-credit-issuer.php:496
 msgid "Returned items restocked."
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:477
+#: includes/class-kintlora-credit-issuer.php:497
 msgid "Stock unchanged."
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:479
+#: includes/class-kintlora-credit-issuer.php:499
 msgid "Gateway refund executed automatically."
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:480
+#: includes/class-kintlora-credit-issuer.php:500
 msgid "Recorded as manual refund (payout via gateway if applicable)."
 msgstr ""
 
 #. translators: 1: refund ID, 2: currency, 3: amount, 4: restock note, 5: gateway note
-#: includes/class-kintlora-credit-issuer.php:494
+#: includes/class-kintlora-credit-issuer.php:514
 #, php-format
 msgid "Created WooCommerce Refund #%1$d (%2$s %3$s). %4$s %5$s"
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:499
+#: includes/class-kintlora-credit-issuer.php:519
 msgid "Items restocked."
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:502
+#: includes/class-kintlora-credit-issuer.php:522
 msgid "Payment gateway refunded automatically."
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:503
+#: includes/class-kintlora-credit-issuer.php:523
 msgid "Recorded as manual WooCommerce refund."
 msgstr ""
 
 #. translators: 1: site name, 2: return ID, 3: order ID
-#: includes/class-kintlora-credit-issuer.php:527
+#: includes/class-kintlora-credit-issuer.php:547
 #, php-format
 msgid "[%1$s] New Return Request #%2$d — Order #%3$d"
 msgstr ""
 
 #. translators: 1: return ID, 2: order ID, 3: customer email, 4: reason, 5: items summary, 6: currency, 7: formatted amount, 8: admin dashboard URL
-#: includes/class-kintlora-credit-issuer.php:536
+#: includes/class-kintlora-credit-issuer.php:556
 #, php-format
 msgid ""
 "A new return request has been submitted.\n"
@@ -922,24 +1046,42 @@ msgid ""
 msgstr ""
 
 #. translators: 1: site name, 2: order ID
-#: includes/class-kintlora-credit-issuer.php:570
+#: includes/class-kintlora-credit-issuer.php:590
 #, php-format
 msgid "[%1$s] Your Return Request for Order #%2$d Has Been Approved"
 msgstr ""
 
-#: includes/class-kintlora-credit-issuer.php:576
+#. translators: 1: order ID, 2: site name
+#: includes/class-kintlora-credit-issuer.php:597
 #, php-format
-msgid "Your return request for order #%1$d has been approved. If you have questions about your return, reply to this email.\n\n%2$s"
+msgid ""
+"Your return request for order #%1$d has been approved. If you have questions about your return, reply to this email.\n"
+"\n"
+"%2$s"
+msgstr ""
+
+#. translators: 1: order ID, 2: site name
+#: includes/class-kintlora-credit-issuer.php:599
+#, php-format
+msgid ""
+"Hello,\n"
+"\n"
+"Good news! Your return request for Order #%1$d has been approved by our team.\n"
+"\n"
+"We will follow up shortly with return instructions and refund confirmation.\n"
+"\n"
+"Best regards,\n"
+"%2$s"
 msgstr ""
 
 #. translators: 1: site name, 2: order ID
-#: includes/class-kintlora-credit-issuer.php:583
+#: includes/class-kintlora-credit-issuer.php:606
 #, php-format
 msgid "[%1$s] Your Refund for Order #%2$d Has Been Processed"
 msgstr ""
 
 #. translators: 1: currency code, 2: formatted refund amount, 3: order ID, 4: site name
-#: includes/class-kintlora-credit-issuer.php:589
+#: includes/class-kintlora-credit-issuer.php:612
 #, php-format
 msgid ""
 "Hello,\n"
@@ -953,13 +1095,13 @@ msgid ""
 msgstr ""
 
 #. translators: 1: site name, 2: order ID
-#: includes/class-kintlora-credit-issuer.php:598
+#: includes/class-kintlora-credit-issuer.php:621
 #, php-format
 msgid "[%1$s] Update on Your Return Request for Order #%2$d"
 msgstr ""
 
 #. translators: 1: order ID, 2: site name
-#: includes/class-kintlora-credit-issuer.php:604
+#: includes/class-kintlora-credit-issuer.php:627
 #, php-format
 msgid ""
 "Hello,\n"
@@ -1077,183 +1219,245 @@ msgstr ""
 msgid "Your withdrawal declaration has been confirmed. An official durable-medium confirmation email with timestamp has been sent to your billing address."
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:625
-#: public/shortcode-portal.php:62
+#: includes/class-kintlora-eu-withdrawal.php:618
+#: public/shortcode-portal.php:65
 msgid "Send Verification Code"
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:626
-#: public/shortcode-portal.php:63
+#: includes/class-kintlora-eu-withdrawal.php:619
+#: public/shortcode-portal.php:66
 msgid "Verify Code & Continue"
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:627
+#: includes/class-kintlora-eu-withdrawal.php:620
 msgid "Continue to Withdrawal Summary"
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:641
-#: public/shortcode-portal.php:79
+#: includes/class-kintlora-eu-withdrawal.php:634
+#: public/shortcode-portal.php:83
 msgid "Sending 6-digit verification code to your billing email..."
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:642
+#: includes/class-kintlora-eu-withdrawal.php:635
 msgid "Verifying order eligibility..."
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:643
+#: includes/class-kintlora-eu-withdrawal.php:636
 msgid "Confirming withdrawal declaration..."
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:647
+#: includes/class-kintlora-eu-withdrawal.php:640
 msgid "Unable to submit right now. Please try again."
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:649
+#: includes/class-kintlora-eu-withdrawal.php:642
 msgid "Withdraw from Contract (EU Statutory Right)"
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:651
+#: includes/class-kintlora-eu-withdrawal.php:644
 msgid "No account login required. You may declare a full or partial withdrawal within 14 days of receiving your order under EU Directive 2023/2673. Guest requests are protected with a one-time email verification code or verified order link."
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:664
+#: includes/class-kintlora-eu-withdrawal.php:657
 msgid "Verified order link detected — enter your full name and billing email to continue."
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:668
+#: includes/class-kintlora-eu-withdrawal.php:661
 msgid "Full Name"
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:672
-#: public/shortcode-portal.php:101
+#: includes/class-kintlora-eu-withdrawal.php:665
+#: public/shortcode-portal.php:119
 msgid "Order Number"
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:676
-#: public/shortcode-portal.php:105
+#: includes/class-kintlora-eu-withdrawal.php:669
+#: public/shortcode-portal.php:123
 msgid "Billing Email"
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:680
-#: public/shortcode-portal.php:109
+#: includes/class-kintlora-eu-withdrawal.php:673
+#: public/shortcode-portal.php:127
 msgid "6-Digit Email Verification Code"
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:683
-#: public/shortcode-portal.php:112
+#: includes/class-kintlora-eu-withdrawal.php:676
+#: public/shortcode-portal.php:130
 msgid "Check your billing email inbox for the 6-digit code (valid 15 min)."
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:685
-#: public/shortcode-portal.php:114
+#: includes/class-kintlora-eu-withdrawal.php:678
+#: public/shortcode-portal.php:132
 msgid "Resend Code"
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:699
+#: includes/class-kintlora-eu-withdrawal.php:692
 msgid "Select items to withdraw (full or partial):"
 msgstr ""
 
-#: includes/class-kintlora-eu-withdrawal.php:708
-#: public/shortcode-portal.php:173
+#: includes/class-kintlora-eu-withdrawal.php:701
+#: public/shortcode-portal.php:205
 msgid "Back"
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:86
-#: includes/class-kintlora-rest-api.php:125
+#: includes/class-kintlora-rest-api.php:91
+#: includes/class-kintlora-rest-api.php:130
 #: includes/class-kintlora-security.php:467
 msgid "Order number and billing email are required."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:99
+#: includes/class-kintlora-rest-api.php:104
 msgid "If a matching order was found for that email address, a 6-digit verification code has been sent to your billing email. Please enter it below to continue."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:130
-#: includes/class-kintlora-rest-api.php:264
+#: includes/class-kintlora-rest-api.php:135
+#: includes/class-kintlora-rest-api.php:300
 msgid "Order not found for this email address."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:167
+#: includes/class-kintlora-rest-api.php:172
 msgid "Pending Review"
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:168
+#: includes/class-kintlora-rest-api.php:173
 msgid "Approved"
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:169
+#: includes/class-kintlora-rest-api.php:174
 msgid "Store Credit Issued"
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:170
+#: includes/class-kintlora-rest-api.php:175
 msgid "Refunded"
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:171
+#: includes/class-kintlora-rest-api.php:176
 msgid "Declined"
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:209
+#: includes/class-kintlora-rest-api.php:214
 msgid "A return or refund request for this order is already on file above."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:212
-#: includes/class-kintlora-rest-api.php:359
+#: includes/class-kintlora-rest-api.php:217
+#: includes/class-kintlora-rest-api.php:395
 msgid "This order has no remaining returnable items."
 msgstr ""
 
 #. translators: %d: number of days in return window
-#: includes/class-kintlora-rest-api.php:217
+#: includes/class-kintlora-rest-api.php:222
 #, php-format
 msgid "This order is outside the %d-day return window."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:259
-msgid "Order ID, email, and reason are required."
+#: includes/class-kintlora-rest-api.php:275
+#: includes/class-kintlora-rest-api.php:466
+msgid "Your return could not be saved. Please retry."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:268
-msgid "This order is not eligible for a new return request."
-msgstr ""
-
-#: includes/class-kintlora-rest-api.php:277
-msgid "This order is outside the return window."
+#: includes/class-kintlora-rest-api.php:278
+msgid "This return is being processed. Please retry shortly."
 msgstr ""
 
 #: includes/class-kintlora-rest-api.php:295
+msgid "Order ID, email, and reason are required."
+msgstr ""
+
+#: includes/class-kintlora-rest-api.php:304
+msgid "This order is not eligible for a new return request."
+msgstr ""
+
+#: includes/class-kintlora-rest-api.php:313
+msgid "This order is outside the return window."
+msgstr ""
+
+#: includes/class-kintlora-rest-api.php:331
 msgid "A return request for this order is already on file."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:336
+#: includes/class-kintlora-rest-api.php:372
 msgid "Please select at least one item to return."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:453
+#: includes/class-kintlora-rest-api.php:426
+msgid "Your original photos were sent to the store for manual review. An AI review copy could not be prepared."
+msgstr ""
+
+#: includes/class-kintlora-rest-api.php:512
 msgid "Return request submitted successfully."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:469
-#: includes/class-kintlora-security.php:644
+#: includes/class-kintlora-rest-api.php:528
+#: includes/class-kintlora-security.php:652
 msgid "Invalid store credit offer parameters."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:481
-#: includes/class-kintlora-security.php:659
+#: includes/class-kintlora-rest-api.php:541
+#: includes/class-kintlora-security.php:667
 msgid "This instant store credit offer is invalid, expired, or was already used."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:493
+#: includes/class-kintlora-rest-api.php:550
 msgid "This return request has already been processed."
 msgstr ""
 
-#: includes/class-kintlora-rest-api.php:498
+#: includes/class-kintlora-rest-api.php:555
 msgid "Associated order could not be found."
 msgstr ""
 
+#: includes/class-kintlora-rest-api.php:565
+msgid "Instant store credit is no longer available for this return. You can check its status in the returns portal."
+msgstr ""
+
 #. translators: 1: coupon code, 2: currency code, 3: formatted credit amount
-#: includes/class-kintlora-rest-api.php:511
+#: includes/class-kintlora-rest-api.php:578
 #, php-format
 msgid "Instant store credit issued! Use code %1$s at checkout for %2$s %3$s. A copy has also been emailed to you."
+msgstr ""
+
+#: includes/class-kintlora-return-photos.php:39
+msgid "This store currently has no upload space available."
+msgstr ""
+
+#: includes/class-kintlora-return-photos.php:42
+msgid "Up to 5 photos. JPEG, PNG or WebP."
+msgstr ""
+
+#. translators: %s: upload limit reported by this WordPress site.
+#: includes/class-kintlora-return-photos.php:45
+#, php-format
+msgid "Up to 5 photos. JPEG, PNG or WebP. This store accepts up to %s per photo."
+msgstr ""
+
+#: includes/class-kintlora-return-photos.php:53
+msgid "The store cannot save these photos right now. Please retry later or remove them."
+msgstr ""
+
+#: includes/class-kintlora-return-photos.php:57
+msgid "The photo selection has expired or changed. Please submit the selected photos again."
+msgstr ""
+
+#: includes/class-kintlora-return-photos.php:61
+msgid "Invalid image."
+msgstr ""
+
+#: includes/class-kintlora-return-photos.php:65
+#: public/shortcode-portal.php:87
+msgid "To attach photos, agree to store review or remove them from your request."
+msgstr ""
+
+#: includes/class-kintlora-return-photos.php:69
+msgid "A review copy could not be prepared. To submit the originals for manual review, agree to share them with the store."
+msgstr ""
+
+#: includes/class-kintlora-return-photos.php:184
+msgid "The photo upload did not finish. Please try again."
+msgstr ""
+
+#: includes/class-kintlora-return-photos.php:205
+#: includes/class-kintlora-return-photos.php:296
+#: public/shortcode-portal.php:88
+msgid "Choose up to 5 photos per return."
 msgstr ""
 
 #: includes/class-kintlora-security.php:81
@@ -1337,6 +1541,118 @@ msgstr ""
 msgid "Order verification is required. Please enter the 6-digit verification code sent to your billing email."
 msgstr ""
 
+#: includes/class-kintlora-store-connection.php:25
+msgid "WordPress could not encrypt the connection key."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:71
+msgid "Could not connect to Kintlora."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:74
+msgid "Cloud could not confirm disconnection."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:80
+msgid "Kintlora returned an incomplete store configuration."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:133
+msgid "Enabled"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:134
+msgid "Not enabled"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:135
+msgid "Uses manual credentials"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:136
+msgid "Setup pending. Choose Retry setup in WooCommerce stores, then refresh this connection."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:139
+msgid "Kintlora Returns Cloud"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:140
+msgid "Postlora Managed AI"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:145
+msgid "Unavailable. Refresh the connection or check the key in Cloud."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:154
+#: includes/class-kintlora-store-connection.php:155
+#: includes/class-kintlora-store-connection.php:206
+msgid "Kintlora connection"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:181
+msgid "Key removed from WordPress. Check the connection in Kintlora Cloud."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:182
+msgid "WordPress disconnected."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:185
+msgid "Manual connections are allowed again. Review saved credentials in each plugin."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:193
+msgid "Enter the connection key from WooCommerce stores in Kintlora Cloud."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:200
+msgid "WordPress connected. Enabled products can use this store connection."
+msgstr ""
+
+#. translators: %s: link to Kintlora WooCommerce stores dashboard
+#: includes/class-kintlora-store-connection.php:213
+#, php-format
+msgid "Connect this WooCommerce site once for Kintlora Returns Cloud and Postlora Managed AI. Manage products in %s."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:214
+msgid "WooCommerce stores"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:231
+msgid "Store connection key"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:233
+msgid "A key is saved. Leave this field blank to refresh the connection."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:234
+msgid "Refresh connection"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:234
+msgid "Connect store"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:236
+msgid "Disconnecting stops both plugins from using this key and pauses saved manual credentials. Cloud products, subscriptions and evidence stay in place. To remove evaluation logs and review photos, choose Disable Returns in Cloud."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:237
+msgid "Disconnect WordPress"
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:240
+msgid "Manual connections are paused. Resuming allows both plugins to use previously saved Store IDs and Secrets. Check them in the plugin settings first."
+msgstr ""
+
+#: includes/class-kintlora-store-connection.php:241
+msgid "Resume manual connections"
+msgstr ""
+
 #: includes/class-kintlora-tracking.php:38
 msgid "Kintlora Shipment Tracking (WISMO)"
 msgstr ""
@@ -1365,220 +1681,27 @@ msgstr ""
 msgid "Carrier"
 msgstr ""
 
-#: public/shortcode-portal.php:64
+#: public/shortcode-portal.php:67
 msgid "Track Order / Start Return"
-msgstr ""
-
-#: public/shortcode-portal.php:80
-msgid "Looking up your order & shipment status..."
-msgstr ""
-
-#: public/shortcode-portal.php:81
-msgid "Submitting return request..."
-msgstr ""
-
-#: public/shortcode-portal.php:82
-msgid "Issuing your instant store credit coupon..."
-msgstr ""
-
-#: public/shortcode-portal.php:86
-msgid "Unable to process request right now. Please try again."
-msgstr ""
-
-#: public/shortcode-portal.php:88
-msgid "Track Your Order or Request a Return"
-msgstr ""
-
-#: public/shortcode-portal.php:90
-msgid "Logged-in customers can look up their own orders directly. Guest orders are verified with a one-time 6-digit code sent to your billing email."
-msgstr ""
-
-#: public/shortcode-portal.php:97
-msgid "Verified order link detected — enter your billing email to continue."
-msgstr ""
-
-#: public/shortcode-portal.php:133
-msgid "Shipment Tracking"
-msgstr ""
-
-#: public/shortcode-portal.php:144
-msgid "Look Up Another Order"
-msgstr ""
-
-#: public/shortcode-portal.php:151
-msgid "Need to return an item? Select items below"
-msgstr ""
-
-#: public/shortcode-portal.php:165
-msgid "Details (optional)"
-msgstr ""
-
-#: public/shortcode-portal.php:170
-msgid "Submit Return Request"
-msgstr ""
-
-#: public/shortcode-portal.php:184
-msgid "Accept Instant Store Credit"
-msgstr ""
-
-#: public/shortcode-portal.php:217
-msgid "Continue without store credit"
-msgstr ""
-
-#: public/shortcode-portal.php:193
-msgid "Your Instant Store Credit Code"
-msgstr ""
-
-#: public/shortcode-portal.php:203
-msgid "View our Refund & Returns Policy"
-msgstr ""
-
-#: admin/returns-dashboard.php:56
-msgid "Order not found."
-msgstr ""
-
-#: admin/returns-dashboard.php:87
-msgid "Evidence pack could not be created."
-msgstr ""
-
-#: admin/returns-dashboard.php:849
-msgid "Dispute processor"
-msgstr ""
-
-#: admin/returns-dashboard.php:850
-msgid "Sync Cloud dispute PDF"
-msgstr ""
-
-#: includes/class-kintlora-cloud-bridge.php:15
-msgid "Cloud connection unavailable."
-msgstr ""
-
-#: includes/class-kintlora-cloud-bridge.php:36
-msgid "Cloud request failed."
-msgstr ""
-
-#: includes/class-kintlora-cloud-bridge.php:59
-msgid "Photo verification is unavailable."
-msgstr ""
-
-#: includes/class-kintlora-cloud-bridge.php:67
-msgid "Your return was sent for merchant review. The AI service was unavailable."
-msgstr ""
-
-#: includes/class-kintlora-cloud-bridge.php:75
-msgid "Photo checks are unavailable this month. Remove the photos to request a manual review."
-msgstr ""
-
-#: includes/class-kintlora-return-photos.php:35
-msgid "Invalid image."
-msgstr ""
-
-#: includes/class-kintlora-rest-api.php:414
-msgid "Your return could not be saved. Please retry."
 msgstr ""
 
 #: public/shortcode-portal.php:84
 msgid "The photo exceeds this store’s upload limit."
 msgstr ""
 
-#: public/shortcode-portal.php:81
-msgid "Could not read the photo."
-msgstr ""
-
-#: public/shortcode-portal.php:177
-msgid "Damage photos (optional)"
-msgstr ""
-
-#: includes/class-kintlora-rest-api.php
-msgid "This return is being processed. Please retry shortly."
-msgstr ""
-
-#: public/shortcode-portal.php:87
-msgid "Remove photo"
-msgstr ""
-
-#: admin/returns-dashboard.php:818
-msgid "AI photo assessment"
-msgstr ""
-
-#: admin/returns-dashboard.php:806
-msgid "Visible damage"
-msgstr ""
-
-#: admin/returns-dashboard.php:807
-msgid "No visible damage"
-msgstr ""
-
-#: admin/returns-dashboard.php:808
-msgid "Inconclusive"
-msgstr ""
-
-#: includes/class-kintlora-return-photos.php:45
-#, php-format
-msgid "Up to 5 photos. JPEG, PNG or WebP. This store accepts up to %s per photo."
-msgstr ""
-
-#: public/shortcode-portal.php:193
-msgid "Cloud AI reviews copies of your photos and keeps private copies for up to 30 days for merchant review and dispute evidence. Unsubmitted photos expire after one hour."
-msgstr ""
-
-#: public/shortcode-portal.php:185
-msgid "I agree that this store may keep my attached photos privately for up to 30 days so its returns team can review them."
-msgstr ""
-
-#: public/shortcode-portal.php:85 includes/class-kintlora-return-photos.php:41
-msgid "To attach photos, agree to store review or remove them from your request."
-msgstr ""
-
-#: includes/class-kintlora-return-photos.php:52
-msgid "The store cannot save these photos right now. Please retry later or remove them."
-msgstr ""
-
-#: admin/returns-dashboard.php:835
-#, php-format
-msgid "View photo %d"
-msgstr ""
-
-#: admin/returns-dashboard.php:825
-#, php-format
-msgid "Available until %s"
-msgstr ""
-
-#: admin/returns-dashboard.php:697
-msgid "The database update for private buyer photos is incomplete. Check the store database permissions."
-msgstr ""
-
-#: public/shortcode-portal.php:86 includes/class-kintlora-return-photos.php:26
-msgid "Choose up to 5 photos per return."
-msgstr ""
-
-#: includes/class-kintlora-return-photos.php:42
-msgid "Up to 5 photos. JPEG, PNG or WebP."
-msgstr ""
-
-#: includes/class-kintlora-return-photos.php:39
-msgid "This store currently has no upload space available."
-msgstr ""
-
+#. translators: 1: photo number, 2: total photos.
 #: public/shortcode-portal.php:85
 #, php-format
 msgid "Uploading photo %1$d of %2$d…"
 msgstr ""
 
-#: includes/class-kintlora-return-photos.php:57
-msgid "The photo selection has expired or changed. Please submit the selected photos again."
+#. translators: 1: photo number, 2: total photos.
+#: public/shortcode-portal.php:86
+msgid "Could not read the photo."
 msgstr ""
 
-#: includes/class-kintlora-return-photos.php:69
-msgid "A review copy could not be prepared. To submit the originals for manual review, agree to share them with the store."
-msgstr ""
-
-#: includes/class-kintlora-return-photos.php:182
-msgid "The photo upload did not finish. Please try again."
-msgstr ""
-
-#: includes/class-kintlora-rest-api.php:421
-msgid "Your original photos were sent to the store for manual review. An AI review copy could not be prepared."
+#: public/shortcode-portal.php:89
+msgid "Remove photo"
 msgstr ""
 
 #: public/shortcode-portal.php:90
@@ -1589,26 +1712,19 @@ msgstr ""
 msgid "Continue without photos"
 msgstr ""
 
-#: admin/settings-page.php:258
-msgid "Auto-Approve"
+#: public/shortcode-portal.php:92
+msgid "Looking up your order & shipment status..."
 msgstr ""
 
-#: admin/settings-page.php:262
-msgid "Enable Auto-Approve"
+#: public/shortcode-portal.php:93
+msgid "Submitting return request..."
 msgstr ""
 
-#: admin/settings-page.php:264
-msgid "Leave off to review every return yourself. Turn on to automatically approve eligible returns on paid orders up to the amount below. You still issue cash refunds yourself."
+#: public/shortcode-portal.php:94
+msgid "Issuing your instant store credit coupon..."
 msgstr ""
 
-#: includes/class-kintlora-cloud-bridge.php:67 public/shortcode-portal.php:95
-msgid "Your return request has been approved."
-msgstr ""
-
-#: includes/class-kintlora-rest-api.php:563
-msgid "Instant store credit is no longer available for this return. You can check its status in the returns portal."
-msgstr ""
-
+#. translators: 1: currency code, 2: credit amount, 3: bonus percentage.
 #: public/shortcode-portal.php:97
 #, php-format
 msgid "Store credit offer: %1$s %2$s (+%3$d%% bonus)"
@@ -1620,96 +1736,75 @@ msgstr ""
 msgid "Store credit offer: %1$s %2$s (includes %1$s %3$s bonus)"
 msgstr ""
 
-#: public/shortcode-portal.php:98
+#. translators: 1: currency code, 2: credit amount, 3: bonus amount.
+#: public/shortcode-portal.php:99
 msgid "Choose store credit to receive a single-use coupon for this shop."
-msgstr ""
-
-#. translators: 1: order ID, 2: site name
-#: includes/class-kintlora-credit-issuer.php:579
-#, php-format
-msgid ""
-"Hello,\n"
-"\n"
-"Good news! Your return request for Order #%1$d has been approved by our team.\n"
-"\n"
-"We will follow up shortly with return instructions and refund confirmation.\n"
-"\n"
-"Best regards,\n"
-"%2$s"
 msgstr ""
 
 #: public/shortcode-portal.php:100
 msgid "Store credit offers are exempt from this fee."
 msgstr ""
 
-#: admin/settings-page.php:324
-msgid "WooCommerce store connection"
+#: public/shortcode-portal.php:104
+msgid "Unable to process request right now. Please try again."
 msgstr ""
 
-#: admin/settings-page.php:325
-msgid "Connect this site to Kintlora"
+#: public/shortcode-portal.php:106
+msgid "Track Your Order or Request a Return"
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:17
-msgid "WordPress could not encrypt the connection key."
+#: public/shortcode-portal.php:108
+msgid "Logged-in customers can look up their own orders directly. Guest orders are verified with a one-time 6-digit code sent to your billing email."
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:62
-msgid "Could not connect to Kintlora."
+#: public/shortcode-portal.php:115
+msgid "Verified order link detected — enter your billing email to continue."
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:71
-msgid "Kintlora returned an incomplete store configuration."
+#: public/shortcode-portal.php:151
+msgid "Shipment Tracking"
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:115
-#: includes/class-kintlora-store-connection.php:116
-#: includes/class-kintlora-store-connection.php:161
-msgid "Kintlora connection"
+#: public/shortcode-portal.php:162
+msgid "Look Up Another Order"
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:140
-msgid "Key removed from WordPress. Check the connection in Kintlora Cloud."
+#: public/shortcode-portal.php:169
+msgid "Need to return an item? Select items below"
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:141
-msgid "WordPress disconnected."
+#: public/shortcode-portal.php:183
+msgid "Details (optional)"
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:149
-msgid "Enter the connection key from WooCommerce stores in Kintlora Cloud."
+#: public/shortcode-portal.php:187
+msgid "Damage photos (optional)"
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:156
-msgid "WordPress connected. Enabled products can use this store connection."
+#: public/shortcode-portal.php:193
+msgid "Cloud AI reviews copies of your photos and keeps private copies for up to 30 days for merchant review and dispute evidence. Unsubmitted photos expire after one hour."
 msgstr ""
 
-#. translators: %s: link to Kintlora WooCommerce stores dashboard
-#: includes/class-kintlora-store-connection.php:168
-#, php-format
-msgid "Connect this WooCommerce site once for Kintlora Returns Cloud and Postlora Managed AI. Manage products in %s."
+#: public/shortcode-portal.php:196
+msgid "I agree that this store may keep my attached photos privately for up to 30 days so its returns team can review them."
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:169
-msgid "WooCommerce stores"
+#: public/shortcode-portal.php:202
+msgid "Submit Return Request"
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:183
-msgid "Store connection key"
+#: public/shortcode-portal.php:216
+msgid "Accept Instant Store Credit"
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:185
-msgid "A key is saved. Leave this field blank to refresh the connection."
+#: public/shortcode-portal.php:219
+msgid "Continue without store credit"
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:186
-msgid "Refresh connection"
+#: public/shortcode-portal.php:225
+msgid "Your Instant Store Credit Code"
 msgstr ""
 
-#: includes/class-kintlora-store-connection.php:186
-msgid "Connect store"
-msgstr ""
-
-#: includes/class-kintlora-store-connection.php:189
-msgid "Disconnect WordPress"
+#: public/shortcode-portal.php:235
+msgid "View our Refund & Returns Policy"
 msgstr ""
