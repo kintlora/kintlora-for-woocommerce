@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 8.0
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.2.9
+Stable tag: 0.2.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,6 +88,11 @@ The following external services are optional. They are used only when you enable
 6. Sample Returns Cloud evidence pack for manual submission, with policy, communication history and a buyer photo. White-label exports are available on Agency.
 
 == Changelog ==
+
+= 0.2.10 =
+* Hardens the shared WooCommerce store connection: uses a plugin-specific `Kintlora_Returns_Store_Connection` class, supports pausing/resuming legacy manual credentials on disconnect, and preserves existing active connection status when an invalid replacement key is submitted.
+* Organizes legacy manual Cloud credential fields cleanly under **WooCommerce -> Kintlora** with clearer connection status hints.
+* Refreshes WordPress.org plugin icons, banners, screenshot previews, readme copy, and German (`de_DE`) translations.
 
 = 0.2.9 =
 * Adds shared WooCommerce store connection under **WooCommerce -> Kintlora connection** so one connection key configures both Kintlora Returns Cloud and Postlora Managed AI (with manual Store ID and Secret fallback preserved).

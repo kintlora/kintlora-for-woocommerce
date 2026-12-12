@@ -3,7 +3,7 @@
  * Plugin Name:       Kintlora for WooCommerce
  * Plugin URI:        https://kintlora.com/products/woocommerce-returns
  * Description:       Self-service order tracking, item-level returns, store credit, EU withdrawals and refunds for WooCommerce. Optional Kintlora Returns Cloud prepares dispute evidence PDFs.
- * Version:           0.2.9
+ * Version:           0.2.10
  * Requires at least: 6.4
  * Requires PHP:      8.0
  * Author:            Kintlora
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'KINTLORA_VERSION', '0.2.9' );
+define( 'KINTLORA_VERSION', '0.2.10' );
 define( 'KINTLORA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KINTLORA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
