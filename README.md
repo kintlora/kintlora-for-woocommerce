@@ -28,7 +28,7 @@ No $1/ticket "Success Tax". No auto-upgrade traps. Zero plugin bloat (no Action 
 
 ## Optional Kintlora Cloud & Roadmap
 - **Live on [Kintlora Cloud](https://kintlora.com/products/woocommerce-returns)**: Hosted AI damage-photo triage, 30-day private Cloud photo inspection, and 1-click white-label Stripe / WooPayments / PayPal Chargeback Evidence PDFs with embedded buyer photos (Free tier includes 10 monthly evaluations + 1 watermark-free dispute PDF).
-- **Upcoming**: Shopify multi-platform adapter & cross-store return abuse risk signals.
+- **In Progress & Later**: Deep Stripe Connect automated dispute defense & PSP Freeze Shield (targeting Stripe 0.5%–0.75% warning thresholds and Visa CE 3.0 for high-repeat stores; PayPal remains 1-click SHA-256 PDF), followed by Shopify defense focused on Shopify Protect blind spots (INR delivery & SNAD return fraud + 1.5% NDRP reserve guard).
 
 ## Quick Start
 1. **Install from WordPress.org (Recommended):** Go to **Plugins -> Add New** in your WordPress admin, search for **Kintlora for WooCommerce**, and click **Install Now** → **Activate** (or download from [wordpress.org/plugins/kintlora-for-woocommerce](https://wordpress.org/plugins/kintlora-for-woocommerce/)).
