@@ -124,6 +124,7 @@ foreach ( $plugins as $plugin ) {
 		'postlora_managed_store_id'   => 'old-postlora',
 		'postlora_managed_secret_enc' => class_exists( 'Postlora_Security' ) ? Postlora_Security::encrypt_secret( 'fixture-secret' ) : '',
 		'postlora_ai_mode'            => 'managed',
+		'postlora_managed_opt_in'     => '1',
 	);
 	$manual   = $options;
 	$requests = 0;
