@@ -16,8 +16,6 @@ Track WooCommerce orders, handle partial returns and EU withdrawals, and offer s
 
 Shoppers can track a shipment, return individual items and request an EU withdrawal without creating an account. Handle refunds, restocking and store credit in WooCommerce. The plugin works locally without a Kintlora account.
 
-https://www.youtube.com/watch?v=Ob0hb_lUpAg
-
 What you can do in WooCommerce
 
 * **Order Status & Shipment Tracking Lookup (WISMO) inside `[kintlora_portal]`**: Buyers verify ownership via their logged-in account, verified order link, or a one-time 6-digit email code to see live order status, destination, carrier tracking numbers with clickable tracking links (auto-reads WooCommerce Shipment Tracking, Advanced Shipment Tracking / AST, AfterShip, custom meta, or Kintlora's built-in HPOS order tracking metabox), and any existing return/refund status.
