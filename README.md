@@ -6,7 +6,7 @@
 
 Let shoppers track a shipment, return one item or request an EU withdrawal without creating an account. Review requests, restock items, refund orders and offer store credit in WooCommerce. The core plugin runs on your WordPress site without a Kintlora account.
 
-[Install from WordPress.org](https://wordpress.org/plugins/kintlora-for-woocommerce/) · [Try the demo store](https://wp.demo.kintlora.com/returns/) · [Product guide](https://kintlora.com/products/woocommerce-returns)
+[Install from WordPress.org](https://wordpress.org/plugins/kintlora-for-woocommerce/) · [Try the demo store](https://wp-demo.kintlora.com/returns/) · [Product guide](https://kintlora.com/products/woocommerce-returns)
 
 ## Quick start
 
@@ -17,7 +17,7 @@ Let shoppers track a shipment, return one item or request an EU withdrawal witho
 
 ## Optional integrations
 
-- **[Postlora for WooCommerce](https://github.com/kintlora/postlora-for-woocommerce)** answers verified order questions independently. With both plugins active, shoppers can select items and confirm a return in chat. Your store’s rules control eligibility and credit.
+- **[Postlora for WooCommerce](https://wordpress.org/plugins/postlora-for-woocommerce/)** answers verified order questions independently. With both plugins active, shoppers can select items and confirm a return in chat. Your store’s rules control eligibility and credit.
 - **[Kintlora Returns Cloud](https://kintlora.com/products/woocommerce-returns#pricing)** checks policies, drafts replies and prepares evidence PDFs for manual submission to Stripe or PayPal. Free includes 10 monthly evaluations and one watermark-free PDF preview. Paid plans add unlimited PDFs and early access to AI photo review. Agency adds white-label exports.
 
 ### Connect once per store
